@@ -32,6 +32,9 @@
   --display: "Space Grotesk", "Segoe UI", system-ui, sans-serif;
   --text: Inter, "Segoe UI", system-ui, -apple-system, sans-serif;
   --gap-block: 26px; --gap-inner: 10px;
+  /* Windows and cards (league card, team / round window, match window): one inset for every box, tab bar, panel, button row and graph,
+     one for headings and titles */
+  --win-in: 6px; --win-text: 14px;
   color-scheme: dark;
 }
 /* Colour schemes (Options → Colours): background, cards and greys stay; every coloured element reads these values.
@@ -173,10 +176,10 @@ button.ghost[aria-expanded="true"] .chev { transform: rotate(180deg); }
 /* Top bar: bell and calendar only in the Matches tab, the ⓘ in Matches and Season */
 .ticons .ti.off { display: none; }
 /* League card tabs (#48): Overview / Matches / Table */
-.ltabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; padding: 4px; margin: 2px 0 12px; background: var(--inset); border: 1px solid var(--line); border-radius: 12px; }
+.ltabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; padding: 4px; margin: 2px var(--win-in) 12px; background: var(--inset); border: 1px solid var(--line); border-radius: 12px; }
 .ltabs button { min-height: 36px; height: 36px; padding: 0 6px; border: 0; border-radius: 9px; background: transparent; color: var(--muted); font: 600 13px var(--text); }
 .ltabs.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-.tptabs { margin: 12px 14px 6px; }
+.tptabs { margin: 12px var(--win-in) 6px; }
 .ttab .trow.tme { background: #2B3136; }
 .ttab .trow.tme .nm { font-weight: 700; color: var(--fg); }
 .tnear { border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
@@ -222,8 +225,8 @@ body.compact { --gap-block: 20px; }
 .compact .titles.pagehead { flex-direction: row; align-items: baseline; gap: 8px; display: flex; }
 .compact .titles.pagehead h1.page { font-size: 16px; }
 .compact .sub.explain { display: none; }
-.compact .league h3 { padding: 14px 14px 4px; font-size: 16px; }
-.compact .league .cap3.games { padding: 10px 14px 2px; font: 600 12px/1 var(--display); letter-spacing: 0.08em; text-transform: uppercase; } /* like the team window's headings */
+.compact .league h3 { padding: 14px var(--win-text) 4px; font-size: 16px; }
+.compact .league .cap3.games { padding: 10px var(--win-text) 2px; font: 600 12px/1 var(--display); letter-spacing: 0.08em; text-transform: uppercase; } /* like the team window's headings */
 .compact .league .rows > .row:first-child { border-top: 0; }
 .compact .league > button.more, .compact .league .ltc > button.more { display: flex; margin: 4px auto 8px; }
 .compact .grid { gap: 20px; }
@@ -361,7 +364,7 @@ a.hl:hover { color: var(--fg); }
 /* Match popup: scoreboard card between the top section and the tab bar; its bottom edge stays put and it grows upward to fit */
 .mdim2 { position: fixed; inset: 0; z-index: 44; background: rgba(0, 0, 0, .62); -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); touch-action: none; }
 .mwrap { position: fixed; z-index: 45; left: 0; right: 0; display: flex; align-items: flex-end; justify-content: center; padding: 0 max(18px, env(safe-area-inset-left, 0px)); pointer-events: none; }
-.mcard { pointer-events: auto; position: relative; width: 100%; max-width: 520px; max-height: 100%; display: flex; flex-direction: column; background: #1B1F23; border: 1px solid var(--btn-line); border-radius: 18px; box-shadow: 0 14px 36px rgba(0, 0, 0, .6); padding: 14px 14px 0; overflow: hidden; }
+.mcard { pointer-events: auto; position: relative; width: 100%; max-width: 520px; max-height: 100%; display: flex; flex-direction: column; background: #1B1F23; border: 1px solid var(--btn-line); border-radius: 18px; box-shadow: 0 14px 36px rgba(0, 0, 0, .6); padding: 14px var(--win-text) 0; overflow: hidden; }
 .mcard .mx { position: absolute; top: 10px; right: 10px; width: 32px; height: 32px; min-height: 32px; padding: 0; border-radius: 8px; color: var(--muted); }
 .mmeta { display: flex; align-items: center; justify-content: center; gap: 7px; font-size: 12px; color: var(--muted); }
 .mmeta .flag { width: 16px; height: 11px; border-radius: 2px; }
@@ -389,7 +392,7 @@ button.mtm:hover { background: rgba(255, 255, 255, .05); }
 .mmid .chip { width: 84px; min-width: 84px; height: 52px; font-size: 26px; border-radius: 14px; margin: 0; }
 .mmid .chip.mscore { background: transparent; color: var(--fg); box-shadow: inset 0 0 0 2px var(--fg); font-size: 24px; letter-spacing: -0.01em; }
 .mmid .lbl { font-size: 10.5px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
-.macts { display: grid; grid-template-columns: 1fr 10px 1fr 1fr 1fr; gap: 5px; margin: 0 -2px; padding: 0 0 12px; flex: none; }
+.macts { display: grid; grid-template-columns: 1fr 10px 1fr 1fr 1fr; gap: 5px; margin: 0 calc(var(--win-in) - var(--win-text)); padding: 0 0 12px; flex: none; }
 .mbtn { min-height: 54px; height: 54px; border-radius: 11px; font-size: 12px; gap: 3px; flex-direction: column; padding: 0 4px; background: #23282D; border: 1px solid #2F353A; color: var(--fg); display: inline-flex; align-items: center; justify-content: center; text-decoration: none; }
 .mbtn svg { width: 17px; height: 17px; }
 .mbtn span { white-space: nowrap; }
@@ -397,14 +400,14 @@ button.mtm:hover { background: rgba(255, 255, 255, .05); }
 .mbtn:disabled { opacity: 1; color: #4F575E; }
 .macts .msep { align-self: center; justify-self: center; display: flex; color: #5F676E; }
 .mbtn.off { color: #4F575E; }
-.mbody { overflow-y: auto; overscroll-behavior: contain; margin: 0 -14px; padding: 0; flex: 0 1 auto; min-height: 0; }
+.mbody { overflow-y: auto; overscroll-behavior: contain; margin: 0 calc(-1 * var(--win-text)); padding: 0; flex: 0 1 auto; min-height: 0; }
 .mbody:empty { display: none; }
 .mbody .panel:last-child { margin-bottom: 10px; }
 .board { margin-bottom: 12px; }
 .panel.msum { text-align: center; padding: 14px 16px; }
 .msum .msh { font: 600 11px var(--display); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin-bottom: 8px; }
 .msum p { margin: 0; font-size: 14.5px; line-height: 1.6; color: #DCE1E5; }
-.mbody .panel { margin: 0 12px 12px; }
+.mbody .panel { margin: 0 var(--win-in) var(--win-in); }
 .idim { z-index: 39; }
 .infobox.bubble { z-index: 41; }
 .tpop .mdim { position: fixed; inset: 0; z-index: 2; background: rgba(0, 0, 0, .5); -webkit-backdrop-filter: blur(2px); backdrop-filter: blur(2px); border-radius: 14px; }
@@ -445,7 +448,7 @@ button, a, .calp .c { touch-action: manipulation; }
 .tdim { position: fixed; inset: 0; z-index: 30; touch-action: none; background: rgba(0, 0, 0, .62); -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); }
 .tpop { position: fixed; z-index: 31; left: max(18px, calc((100vw - 720px) / 2 + 18px)); right: max(18px, calc((100vw - 720px) / 2 + 18px)); bottom: calc(74px + env(safe-area-inset-bottom, 0px)); display: flex; flex-direction: column; background: #1B1F23; border: 1px solid var(--btn-line); border-radius: 14px; box-shadow: 0 12px 32px rgba(0, 0, 0, .6); }
 .tpop::before { display: none; content: ""; position: absolute; top: -7px; left: 44px; width: 12px; height: 12px; background: #1B1F23; border-left: 1px solid var(--btn-line); border-top: 1px solid var(--btn-line); transform: rotate(45deg); }
-.tpop .tph { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; padding: 14px 14px 0; }
+.tpop .tph { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; padding: 14px var(--win-text) 0; }
 .tpop .tpn { display: flex; align-items: center; gap: 12px; font: 700 24px/1.2 var(--display); min-width: 0; }
 .tpop .tpn .chip { min-width: 40px; height: 26px; border-radius: 8px; font-size: 13px; }
 .tpop .tpl { display: flex; align-items: center; gap: 7px; color: var(--muted); font-size: 12.5px; margin-top: 3px; }
@@ -661,7 +664,7 @@ header { transform: translateZ(0); backface-visibility: hidden; }
 .tgsvg .gref { fill: none; stroke: #5F676E; stroke-width: 2; stroke-dasharray: 0 4; stroke-linecap: round; }
 .tgsvg .grefd { fill: #4A5158; }
 .tpop .tshg + .tpg { margin-top: -4px; }
-.tg { position: relative; margin: 0 6px; }
+.tg { position: relative; margin: 0 var(--win-in); }
 .tg::after { content: ""; display: block; clear: both; }
 .tgs { overflow-x: auto; overflow-y: hidden; overscroll-behavior-x: contain; scrollbar-width: none; }
 .tgs::-webkit-scrollbar { display: none; }
@@ -684,27 +687,27 @@ header { transform: translateZ(0); backface-visibility: hidden; }
 /* Small text buttons never break their label over two lines */
 .selh .ddb, .favhead.sect .ddb, .bxt, .tst { white-space: nowrap; }
 /* Season Matches heading: centred on the switch and sort button beside it */
-.compact .league .gsh .cap3.games, .league .gsh .cap3.games { padding: 0 0 0 14px; line-height: 32px; position: relative; top: 0.5px; }
+.compact .league .gsh .cap3.games, .league .gsh .cap3.games { padding: 0 0 0 var(--win-text); line-height: 32px; position: relative; top: 0.5px; }
 .gsh { margin-top: 6px; }
 .smb { display: flex; justify-content: center; gap: 4px; padding: 2px 0 6px; border-top: 1px solid var(--divider); }
 .smb .less .chev { transform: rotate(180deg); }
-.lgh { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 6px 8px 0 14px; }
+.lgh { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 6px 8px 0 var(--win-text); }
 /* Room between the parts of a league card and of the team window: every section is a block of its own, divided by a line, with its
    heading clear of the content above, and its list framed in a rounded box (like the team window's table) */
 .league .ltc { padding-bottom: 6px; }
 .league .ltc .lgsec { padding-bottom: 8px; }
 .league .ltc .ovs { border-top: 1px solid var(--divider); padding: 6px 0 14px; }
 .league .ltc .lgsec + .ovs { margin-top: 6px; }
-.compact .league .ltc .ovs > .cap3.games { padding: 14px 14px 10px; }
-.league .ltc .ovs > .rows, .league .ltc > .rows, .league .ltc > .grows { margin: 0 12px; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+.compact .league .ltc .ovs > .cap3.games { padding: 14px var(--win-text) 10px; }
+.league .ltc .ovs > .rows, .league .ltc > .rows, .league .ltc > .grows { margin: 0 var(--win-in); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
 .league .ltc > .rows.ttab { margin-top: 4px; margin-bottom: 8px; }
 .league .ltc > .grows { margin-bottom: 8px; }
 .league .ltc > .gsh { padding: 4px 6px 8px 0; }
-.tpop .tsh { padding: 14px 8px 10px 14px; }
+.tpop .tsh { padding: 14px 8px 10px var(--win-text); }
 .tpop .tsh.tshg { padding-bottom: 0; }
 .tpop .tsec { padding-bottom: 14px; }
 .tpop .tpg { padding-bottom: 0; }
-.tpop .tnear, .tpop .tplist.tbox { margin: 0 6px; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+.tpop .tnear, .tpop .tplist.tbox { margin: 0 var(--win-in); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
 .tpop .tplist.tbox .tmr .mt { padding-top: 12px; }
 .lgh .cap3 { font: 600 12px/32px var(--display); letter-spacing: 0.08em; text-transform: uppercase; } /* like the team window's headings, centred on the buttons' line */
 .lgh .tst { min-height: 32px; height: 32px; padding: 0 8px; gap: 4px; font-size: 12px; }
@@ -1465,7 +1468,7 @@ header { transform: translateZ(0); backface-visibility: hidden; }
       h += '<section class="tsec"><div class="tsh"><h2 class="label">Matches <span class="favsub">' + ms.length + '</span></h2><div class="tshr"><div class="dd">' +
         '<button type="button" class="ddb" data-act="tsortmenu" aria-haspopup="menu" aria-expanded="' + popMenu + '" aria-label="Sort: ' + cur + '">' + ICON_SORT + '<span>' + cur + '</span>' + ICON.chev + '</button>' +
         (popMenu ? '<div class="mdim"></div><div class="menu" role="menu">' + SORTS.map(([k, l]) => '<button type="button" role="menuitemradio" aria-checked="' + (k === popSort) + '" data-act="tsortby" data-id="' + k + '"><span class="ck">' + (k === popSort ? '✓' : '') + '</span>' + l + '</button>').join('') + '</div>' : '') +
-        '</div></div></div><div id="tsl" class="tplist">';
+        '</div></div></div><div id="tsl" class="tplist tbox">';
       ms.forEach((m) => { h += tmr(m); });
       box.innerHTML = h + '</div></section></div></div></div>';
     }
@@ -1616,7 +1619,7 @@ header { transform: translateZ(0); backface-visibility: hidden; }
       '<div class="tpb"><section class="tsec"><div class="tsh"><h2 class="label">Matches <span class="favsub">' + ms.length + '</span></h2><div class="tshr"><div class="dd">' +
       '<button type="button" class="ddb" data-act="tsortmenu" aria-haspopup="menu" aria-expanded="' + popMenu + '" aria-label="Sort: ' + cur + '">' + ICON_SORT + '<span>' + cur + '</span>' + ICON.chev + '</button>' +
       (popMenu ? '<div class="mdim"></div><div class="menu" role="menu">' + SORTS.map(([k, l]) => '<button type="button" role="menuitemradio" aria-checked="' + (k === popSort) + '" data-act="tsortby" data-id="' + k + '"><span class="ck">' + (k === popSort ? '✓' : '') + '</span>' + l + '</button>').join('') + '</div>' : '') +
-      '</div></div></div><div id="tsl" class="tplist">';
+      '</div></div></div><div id="tsl" class="tplist tbox">';
     ms.forEach((m) => { h += '<div class="tmr"><div class="mt">' + short(m.d) + (blk ? ' · ' + C[m.c] + ' · ' + RN[m.c] + ' ' + m.r : '') + '</div>' + row(m, [], null, blk) + '</div>'; });
     box.innerHTML = h + '</div></section></div></div>';
     placePop();
