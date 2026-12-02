@@ -689,6 +689,23 @@ header { transform: translateZ(0); backface-visibility: hidden; }
 .smb { display: flex; justify-content: center; gap: 4px; padding: 2px 0 6px; border-top: 1px solid var(--divider); }
 .smb .less .chev { transform: rotate(180deg); }
 .lgh { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 6px 8px 0 14px; }
+/* Room between the parts of a league card and of the team window: every section is a block of its own, divided by a line, with its
+   heading clear of the content above, and its list framed in a rounded box (like the team window's table) */
+.league .ltc { padding-bottom: 6px; }
+.league .ltc .lgsec { padding-bottom: 8px; }
+.league .ltc .ovs { border-top: 1px solid var(--divider); padding: 6px 0 14px; }
+.league .ltc .lgsec + .ovs { margin-top: 6px; }
+.compact .league .ltc .ovs > .cap3.games { padding: 14px 14px 10px; }
+.league .ltc .ovs > .rows, .league .ltc > .rows, .league .ltc > .grows { margin: 0 12px; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+.league .ltc > .rows.ttab { margin-top: 4px; margin-bottom: 8px; }
+.league .ltc > .grows { margin-bottom: 8px; }
+.league .ltc > .gsh { padding: 4px 6px 8px 0; }
+.tpop .tsh { padding: 14px 8px 10px 14px; }
+.tpop .tsh.tshg { padding-bottom: 0; }
+.tpop .tsec { padding-bottom: 14px; }
+.tpop .tpg { padding-bottom: 0; }
+.tpop .tnear, .tpop .tplist.tbox { margin: 0 12px; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+.tpop .tplist.tbox .tmr .mt { padding-top: 12px; }
 .lgh .cap3 { font: 600 12px/32px var(--display); letter-spacing: 0.08em; text-transform: uppercase; } /* like the team window's headings, centred on the buttons' line */
 .lgh .tst { min-height: 32px; height: 32px; padding: 0 8px; gap: 4px; font-size: 12px; }
 .lgb { padding: 0 0 6px; }
@@ -1339,10 +1356,10 @@ header { transform: translateZ(0); backface-visibility: hidden; }
       const sub = (t) => '<div class="cap3 games ovh">' + t + '</div>';
       return [bar, graphSec(key) +
         // One header each for the teams and the matches: the most exciting first, the most boring below it
-        (best ? sub(worstT && worstT !== best ? 'Most exciting and most boring team' : 'Most exciting team') + '<div class="rows ttab">' + tHead() + tRow(best, best.rk, flagged, teamAct(best)) +
-          (worstT && worstT !== best ? tRow(worstT, worstT.rk, flagged, teamAct(worstT)) : '') + '</div>' : '') +
-        (gb ? sub(gw && gw !== gb ? 'Most exciting and most boring match' : 'Most exciting match') + '<div class="rows">' + row(gb, [], null, flagged, true) +
-          (gw && gw !== gb ? row(gw, [], null, flagged, true) : '') + '</div>' : '')];
+        (best ? '<div class="ovs">' + sub(worstT && worstT !== best ? 'Most exciting and most boring team' : 'Most exciting team') + '<div class="rows ttab">' + tHead() + tRow(best, best.rk, flagged, teamAct(best)) +
+          (worstT && worstT !== best ? tRow(worstT, worstT.rk, flagged, teamAct(worstT)) : '') + '</div></div>' : '') +
+        (gb ? '<div class="ovs">' + sub(gw && gw !== gb ? 'Most exciting and most boring match' : 'Most exciting match') + '<div class="rows">' + row(gb, [], null, flagged, true) +
+          (gw && gw !== gb ? row(gw, [], null, flagged, true) : '') + '</div></div>' : '')];
     };
     // Ties: older game first, so among equally rated games the most recent sits lowest
     const ranked = (ms) => ms.slice().sort((a, b) => b.rt - a.rt || (a.d < b.d ? -1 : a.d > b.d ? 1 : 0));
@@ -1440,7 +1457,7 @@ header { transform: translateZ(0); backface-visibility: hidden; }
       const head = '<div class="trow thead"><span></span>' + TCOL.map(([k, lab]) => '<span class="tsort' + (k === 'n' ? '' : ' c') + '">' + lab + '</span>').join('') + '</div>';
       h += '<section class="tsec"><div class="tsh tshg"><h2 class="label">Graph</h2><span class="lgr"><button type="button" class="ghost tst bxt" data-act="tlavg" aria-pressed="' + st.lavg + '" title="Show the league’s average rating per round"><span class="sw" aria-hidden="true"></span>League avg</button></span></div>' +
         '<div id="tsg" class="tpg"><div class="tg"></div></div></section>' +
-        (mb ? '<section class="tsec"><div class="tsh"><h2 class="label">' + (two ? 'Most exciting and most boring match' : 'Most exciting match') + '</h2></div><div class="tplist">' + tmr(mb) + (two ? tmr(mw) : '') + '</div></section>' : '') +
+        (mb ? '<section class="tsec"><div class="tsh"><h2 class="label">' + (two ? 'Most exciting and most boring match' : 'Most exciting match') + '</h2></div><div class="tplist tbox">' + tmr(mb) + (two ? tmr(mw) : '') + '</div></section>' : '') +
         '<section class="tsec"><div class="tsh"><h2 class="label">Table</h2></div><div class="rows ttab tnear">' + head +
         near.map((x) => (x.n === n ? tRow(x, x.rk, false).replace('class="trow"', 'class="trow tme" aria-current="true"') : tRow(x, x.rk, false, 'data-act="team" data-id="' + esc('t|' + c + '|' + x.n) + '" title="' + esc(name(x.n)) + '"'))).join('') + '</div></section>';
       box.innerHTML = h + '</div></div></div>';
