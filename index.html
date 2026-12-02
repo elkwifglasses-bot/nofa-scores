@@ -160,6 +160,20 @@ button.ghost { background: transparent; border-color: transparent; color: var(--
 button.ghost:hover { background: var(--btn); color: var(--fg); }
 button.ghost[aria-expanded="true"] .chev { transform: rotate(180deg); }
 #favbody { display: flex; flex-direction: column; gap: 14px; }
+/* Day view (#32): one section per league, hideable like Favourites */
+.lsecs { display: flex; flex-direction: column; gap: var(--gap-block); }
+.lsec .label { display: flex; align-items: center; gap: 8px; }
+.lsec .label > svg { width: 18px; height: 12px; border-radius: 2px; flex: none; }
+/* Date bar (#6): Today (filled) / Yesterday, Tomorrow (outlined) next to the date */
+.dtag { flex: none; margin-left: 8px; padding: 3px 7px; border-radius: 6px; font: 600 11px/1.2 var(--text); box-shadow: inset 0 0 0 1px var(--t2-line); color: var(--top-sub); }
+.dtag.on { background: rgba(var(--accent-rgb), .16); color: var(--accent); box-shadow: none; }
+/* Match window (#41): the prediction above the summary */
+.mpred { display: flex; align-items: center; justify-content: center; gap: 12px; margin: 6px 0 4px; }
+.mpred .chip { min-width: 44px; }
+.mpred > span:last-child { text-align: left; line-height: 1.3; }
+.mpred b { display: block; font-size: 14px; color: var(--fg); }
+.mpred i { font-style: normal; font-size: 12.5px; color: var(--muted); }
+.mpsep { height: 1px; background: var(--divider); margin: 12px 0; }
 #favbody[hidden] { display: none !important; }
 .favteam { display: flex; flex-direction: column; gap: 10px; background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 14px 14px 14px; }
 .favteam .card { background: var(--inset); }
@@ -434,20 +448,21 @@ button, a, .calp .c { touch-action: manipulation; }
 /* Match lists (Day / Week): sort menu next to the league name under the pills, the same look as the team window's */
 .selh h2.label { gap: 4px; } /* name · count read as one phrase (no double space) */
 .selh { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 32px; }
-.selh .ddb { margin-right: -6px; }
+.selh .ddb, .favhead.sect .ddb { margin-right: -6px; }
 .dayh { padding: 10px 14px 4px; font-size: 12px; font-weight: 600; color: var(--muted); border-top: 1px solid var(--divider); }
 .card > .dayh:first-child { border-top: 0; }
 .dayh + .row { border-top: 0; }
 .favhead .hacts { display: flex; align-items: center; gap: 2px; }
-.selh .ddb { min-height: 32px; height: 32px; padding: 0 10px; gap: 7px; font-size: 12px; border-radius: 9px; }
-.selh .ddb svg { color: var(--muted); }
-.selh .ddb[aria-expanded="true"] { color: var(--fg); }
+.favhead.sect .ddb { margin-right: 2px; white-space: nowrap; }
+.selh .ddb, .favhead.sect .ddb { min-height: 32px; height: 32px; padding: 0 10px; gap: 7px; font-size: 12px; border-radius: 9px; }
+.selh .ddb svg, .favhead.sect .ddb svg { color: var(--muted); }
+.selh .ddb[aria-expanded="true"], .favhead.sect .ddb[aria-expanded="true"] { color: var(--fg); }
 .lmdim { position: fixed; inset: 0; z-index: 25; background: rgba(0, 0, 0, .5); -webkit-backdrop-filter: blur(2px); backdrop-filter: blur(2px); touch-action: none; }
-.selh .menu { position: absolute; right: 0; top: calc(100% + 6px); z-index: 26; width: 180px; background: #23282D; border: 1px solid #353B41; border-radius: 10px; box-shadow: 0 10px 24px rgba(0, 0, 0, .55); padding: 4px; display: flex; flex-direction: column; transform-origin: 100% 0; }
-.selh .menu button { min-height: 36px; height: 36px; justify-content: flex-start; background: transparent; border: 0; border-radius: 7px; color: #C9CED3; font-size: 13.5px; padding: 0 10px; gap: 8px; }
-.selh .menu button:hover { background: #2B3136; }
-.selh .menu button[aria-checked="true"] { background: #2B3136; color: var(--fg); font-weight: 600; }
-.selh .menu .ck { width: 14px; color: var(--accent); font-weight: 700; }
+.selh .menu, .favhead.sect .menu { position: absolute; right: 0; top: calc(100% + 6px); z-index: 26; width: 180px; background: #23282D; border: 1px solid #353B41; border-radius: 10px; box-shadow: 0 10px 24px rgba(0, 0, 0, .55); padding: 4px; display: flex; flex-direction: column; transform-origin: 100% 0; }
+.selh .menu button, .favhead.sect .menu button { min-height: 36px; height: 36px; justify-content: flex-start; background: transparent; border: 0; border-radius: 7px; color: #C9CED3; font-size: 13.5px; padding: 0 10px; gap: 8px; }
+.selh .menu button:hover, .favhead.sect .menu button:hover { background: #2B3136; }
+.selh .menu button[aria-checked="true"], .favhead.sect .menu button[aria-checked="true"] { background: #2B3136; color: var(--fg); font-weight: 600; }
+.selh .menu .ck, .favhead.sect .menu .ck { width: 14px; color: var(--accent); font-weight: 700; }
 .tpop .tpb { overflow-y: auto; overscroll-behavior: contain; flex: 1 1 auto; min-height: 0; margin-top: 10px; border-top: 1px solid var(--divider); border-radius: 0 0 14px 14px; }
 .tpop .tsec + .tsec { border-top: 1px solid var(--divider); }
 .tpop .tsh { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 8px 8px 14px; }
@@ -648,7 +663,7 @@ header { transform: translateZ(0); backface-visibility: hidden; }
 @media (max-width: 400px) { .gsh .ddb > svg:first-child { display: none; } }
 @media (max-width: 370px) { .gsh .ddb > svg:last-child { display: none; } .gsh .bxt { padding: 0 4px; } }
 /* Small text buttons never break their label over two lines */
-.selh .ddb, .bxt, .tst { white-space: nowrap; }
+.selh .ddb, .favhead.sect .ddb, .bxt, .tst { white-space: nowrap; }
 /* Season Matches heading: centred on the switch and sort button beside it */
 .compact .league .gsh .cap3.games, .league .gsh .cap3.games { padding: 0 0 0 14px; line-height: 32px; position: relative; top: 0.5px; }
 .gsh { margin-top: 6px; }
@@ -905,12 +920,12 @@ header { transform: translateZ(0); backface-visibility: hidden; }
   let infoOpen = false;
   // st.end: the last day of the shown period (null = yesterday, the default "last seven days"); st.from: first day of a custom period
   // picked in the calendar (null = the seven days up to st.end)
-  const st = { day: null, comp: 'all', end: null, from: null, msort: 'high', ssort: 'high', boxes: true, lavg: false, sunpl: false, favCollapsed: false, compact: true, tsort: { k: 'avg', d: -1 } };
-  try { const s = JSON.parse(localStorage.getItem('sfr-prefs') || '{}'); if (s.comp === 'all' || C[s.comp]) st.comp = s.comp; st.favCollapsed = !!s.favCollapsed; if (['new', 'old', 'high', 'low'].includes(s.msort)) st.msort = s.msort; if (['new', 'old', 'high', 'low'].includes(s.ssort)) st.ssort = s.ssort; if (s.boxes === false) st.boxes = false; if (s.lavg === true) st.lavg = true; if (s.sunpl === true) st.sunpl = true; if (s.tsort && ['rk', 'n', 'k', 'rng', 'avg'].includes(s.tsort.k) && (s.tsort.d === 1 || s.tsort.d === -1)) st.tsort = s.tsort; } catch (e) {}
-  const savePrefs = () => { try { localStorage.setItem('sfr-prefs', JSON.stringify({ comp: st.comp, favCollapsed: st.favCollapsed, tsort: st.tsort, msort: st.msort, ssort: st.ssort, boxes: st.boxes, lavg: st.lavg, sunpl: st.sunpl })); } catch (e) {} };
-  // Tabs: Day, Week (default), Season. Old links (#matchweek, #best) still work; #outlook opens the upcoming week.
-  if (location.hash === '#outlook') { st.from = null; st.end = plusDays(localIso(new Date()), 6); history.replaceState(null, '', '#week'); }
-  const view = () => { const h = location.hash.slice(1); return h === 'season' || h === 'best' ? 'best' : h === 'favourites' || h === 'favorites' ? 'fav' : h === 'day' ? h : 'matchweek'; };
+  const st = { day: null, lHidden: [], comp: 'all', end: null, from: null, msort: 'high', ssort: 'high', boxes: true, lavg: false, sunpl: false, favCollapsed: false, compact: true, tsort: { k: 'avg', d: -1 } };
+  try { const s = JSON.parse(localStorage.getItem('sfr-prefs') || '{}'); if (s.comp === 'all' || C[s.comp]) st.comp = s.comp; st.favCollapsed = !!s.favCollapsed; if (['new', 'old', 'high', 'low'].includes(s.msort)) st.msort = s.msort; if (Array.isArray(s.lHidden)) st.lHidden = s.lHidden.filter((c) => C[c]); if (['new', 'old', 'high', 'low'].includes(s.ssort)) st.ssort = s.ssort; if (s.boxes === false) st.boxes = false; if (s.lavg === true) st.lavg = true; if (s.sunpl === true) st.sunpl = true; if (s.tsort && ['rk', 'n', 'k', 'rng', 'avg'].includes(s.tsort.k) && (s.tsort.d === 1 || s.tsort.d === -1)) st.tsort = s.tsort; } catch (e) {}
+  const savePrefs = () => { try { localStorage.setItem('sfr-prefs', JSON.stringify({ comp: st.comp, lHidden: st.lHidden, favCollapsed: st.favCollapsed, tsort: st.tsort, msort: st.msort, ssort: st.ssort, boxes: st.boxes, lavg: st.lavg, sunpl: st.sunpl })); } catch (e) {} };
+  // Tabs: Matches (the day view, #day, default), Season, Favourites. Old links (#week, #matchweek, #outlook, #best) still work.
+  if (location.hash === '#outlook' || location.hash === '#week' || location.hash === '#matchweek') history.replaceState(null, '', '#day');
+  const view = () => { const h = location.hash.slice(1); return h === 'season' || h === 'best' ? 'best' : h === 'favourites' || h === 'favorites' ? 'fav' : 'day'; };
 
   // ---- Predicted rating for matches still to come (issue #21) ----
   // A number on the 0–10 scale: the league's average rating so far, plus PSTRETCH × (0.37 × how many goals the two teams' matches have
@@ -935,8 +950,12 @@ header { transform: translateZ(0); backface-visibility: hidden; }
   const meanOf = (a) => a.reduce((x, v) => x + v, 0) / a.length;
   function buildPred() {
     PRED = new Map();
-    ORDER.forEach((c) => {
-      const ms = D.filter((m) => m.c === c && m.rt != null), fxs = openFixtures(c).filter((m) => m.rt == null);
+    ORDER.forEach((c) => predictInto(PRED, c, D.filter((m) => m.c === c && m.rt != null), openFixtures(c).filter((m) => m.rt == null)));
+  }
+  // The prediction for fixtures fxs of league c from the rated matches ms (for a played match: those before its day, i.e. what the
+  // app knew and showed before kickoff)
+  function predictInto(out, c, ms, fxs) {
+    {
       if (!ms.length || !fxs.length) return;
       const lgR = meanOf(ms.map((m) => m.rt)), T = {}, G = {}, derby = new Set((DERBIES[c] || []).map((p) => p.slice().sort().join('|')));
       ms.forEach((m) => {
@@ -956,10 +975,17 @@ header { transform: translateZ(0); backface-visibility: hidden; }
         st = Math.min(st, 0.6);
         const gH = gpm(f.h), gA = gpm(f.a), gPts = PSTRETCH * PW_GOALS * ((gH + gA) / 2 - lgG), sPts = PSTRETCH * PW_STAKES * (st - STAKES_AVG);
         const v = Math.round(Math.max(1, Math.min(9.9, lgR + gPts + sPts)) * 10) / 10;
-        PRED.set(fxKey(c, f.h, f.a), { c, r: f.r, d: f.d, h: f.h, a: f.a, v, lgR, gH, gA, lgG, ph, pa, parts, gPts, sPts });
+        out.set(fxKey(c, f.h, f.a), { c, r: f.r, d: f.d, h: f.h, a: f.a, v, lgR, gH, gA, lgG, ph, pa, parts, gPts, sPts });
       });
-    });
+    }
   }
+  // Prediction of a played match, as it stood before kickoff (#41). Shown in the match window from PRED_FROM on.
+  const PRED_FROM = '2026-12-03', PRED_OLD = new Map();
+  const predBefore = (m) => {
+    if (!m || m.rt == null || !m.d || m.d < PRED_FROM) return null;
+    if (!PRED_OLD.has(m.id)) { const o = new Map(); predictInto(o, m.c, D.filter((x) => x.c === m.c && x.rt != null && x.d < m.d), [m]); PRED_OLD.set(m.id, o.get(fxKey(m.c, m.h, m.a)) || null); }
+    return PRED_OLD.get(m.id);
+  };
   // Predicted rating box: the tier colour as a dashed outline (real ratings are filled boxes)
   const predChip = (v, extra) => '<span class="chip pred ' + tier(v) + (extra ? ' ' + extra : '') + '" title="Predicted rating" aria-label="Predicted rating ' + v.toFixed(1) + '">' + v.toFixed(1) + '</span>';
   // A league's upcoming fixtures that are not rated yet, as rows (a stored, unrated match keeps its own entry).
@@ -1060,7 +1086,8 @@ header { transform: translateZ(0); backface-visibility: hidden; }
   // Period bar at the top of every tab: title centred; Day and Week get ‹ ›, plus a "latest" button when you've moved away from the latest day/week
   const pbar = (title, sub, nav) => {
     const ph = '<span class="sq ph" aria-hidden="true"></span>';
-    const pt = '<div class="pt"><h1>' + esc(title) + '</h1>' + (String(sub).trim() ? '<span class="pdot" aria-hidden="true">·</span>' : '') + '<div class="sub">' + esc(sub) + '</div></div>';
+    const tag = nav && nav.tag ? '<span class="dtag' + (nav.tag === 'Today' ? ' on' : '') + '">' + nav.tag + '</span>' : '';
+    const pt = '<div class="pt"><h1>' + esc(title) + '</h1>' + tag + (String(sub).trim() ? '<span class="pdot" aria-hidden="true">·</span>' : '') + '<div class="sub">' + esc(sub) + '</div></div>';
     if (!nav) return '<div class="pbar">' + ph + ph + pt + ph + ph + '</div>';
     // The "latest" button sits on the side the latest period is on: right when looking back, left when looking ahead (nav.ahead)
     const ph1 = '<span class="sq ph" aria-hidden="true"></span>';
@@ -1108,13 +1135,13 @@ header { transform: translateZ(0); backface-visibility: hidden; }
 
   // ---- resolve the period each view shows (also used by Favorites) ----
   function resolve(v) {
+    // Matches tab (#31): one day, opening on today; ‹ › move one day, from the first stored day to the last fixture (today at least).
+    // Every league is shown, each in its own section (#32).
     if (v === 'day') {
-      const md = dayList();
-      const p = md.filter((d) => D.some((m) => m.d === d && m.rt != null)), def = (p.length ? p : md).slice(-1)[0];
-      if (st.day == null || !(md.includes(st.day) || (md.length && st.day >= md[0] && st.day <= plusDays(md[md.length - 1], 7)))) st.day = def;
-      const days = md.includes(st.day) ? md : md.concat([st.day]).sort();
-      const ms = D.filter((m) => m.d === st.day && inComp(m)).concat(extraFixtures((m) => m.d === st.day && inComp(m)));
-      return { days, i: days.indexOf(st.day), from: st.day, to: st.day, ms, label: short(st.day), atDefault: st.day === def };
+      const R = dayRange(), today = todayIso(), lo = R.first && R.first < today ? R.first : today, hi = R.last && R.last > today ? R.last : today;
+      if (st.day == null || st.day < lo || st.day > hi) st.day = today;
+      const ms = D.filter((m) => m.d === st.day).concat(extraFixtures((m) => m.d === st.day));
+      return { from: st.day, to: st.day, ms, label: short(st.day), today, canPrev: st.day > lo, canNext: st.day < hi, atDefault: st.day === today };
     }
     // Seven days are the one way to browse, also with one league picked: the league only filters them. The default is the last seven
     // days up to yesterday; ‹ › move seven days. One step forward shows today and the next six days with their predicted ratings.
@@ -1197,12 +1224,16 @@ header { transform: translateZ(0); backface-visibility: hidden; }
   })[k] || ((a, b) => (a.rt == null) - (b.rt == null) || valOf(b) - valOf(a));
   const listSort = () => sortBy(st.msort);
 
+  // Day view (#32): one section per league in the fixed order, each hideable like Favourites (stays hidden on every day until shown
+  // again); inside a section the rows' flags are grey and the sort menu orders the matches
   function renderDay(P) {
-    const d = st.day;
-    const ms = P.ms.slice().sort(listSort());
-    if (!ms.length) return emptyCard('No ' + (st.comp === 'all' ? '' : C[st.comp] + ' ') + 'matches on this day.', true);
-    // Every match once, in one list in the chosen order (flag only when all leagues are shown)
-    return card(ms.map((m) => row(m, [], null, st.comp === 'all', true)));
+    if (!P.ms.length) return emptyCard('No matches on this day.', true);
+    return '<div class="lsecs">' + ORDER.filter((c) => P.ms.some((m) => m.c === c)).map((c) => {
+      const ms = P.ms.filter((m) => m.c === c).sort(listSort()), hid = st.lHidden.includes(c);
+      return '<section class="fav lsec"><div class="favhead"><h2 class="label">' + FLAG[c] + C[c] + ' <span class="favsub">' + cnt(ms) + '</span></h2>' +
+        '<button type="button" class="ghost" data-act="lsec" data-id="' + c + '" aria-expanded="' + !hid + '" aria-label="' + (hid ? 'Show ' : 'Hide ') + esc(C[c]) + '">' + (hid ? 'Show' : 'Hide') + ICON.chev + '</button></div>' +
+        (hid ? '' : card(ms.map((m) => row(m, [], null, false, true)))) + '</section>';
+    }).join('') + '</div>';
   }
 
   function renderMatchweek(P) {
@@ -1273,7 +1304,7 @@ header { transform: translateZ(0); backface-visibility: hidden; }
 
   function periodBar(v, P) {
     if (v === 'best') { const n = D.filter((m) => m.rt != null && inComp(m)).length; return pbar('Season 2026–27', n + (n === 1 ? ' match' : ' matches')); }
-    if (v === 'day') { return pbar(short(st.day), '', { what: 'day', canPrev: P.i > 0, canNext: P.i < P.days.length - 1, latest: !P.atDefault }); }
+    if (v === 'day') { const tg = st.day === P.today ? 'Today' : st.day === plusDays(P.today, -1) ? 'Yesterday' : st.day === plusDays(P.today, 1) ? 'Tomorrow' : ''; return pbar(short(st.day), '', { what: 'day', canPrev: P.canPrev, canNext: P.canNext, latest: !P.atDefault, ahead: st.day > P.today, tag: tg }); }
     // "Last seven days" for the default view, "Next seven days" one step forward, just the dates otherwise (rounds sit on the match rows)
     const rl = P.custom ? '' : P.to === P.def ? 'Last seven days' : P.to === plusDays(P.def, 7) ? 'Next seven days' : '';
     return pbar(span(P.from, P.to), rl, { what: P.custom ? 'period' : '7 days', canPrev: P.canPrev, canNext: P.canNext, latest: !P.atDefault, ahead: P.to > P.def });
@@ -1289,8 +1320,8 @@ header { transform: translateZ(0); backface-visibility: hidden; }
   const TAPKEY = '<b class="ih">Tapping a match:</b><br>Tap a match to open it and see a spoiler-free summary, how the rating is built, the highlights and the score if you want it.';
   const POTKEY = '<b class="ih">Predicted ratings:</b><br><span class="chip pred t2 kpred">7.2</span> A dashed box is a predicted rating for a match still to come: the league’s average so far, raised for teams whose matches have had many goals and for high stakes (top or bottom of the table, derbies), lowered otherwise. A rough guide to which matches look promising, not a promise.';
   const INFO = {
-    day: SECS('Every match of the selected day, highest rated first – the sort button changes the order.<br>' + RATED, KEY,
-      '<b class="ih">Navigation:</b><br>‹ › move one day back or forward.<br>' + JUMP(true) + ' ' + JUMP(false) + ' jumps back to the current day.', TAPKEY),
+    day: SECS('Every match of the selected day, one section per league. Hide tucks a league away – it stays hidden on every day until you show it again. The sort button orders the matches within each league.<br>' + RATED, KEY,
+      '<b class="ih">Navigation:</b><br>The Matches tab opens on today.<br>‹ › move one day back or forward.<br>' + JUMP(true) + ' ' + JUMP(false) + ' jumps back to today.<br>In the calendar, tap a day to see it.', TAPKEY),
     matchweek: SECS('Every match of the shown days, highest rated first – the sort button changes the order. The default is the last seven days up to yesterday, all rated; matches still to come show a predicted rating in a dashed box. Pick a league to see only its matches.<br>' + RATED, KEY,
       '<b class="ih">Navigation:</b><br>‹ › move seven days back or forward.<br>' + JUMP(true) + ' ' + JUMP(false) + ' jumps back to the last seven days.<br>Move forward to see the next seven days’ matches (from today) with their predicted ratings.<br>In the calendar, tap a day to see just that day, then a second day to see the period in between (up to 14 days).', TAPKEY),
     best: SECS('Teams, ranked by how watchable their matches are:<br><b>#</b> = rank in the league<br><b>M</b> = matches played<br><b>RNG</b> = range, best minus worst match rating (high = unpredictable, low = consistent)<br><b>AVG</b> = average rating of all their matches.', 'The graph shows each round’s average match rating (for all leagues: each block of seven days) – tap a point to see it, tap it again for its matches. With Boxplots on, each point also shows its spread: the box holds the middle half of the matches, the line in it is the median and the whiskers reach from the lowest to the highest rating. Postponed matches count towards their own round.', '“Incl. pred.” adds the matches still to come, with their predicted rating, to the match lists (the graph stays the same).', 'Swipe left or right to move between the leagues.')
@@ -1304,7 +1335,7 @@ header { transform: translateZ(0); backface-visibility: hidden; }
       (lMenu === 'm' ? sortMenu(st.msort) : '');
   };
   const sortMenu = (curK) => '<div class="lmdim"></div><div class="menu" role="menu">' + LSORTS.map(([k, l]) => '<button type="button" role="menuitemradio" aria-checked="' + (k === curK) + '" data-act="lsortby" data-id="' + k + '"><span class="ck">' + (k === curK ? '✓' : '') + '</span>' + l + '</button>').join('') + '</div>';
-  const sectionHead = (v, P) => '<div class="favhead sect"><h2 class="label">' + (v === 'best' ? 'League' : 'Matches') + '</h2><span class="hacts">' +
+  const sectionHead = (v, P) => '<div class="favhead sect"><h2 class="label">' + (v === 'best' ? 'League' : 'Matches') + '</h2><span class="hacts">' + (v === 'day' ? sortBtn(v, P) : '') +
     '<button type="button" class="ghost info" data-act="info" aria-expanded="' + infoOpen + '" aria-controls="infobox" aria-label="About this tab" title="About this tab">' + ICON.info + '</button></span>' +
     (infoOpen ? '<div class="hdim idim"></div><div class="infobox bubble" id="infobox" role="dialog" aria-label="About this tab">' + INFO[v] + ((v === 'day' || v === 'matchweek') && P && P.ms && P.ms.some((m) => m.rt == null) ? SECS(POTKEY) : '') + '</div>' : '') + '</div>';
 
@@ -1560,44 +1591,37 @@ header { transform: translateZ(0); backface-visibility: hidden; }
   function calHtml() {
     const v = view(), R = calRange(), today = localIso(new Date());
     const P = resolve(v);
-    const selDay = v === 'day' ? st.day : null, selFrom = v === 'matchweek' ? P.from : null, selTo = v === 'matchweek' ? P.to : null;
-    if (!calMonth) { const base = selDay || P.from || today; calMonth = { y: +base.slice(0, 4), m: +base.slice(5, 7) - 1 }; }
+    const selDay = st.day;
+    if (!calMonth) { const base = selDay || today; calMonth = { y: +base.slice(0, 4), m: +base.slice(5, 7) - 1 }; }
     const first = new Date(Date.UTC(calMonth.y, calMonth.m, 1, 12)), firstIso = iso(first), lastIso = iso(new Date(Date.UTC(calMonth.y, calMonth.m + 1, 0, 12)));
-    // Dots follow the league picked: bright for its matches, dimmer for days with matches in other leagues only
+    // Dots for every league (the day view shows them all)
     const fxAll = ORDER.flatMap((c) => openFixtures(c));
-    const rated = new Set(D.filter((m) => m.rt != null && inComp(m)).map((m) => m.d)), fxd = new Set(fxAll.filter(inComp).map((m) => m.d));
-    const oRated = new Set(D.filter((m) => m.rt != null && !inComp(m)).map((m) => m.d)), oFx = new Set(fxAll.filter((m) => !inComp(m)).map((m) => m.d));
+    const rated = new Set(D.filter((m) => m.rt != null).map((m) => m.d)), fxd = new Set(fxAll.map((m) => m.d));
+    const oRated = new Set(), oFx = new Set();
     let h = '<div class="ch"><button type="button" class="cb" data-act="calmonth" data-id="-1" aria-label="Previous month"' + (firstIso <= R.from ? ' disabled' : '') + '>' + ICON.prev + '</button><b>' + MONL[calMonth.m] + ' ' + calMonth.y + '</b>' +
-      '<button type="button" class="cb" data-act="calmonth" data-id="1" aria-label="Next month"' + (lastIso >= R.last ? ' disabled' : '') + '>' + ICON.next + '</button></div>';
+      '<button type="button" class="cb" data-act="calmonth" data-id="1" aria-label="Next month"' + (lastIso >= (R.last > today ? R.last : today) ? ' disabled' : '') + '>' + ICON.next + '</button></div>';
     h += '<div class="wh">' + ['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su'].map((x) => '<span>' + x + '</span>').join('') + '</div>';
-    // The outline: the seven days ending on the tapped day and the seven days starting on it (13 days, the tapped day in the middle)
-    const cFrom = calLast ? [plusDays(calLast, -6), R.from].sort()[1] : null, cTo = calLast ? [plusDays(calLast, 6), R.last].sort()[0] : null;
     for (let w = monday(firstIso); w <= lastIso; w = plusDays(w, 7)) {
       h += '<div class="wk">';
       for (let i = 0; i < 7; i++) {
-        // With a starting day picked, only days up to 13 days before or after it can be tapped (a period has at most 14 days)
-        const d = plusDays(w, i), ok = d >= R.from && d <= R.last && (!calLast || (d >= plusDays(calLast, -13) && d <= plusDays(calLast, 13)));
-        const cls = ['c', d.slice(5, 7) !== firstIso.slice(5, 7) && !(calLast && ok) ? 'out' : '', rated.has(d) ? 'has' : fxd.has(d) ? 'fx' : oRated.has(d) ? 'oth' : oFx.has(d) ? 'ofx' : '', d === today ? 'today' : '', d === selDay ? 'sel' : '', selFrom && d >= selFrom && d <= selTo ? 'rng' + (d === selFrom ? ' rs' : '') + (d === selTo ? ' re' : '') : '',
-          // After the first tap: an outlined band over the seven days either side of the tapped day, the tapped day included
-          calLast && ok && d >= cFrom && d <= cTo ? 'cnd' + (d === cFrom ? ' cs' : '') + (d === cTo ? ' ce' : '') : ''].filter(Boolean).join(' ');
+        // Every day from the first stored day to the last fixture (today at least) can be tapped, matches or not
+        const d = plusDays(w, i), ok = d >= R.from && d <= (R.last > today ? R.last : today);
+        const cls = ['c', d.slice(5, 7) !== firstIso.slice(5, 7) ? 'out' : '', rated.has(d) ? 'has' : fxd.has(d) ? 'fx' : oRated.has(d) ? 'oth' : oFx.has(d) ? 'ofx' : '', d === today ? 'today' : '', d === selDay ? 'sel' : ''].filter(Boolean).join(' ');
         h += '<button type="button" class="' + cls + '" data-act="calday" data-id="' + d + '"' + (ok ? '' : ' disabled') + ' aria-label="' + long(d) + '">' + (+d.slice(8)) + '</button>';
       }
       h += '</div>';
     }
-    h += '<div class="cleg"><span><i></i>rated</span><span><i class="fx"></i>to come</span>' + (st.comp === 'all' ? '' : '<span><i class="oth"></i>other leagues</span>') + '<span><i class="td"></i>today</span></div>';
-    h += '<div class="cnote">' + (calLast ? 'Tap a day up to 13 days away for the period from ' + short(calLast).replace(/ \w+$/, '') + '<br>or ' + short(calLast).replace(/ \w+$/, '') + ' again to start over' : 'Tap a day to see it<br>then a second one for a period') + '</div>';
+    h += '<div class="cleg"><span><i></i>rated</span><span><i class="fx"></i>to come</span>' + '<span><i class="td"></i>today</span></div>';
+    h += '<div class="cnote">' + 'Tap a day to see it' + '</div>';
     return h;
   }
-  // First tap: just that day (Day view). A second, different day up to 13 days before or after it (at most 14 days in all) (also in another month, while the
-  // calendar is open): the period between the two. The seven days either side of the first day are outlined as the natural choice. The same day again drops the starting point (the day stays shown).
-  // After a period, the next tap is a single day again.
+  // Calendar (#35): a tap shows that day and closes the calendar
   function calPick(d) {
-    const period = calLast && calLast !== d;
-    if (period) { st.from = calLast < d ? calLast : d; st.end = calLast < d ? d : calLast; calLast = null; }
-    else { st.day = d; calLast = calLast === d ? null : d; }
-    history.replaceState(null, '', period ? '#week' : '#day'); const y = window.scrollY; render(); window.scrollTo(0, y);
-    anim(document.querySelector('#main .slide'), [{ opacity: 0 }, { opacity: 1 }], { duration: 200 });
+    st.day = d; calLast = null;
+    history.replaceState(null, '', '#day');
+    closeHp(() => { const y = window.scrollY; render(); window.scrollTo(0, y); anim(document.querySelector('#main .slide'), [{ opacity: 0 }, { opacity: 1 }], { duration: 200 }); });
   }
+
   // ---- Options: colour schemes (stored on this device; the <head> script applies it before the page draws) ----
   const SCHEMES = [['green', 'Green → red'], ['gold', 'Gold → steel blue'], ['teal', 'Teal → orange'], ['amber', 'Amber → magenta'], ['mono', 'Monochrome']];
   const SCHEME_TOP = { green: '#0B1F17', gold: '#1E1A0D', teal: '#0A1E1E', amber: '#21170C', mono: '#181B1E' };
@@ -1701,7 +1725,10 @@ header { transform: translateZ(0); backface-visibility: hidden; }
     const tab = (k, act, ic, label, dis) => '<button type="button" class="mbtn" data-act="' + act + '" aria-pressed="' + (mMode === k) + '"' + (dis ? ' disabled title="No summary for this match"' : '') + '>' + ic + '<span>' + label + '</span></button>';
     const hlBtn = link ? '<a class="mbtn" href="' + esc(link) + '" target="_blank" rel="noopener" aria-label="Highlights on YouTube" title="Highlights on YouTube">' + ICON.play + '<span>Highlights</span></a>'
       : '<span class="mbtn off" role="img" aria-label="No highlights link" title="No highlights available for the ' + esc(C[m.c]) + '">' + ICON.noplay + '<span>Highlights</span></span>';
-    const sumBox = () => '<div class="panel msum" data-p="sum"><div class="msh">Summary</div><p>' + esc(m.sum) + '</p></div>';
+    // Prediction (#41): the predicted box and how close it came (accurate within 0.5, fairly accurate up to 1.0, inaccurate beyond)
+    const pb = predBefore(m), off = pb ? Math.round(Math.abs(m.rt - pb.v) * 10) / 10 : 0;
+    const predSec = pb ? '<div class="msh">Prediction</div><div class="mpred">' + predChip(pb.v) + '<span><b>' + (off <= 0.5 ? 'Accurate prediction' : off <= 1 ? 'Fairly accurate' : 'Inaccurate prediction') + '</b><i>' + off.toFixed(1) + ' off</i></span></div><div class="mpsep" role="presentation"></div>' : '';
+    const sumBox = () => '<div class="panel msum" data-p="sum">' + predSec + '<div class="msh">Summary</div><p>' + esc(m.sum) + '</p></div>';
     box.innerHTML = '<div class="mdim2" data-mclose="1"></div><div class="mwrap"><div class="mcard" role="dialog" aria-label="' + esc(name(m.h) + ' vs ' + name(m.a)) + '">' +
       '<button type="button" class="mx" data-act="mclose" aria-label="Close">✕</button>' +
       '<div class="mmeta">' + FLAG[m.c] + '<span>' + C[m.c] + ' · ' + RN[m.c] + ' ' + m.r + '</span></div><div class="mdate">' + short(m.d) + '</div>' +
@@ -1769,7 +1796,7 @@ header { transform: translateZ(0); backface-visibility: hidden; }
   function render() {
     const v = view();
     document.body.classList.add('compact');
-    const mt = v === 'day' ? '#day' : '#week';
+    const mt = '#day';
     document.querySelectorAll('.tabbar [data-tab]').forEach((a) => {
       const on = a.dataset.tab === (v === 'day' || v === 'matchweek' ? 'matches' : v) || (a.dataset.tab === 'opt' && hp === 'opt');
       if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
@@ -1788,11 +1815,12 @@ header { transform: translateZ(0); backface-visibility: hidden; }
     const P = resolve(v);
     const content = v === 'matchweek' ? renderMatchweek(P) : v === 'best' ? renderBest() : renderDay(P);
     // Under the pills: the selection and its match count, with the sort menu on the right (Day, Week)
-    const lms = v === 'matchweek' ? P.ms : v === 'day' ? D.filter((m) => m.d === st.day && inComp(m)).concat(extraFixtures((m) => m.d === st.day && inComp(m))) : null;
+    const lms = v === 'matchweek' ? P.ms : null;
     const sel = '<span>' + (st.comp === 'all' ? 'All leagues' : C[st.comp]) + '</span>' + (lms && lms.length ? ' <span class="favsub">· ' + cnt(lms) + '</span>' : '');
-    const body = '<section class="selsec"><div class="selh"><h2 class="label">' + sel + '</h2>' + (v === 'best' ? '' : sortBtn(v, P)) + '</div>' + content + '</section>';
+    const body = v === 'day' ? content : '<section class="selsec"><div class="selh"><h2 class="label">' + sel + '</h2>' + (v === 'best' ? '' : sortBtn(v, P)) + '</div>' + content + '</section>';
     dbar.innerHTML = periodBar(v, P);
-    main.innerHTML = '<div class="slide">' + favorites(v, P) + '<div class="sepline" role="presentation"></div>' + sectionHead(v, P) + pills() + body + '</div>';
+    // Day view: no league pills (every league has its own section); the sort menu sits in the Matches header
+    main.innerHTML = '<div class="slide">' + favorites(v, P) + '<div class="sepline" role="presentation"></div>' + sectionHead(v, P) + (v === 'day' ? '' : pills()) + body + '</div>';
     if (v === 'best') leagueGraphs();
     renderPop();
     renderHp();
@@ -1810,10 +1838,11 @@ header { transform: translateZ(0); backface-visibility: hidden; }
     else if (act === 'tsort') { const col = TCOL.find((x) => x[0] === id); st.tsort = st.tsort.k === id ? { k: id, d: -st.tsort.d } : { k: id, d: col ? col[3] : -1 }; savePrefs(); }
     else if (act === 'latest') { if (v === 'day') st.day = null; else { st.end = null; st.from = null; } }
     else if (act === 'favtoggle') { st.favCollapsed = !st.favCollapsed; savePrefs(); }
+    else if (act === 'lsec') { st.lHidden = st.lHidden.includes(id) ? st.lHidden.filter((c) => c !== id) : st.lHidden.concat([id]); savePrefs(); }
     else if (act === 'comp') { st.comp = id; savePrefs(); }
     else if (act === 'prev' || act === 'next') {
       const step = act === 'prev' ? -1 : 1;
-      if (v === 'day') { const ds = dayList(); const nx = step > 0 ? ds.find((d) => d > st.day) : ds.slice().reverse().find((d) => d < st.day); if (nx) st.day = nx; }
+      if (v === 'day') { const P = resolve(v); if (step < 0 ? P.canPrev : P.canNext) st.day = plusDays(st.day, step); }
       else if (v === 'best') { const sl = ['all'].concat(comps()), i = sl.indexOf(st.comp) + step; if (sl[i]) { st.comp = sl[i]; savePrefs(); } }
       else if (v === 'matchweek') { const P = resolve(v); if (step < 0 ? P.canPrev : P.canNext) { const len = Math.round((dt(P.to) - dt(P.from)) / DAYMS) + 1; st.end = plusDays(P.to, len * step); if (st.from) st.from = plusDays(P.from, len * step); } if (!st.from && st.end === lastDay()) st.end = null; }
     }
@@ -1985,6 +2014,17 @@ header { transform: translateZ(0); backface-visibility: hidden; }
       return;
     }
 
+    // League section in the day view: hide / show, animated like Favourites (#32)
+    if (act === 'lsec') {
+      const closing = !st.lHidden.includes(id), sec = b.closest('.lsec');
+      shrink(closing && sec ? [sec.querySelector('.card')] : [], () => {
+        keep(() => mutate(act, id, v));
+        const f = document.querySelector('[data-act="lsec"][data-id="' + id + '"]'); if (f) f.focus({ preventScroll: true });
+        if (!closing && f) grow(f.closest('.lsec').querySelector('.card'), 280);
+      });
+      return;
+    }
+
     // ⓘ bubble
     if (act === 'info') {
       if (infoOpen) { closeInfo(() => keep(() => {})); return; }
@@ -2058,7 +2098,7 @@ header { transform: translateZ(0); backface-visibility: hidden; }
     area.addEventListener('touchend', end);
     area.addEventListener('touchcancel', () => { if (sw && sw.on) reset(sw.el); sw = null; });
   })();
-  window.addEventListener('hashchange', () => { infoOpen = false; lMenu = false; if (hp) { hp = null; } pop = null; if (location.hash === '#outlook') { st.from = null; st.end = plusDays(todayIso(), 6); history.replaceState(null, '', '#week'); } render(); anim(document.querySelector('#main .slide'), [{ opacity: 0 }, { opacity: 1 }], { duration: 200 }); });
+  window.addEventListener('hashchange', () => { infoOpen = false; lMenu = false; if (hp) { hp = null; } pop = null; if (location.hash === '#outlook' || location.hash === '#week' || location.hash === '#matchweek') history.replaceState(null, '', '#day'); render(); anim(document.querySelector('#main .slide'), [{ opacity: 0 }, { opacity: 1 }], { duration: 200 }); });
   document.addEventListener('keydown', (e) => {
     if (e.key !== 'Escape') return;
     if (mpop) { closeMatch(); return; }
