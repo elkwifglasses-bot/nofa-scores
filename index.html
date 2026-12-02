@@ -1338,10 +1338,11 @@ header { transform: translateZ(0); backface-visibility: hidden; }
       const rk = ranked2(teams), best = rk[0], worstT = rk[rk.length - 1], gb = games[0], gw = games[games.length - 1];
       const sub = (t) => '<div class="cap3 games ovh">' + t + '</div>';
       return [bar, graphSec(key) +
-        (best ? sub('Most exciting team') + '<div class="rows ttab">' + tHead() + tRow(best, best.rk, flagged, teamAct(best)) + '</div>' : '') +
-        (worstT && worstT !== best ? sub('Most boring team') + '<div class="rows ttab">' + tRow(worstT, worstT.rk, flagged, teamAct(worstT)) + '</div>' : '') +
-        (gb ? sub('Most exciting match') + '<div class="rows">' + row(gb, [], null, flagged, true) + '</div>' : '') +
-        (gw && gw !== gb ? sub('Most boring match') + '<div class="rows">' + row(gw, [], null, flagged, true) + '</div>' : '')];
+        // One header each for the teams and the matches: the most exciting first, the most boring below it
+        (best ? sub(worstT && worstT !== best ? 'Most exciting and most boring team' : 'Most exciting team') + '<div class="rows ttab">' + tHead() + tRow(best, best.rk, flagged, teamAct(best)) +
+          (worstT && worstT !== best ? tRow(worstT, worstT.rk, flagged, teamAct(worstT)) : '') + '</div>' : '') +
+        (gb ? sub(gw && gw !== gb ? 'Most exciting and most boring match' : 'Most exciting match') + '<div class="rows">' + row(gb, [], null, flagged, true) +
+          (gw && gw !== gb ? row(gw, [], null, flagged, true) : '') + '</div>' : '')];
     };
     // Ties: older game first, so among equally rated games the most recent sits lowest
     const ranked = (ms) => ms.slice().sort((a, b) => b.rt - a.rt || (a.d < b.d ? -1 : a.d > b.d ? 1 : 0));
@@ -1434,12 +1435,12 @@ header { transform: translateZ(0); backface-visibility: hidden; }
       // Most exciting / most boring: the team's highest and lowest rated match; rating ties go to the more recent one
       const recent = (a, b) => (a.d < b.d ? 1 : a.d > b.d ? -1 : 0);
       const mb = mine.slice().sort((a, b) => b.rt - a.rt || recent(a, b))[0], mw = mine.slice().sort((a, b) => a.rt - b.rt || recent(a, b))[0];
-      const msec = (t, m) => '<section class="tsec"><div class="tsh"><h2 class="label">' + t + '</h2></div><div class="tplist">' + tmr(m) + '</div></section>';
+      const two = mb && mw && mw !== mb;
       const i = me.rk - 1, a = Math.max(0, Math.min(i - 1, table.length - 3)), near = table.slice(a, a + 3);
       const head = '<div class="trow thead"><span></span>' + TCOL.map(([k, lab]) => '<span class="tsort' + (k === 'n' ? '' : ' c') + '">' + lab + '</span>').join('') + '</div>';
       h += '<section class="tsec"><div class="tsh tshg"><h2 class="label">Graph</h2><span class="lgr"><button type="button" class="ghost tst bxt" data-act="tlavg" aria-pressed="' + st.lavg + '" title="Show the league’s average rating per round"><span class="sw" aria-hidden="true"></span>League avg</button></span></div>' +
         '<div id="tsg" class="tpg"><div class="tg"></div></div></section>' +
-        (mb ? msec('Most exciting match', mb) : '') + (mw && mw !== mb ? msec('Most boring match', mw) : '') +
+        (mb ? '<section class="tsec"><div class="tsh"><h2 class="label">' + (two ? 'Most exciting and most boring match' : 'Most exciting match') + '</h2></div><div class="tplist">' + tmr(mb) + (two ? tmr(mw) : '') + '</div></section>' : '') +
         '<section class="tsec"><div class="tsh"><h2 class="label">Table</h2></div><div class="rows ttab tnear">' + head +
         near.map((x) => (x.n === n ? tRow(x, x.rk, false).replace('class="trow"', 'class="trow tme" aria-current="true"') : tRow(x, x.rk, false, 'data-act="team" data-id="' + esc('t|' + c + '|' + x.n) + '" title="' + esc(name(x.n)) + '"'))).join('') + '</div></section>';
       box.innerHTML = h + '</div></div></div>';
