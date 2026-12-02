@@ -1163,7 +1163,7 @@ header { transform: translateZ(0); backface-visibility: hidden; }
     if (v !== 'best') {
       // Your teams' matches of the shown day or days, played and to come, from every league whatever league is selected below
       // In the same order as the match list below (its sort menu)
-      const ms = D.filter((m) => isFav(m) && m.d >= P.from && m.d <= P.to).concat(extraFixtures((m) => isFav(m) && m.d >= P.from && m.d <= P.to)).sort(listSort());
+      const ms = D.filter((m) => isFav(m) && m.d >= P.from && m.d <= P.to).concat(extraFixtures((m) => isFav(m) && m.d >= P.from && m.d <= P.to)).sort(v === 'day' ? sortBy('high') : listSort());
       body = ms.length ? card(ms.map((m) => row(m, [], null, true, true))) : '<div class="card"><div class="empty small">' + (FAV.size ? 'None of your favourite teams play ' + (v === 'day' ? 'on this day' : 'in these days') + '.' : 'Pick your teams in Favourites.') + '</div></div>';
       count = cnt(ms);
     } else {
@@ -1229,7 +1229,7 @@ header { transform: translateZ(0); backface-visibility: hidden; }
   function renderDay(P) {
     if (!P.ms.length) return emptyCard('No matches on this day.', true);
     return '<div class="lsecs">' + ORDER.filter((c) => P.ms.some((m) => m.c === c)).map((c) => {
-      const ms = P.ms.filter((m) => m.c === c).sort(listSort()), hid = st.lHidden.includes(c);
+      const ms = P.ms.filter((m) => m.c === c).sort(sortBy('high')), hid = st.lHidden.includes(c);
       return '<section class="fav lsec"><div class="favhead"><h2 class="label">' + FLAG[c] + C[c] + ' <span class="favsub">' + cnt(ms) + '</span></h2>' +
         '<button type="button" class="ghost" data-act="lsec" data-id="' + c + '" aria-expanded="' + !hid + '" aria-label="' + (hid ? 'Show ' : 'Hide ') + esc(C[c]) + '">' + (hid ? 'Show' : 'Hide') + ICON.chev + '</button></div>' +
         (hid ? '' : card(ms.map((m) => row(m, [], null, false, true)))) + '</section>';
@@ -1335,7 +1335,7 @@ header { transform: translateZ(0); backface-visibility: hidden; }
       (lMenu === 'm' ? sortMenu(st.msort) : '');
   };
   const sortMenu = (curK) => '<div class="lmdim"></div><div class="menu" role="menu">' + LSORTS.map(([k, l]) => '<button type="button" role="menuitemradio" aria-checked="' + (k === curK) + '" data-act="lsortby" data-id="' + k + '"><span class="ck">' + (k === curK ? '✓' : '') + '</span>' + l + '</button>').join('') + '</div>';
-  const sectionHead = (v, P) => '<div class="favhead sect"><h2 class="label">' + (v === 'best' ? 'League' : 'Matches') + '</h2><span class="hacts">' + (v === 'day' ? sortBtn(v, P) : '') +
+  const sectionHead = (v, P) => '<div class="favhead sect"><h2 class="label">' + (v === 'best' ? 'League' : 'Matches') + '</h2><span class="hacts">' + 
     '<button type="button" class="ghost info" data-act="info" aria-expanded="' + infoOpen + '" aria-controls="infobox" aria-label="About this tab" title="About this tab">' + ICON.info + '</button></span>' +
     (infoOpen ? '<div class="hdim idim"></div><div class="infobox bubble" id="infobox" role="dialog" aria-label="About this tab">' + INFO[v] + ((v === 'day' || v === 'matchweek') && P && P.ms && P.ms.some((m) => m.rt == null) ? SECS(POTKEY) : '') + '</div>' : '') + '</div>';
 
@@ -1820,7 +1820,8 @@ header { transform: translateZ(0); backface-visibility: hidden; }
     const body = v === 'day' ? content : '<section class="selsec"><div class="selh"><h2 class="label">' + sel + '</h2>' + (v === 'best' ? '' : sortBtn(v, P)) + '</div>' + content + '</section>';
     dbar.innerHTML = periodBar(v, P);
     // Day view: no league pills (every league has its own section); the sort menu sits in the Matches header
-    main.innerHTML = '<div class="slide">' + favorites(v, P) + '<div class="sepline" role="presentation"></div>' + sectionHead(v, P) + (v === 'day' ? '' : pills()) + body + '</div>';
+    // Day view: no Matches header, no sort menu, no league pills – just the league sections, highest rated first (#32, #36)
+    main.innerHTML = '<div class="slide">' + favorites(v, P) + '<div class="sepline" role="presentation"></div>' + (v === 'day' ? '' : sectionHead(v, P) + pills()) + body + '</div>';
     if (v === 'best') leagueGraphs();
     renderPop();
     renderHp();
