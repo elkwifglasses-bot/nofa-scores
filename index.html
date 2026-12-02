@@ -47,6 +47,7 @@
 [data-scheme="mono"] { --accent: #ECEEF0; --accent-ink: #0E1012; --accent-rgb: 236, 238, 240; --t2: #4E555C; --t2-ink: #F3F4F5; --t2-line: #8A9299; --t2-soft: #C3C8CC; --t2-text: #C3C8CC; --t2-pred-bg: rgba(78, 85, 92, 0.35); --t2-pred-line: #6A7279;
   --tr: transparent; --tr-ink: #C9CED3; --tr-bd: #8A9299; --tr-ring: #8A9299; --tr-text: #C9CED3; --green-top: #181B1E; --top-line: #23272B; --top-sep: #2B3035; --top-sub: #98A0A7; }
 * { box-sizing: border-box; -webkit-tap-highlight-color: rgba(var(--accent-rgb), .16); }
+html, body { overscroll-behavior-x: none; }
 body { margin: 0; background: var(--bg); color: var(--fg); font: 15px/1.5 var(--text); }
 body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 25; background: var(--green-top); }
 .wrap { max-width: 760px; margin: 0 auto; padding-block: 14px calc(92px + env(safe-area-inset-bottom, 0px)); padding-left: max(8px, env(safe-area-inset-left, 0px)); padding-right: max(8px, env(safe-area-inset-right, 0px)); }
@@ -167,6 +168,7 @@ button.ghost[aria-expanded="true"] .chev { transform: rotate(180deg); }
 .lsec .lgo > svg:first-child { width: 18px; height: 12px; border-radius: 2px; flex: none; }
 .lsec .lgo > svg:last-child { width: 13px; height: 13px; transform: rotate(-90deg); color: var(--muted); margin-left: -3px; } /* › : opens the league in the Season tab (#37) */
 /* Day view pills (#46): leagues without matches that day are greyed out */
+.pills button[aria-pressed="true"] { background: #2B3136; color: var(--fg); border-color: #2B3136; }
 .pills button.nomt { opacity: .32; filter: grayscale(1); }
 /* Top bar: bell and calendar only in the Matches tab, the ⓘ in Matches and Season */
 .ticons .ti.off { display: none; }
@@ -1325,8 +1327,8 @@ header { transform: translateZ(0); backface-visibility: hidden; }
       return bar + graphSec(key) +
         (best ? sub('Most exciting team') + '<div class="rows ttab">' + tHead() + tRow(best, best.rk, flagged, teamAct(best)) + '</div>' : '') +
         (worstT && worstT !== best ? sub('Most boring team') + '<div class="rows ttab">' + tRow(worstT, worstT.rk, flagged, teamAct(worstT)) + '</div>' : '') +
-        (gb ? sub('Best match') + '<div class="rows">' + row(gb, [], null, flagged, true) + '</div>' : '') +
-        (gw && gw !== gb ? sub('Worst match') + '<div class="rows">' + row(gw, [], null, flagged, true) + '</div>' : '');
+        (gb ? sub('Most exciting match') + '<div class="rows">' + row(gb, [], null, flagged, true) + '</div>' : '') +
+        (gw && gw !== gb ? sub('Most boring match') + '<div class="rows">' + row(gw, [], null, flagged, true) + '</div>' : '');
     };
     // Ties: older game first, so among equally rated games the most recent sits lowest
     const ranked = (ms) => ms.slice().sort((a, b) => b.rt - a.rt || (a.d < b.d ? -1 : a.d > b.d ? 1 : 0));
@@ -2134,11 +2136,12 @@ header { transform: translateZ(0); backface-visibility: hidden; }
     const main = document.getElementById('main');
     let sw = null;
     const reset = (el) => { const cur = el.style.transform; el.style.transform = ''; el.style.opacity = ''; anim(el, [{ transform: cur || 'none' }, { transform: 'none' }], { duration: 200 }); };
-    const area = document.getElementById('wrap');
+    // the whole screen between the top bar and the tab bar, also the empty space below short lists
+    const area = document;
     area.addEventListener('touchstart', (e) => {
       sw = null;
       if (pop || hp || mpop || busy || e.touches.length !== 1 || view() === 'fav') return;
-      if (e.target.closest('.tpop, .search, input, .tgs')) return;
+      if (e.target.closest('header, .tabbar, .tpop, .search, input, .tgs, .hp, .mwrap, #splash')) return;
       const el = document.querySelector('#main .slide'); if (!el) return;
       sw = { x: e.touches[0].clientX, y: e.touches[0].clientY, dx: 0, on: false, el };
     }, { passive: true });
