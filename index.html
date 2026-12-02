@@ -168,7 +168,7 @@ button.ghost[aria-expanded="true"] .chev { transform: rotate(180deg); }
 .lsec .lgo > svg:first-child { width: 18px; height: 12px; border-radius: 2px; flex: none; }
 .lsec .lgo > svg:last-child { width: 13px; height: 13px; transform: rotate(-90deg); color: var(--muted); margin-left: -3px; } /* › : opens the league in the Season tab (#37) */
 /* Day view pills (#46): leagues without matches that day are greyed out */
-.pills button[aria-pressed="true"] { background: #2B3136; color: var(--fg); border-color: #2B3136; }
+.pills button[aria-pressed="true"] { background: var(--t2); color: var(--t2-ink); border-color: var(--t2); }
 .pills button.nomt { opacity: .32; filter: grayscale(1); }
 /* Top bar: bell and calendar only in the Matches tab, the ⓘ in Matches and Season */
 .ticons .ti.off { display: none; }
@@ -180,7 +180,7 @@ button.ghost[aria-expanded="true"] .chev { transform: rotate(180deg); }
 .ttab .trow.tme { background: #2B3136; }
 .ttab .trow.tme .nm { font-weight: 700; color: var(--fg); }
 .tnear { border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
-.ltabs button[aria-selected="true"] { background: #2B3136; color: var(--fg); }
+.ltabs button[aria-selected="true"] { background: var(--t2); color: var(--t2-ink); }
 /* Match window (#41): the prediction above the summary */
 .mpred { display: flex; align-items: center; justify-content: center; gap: 12px; margin: 6px 0 4px; }
 .mpred .chip { min-width: 44px; }
@@ -393,7 +393,7 @@ button.mtm:hover { background: rgba(255, 255, 255, .05); }
 .mbtn { min-height: 54px; height: 54px; border-radius: 11px; font-size: 12px; gap: 3px; flex-direction: column; padding: 0 4px; background: #23282D; border: 1px solid #2F353A; color: var(--fg); display: inline-flex; align-items: center; justify-content: center; text-decoration: none; }
 .mbtn svg { width: 17px; height: 17px; }
 .mbtn span { white-space: nowrap; }
-.mbtn[aria-pressed="true"] { background: var(--fg); color: var(--bg); border-color: var(--fg); font-weight: 600; }
+.mbtn[aria-pressed="true"] { background: var(--t2); color: var(--t2-ink); border-color: var(--t2); font-weight: 600; }
 .mbtn:disabled { opacity: 1; color: #4F575E; }
 .macts .msep { align-self: center; justify-self: center; display: flex; color: #5F676E; }
 .mbtn.off { color: #4F575E; }
