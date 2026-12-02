@@ -539,6 +539,8 @@ header { transform: translateZ(0); backface-visibility: hidden; }
 .hpop .arr { position: absolute; top: -7px; width: 12px; height: 12px; background: #1B1F23; border-left: 1px solid var(--btn-line); border-top: 1px solid var(--btn-line); transform: rotate(45deg); }
 .hpop .arr.down { top: auto; bottom: -7px; border: 0; border-right: 1px solid var(--btn-line); border-bottom: 1px solid var(--btn-line); }
 .calp { width: 304px; padding: 12px; }
+.infop { width: min(330px, calc(100vw - 24px)); }
+.infop .infobox { background: transparent; border: 0; max-height: calc(100vh - 140px); overflow-y: auto; }
 .calp .ch { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; }
 .calp .ch b { font: 600 15px var(--display); }
 .calp .cb { width: 34px; height: 34px; min-height: 34px; padding: 0; border: 0; background: transparent; color: var(--muted); border-radius: 8px; }
@@ -728,7 +730,8 @@ header { transform: translateZ(0); backface-visibility: hidden; }
     <div class="brand"><svg width="24" height="24" viewBox="0 0 24 24" style="color: var(--accent)" aria-hidden="true"><path d="M16.9 3.3 17.5 4.3 18.1 5.2 18.7 6.2 19.3 7.2 19.8 8.3 20.3 9.3 20.8 10.4 21.2 11.6 21.6 12.7 21.9 13.9 22.2 15 22.5 16.2 21.9 16.7 21.2 17.2 20.6 17.7 19.9 18.2 19.1 18.7 18.3 19.2 17.5 19.7 16.7 20.3 15.8 20.8 14.9 21.3 14 21.9 13 22.5 12.1 21.7 11.3 20.9 10.3 20.1 9.4 19.3 8.5 18.5 7.5 17.8 6.5 17 5.5 16.3 4.5 15.5 3.5 14.8 2.5 14.1 1.5 13.4 1.7 12.3 2 11.2 2.2 10.1 2.4 9.1 2.6 8 2.8 7 3 6.1 3.2 5.1 3.4 4.2 3.5 3.3 3.7 2.4 3.9 1.6 5 1.6 6.2 1.5 7.4 1.6 8.5 1.6 9.6 1.7 10.7 1.8 11.8 2 12.9 2.2 13.9 2.4 14.9 2.7 15.9 3Z" fill="currentColor"/></svg>nofa scores</div>
     <div class="ticons">
       <button type="button" class="ti" data-act="bell" aria-expanded="false" aria-label="Last update" title="Last update"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg><i class="dot none"></i></button>
-      <button type="button" class="ti" data-act="cal" aria-expanded="false" aria-label="Pick a day or a week" title="Pick a day or a week"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4.5" width="18" height="17" rx="2.5"/><path d="M16 2.5v4M8 2.5v4M3 10h18"/><path d="M8 14h.01M12 14h.01M16 14h.01M8 18h.01M12 18h.01"/></svg></button>
+      <button type="button" class="ti" data-act="hinfo" aria-expanded="false" aria-label="About this tab" title="About this tab"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M12 11v5.5M12 7.6h.01"/></svg></button>
+      <button type="button" class="ti" data-act="cal" aria-expanded="false" aria-label="Pick a day" title="Pick a day"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4.5" width="18" height="17" rx="2.5"/><path d="M16 2.5v4M8 2.5v4M3 10h18"/><path d="M8 14h.01M12 14h.01M16 14h.01M8 18h.01M12 18h.01"/></svg></button>
     </div>
   </div>
   <div class="tsep" role="presentation"></div>
@@ -1320,7 +1323,7 @@ header { transform: translateZ(0); backface-visibility: hidden; }
   const TAPKEY = '<b class="ih">Tapping a match:</b><br>Tap a match to open it and see a spoiler-free summary, how the rating is built, the highlights and the score if you want it.';
   const POTKEY = '<b class="ih">Predicted ratings:</b><br><span class="chip pred t2 kpred">7.2</span> A dashed box is a predicted rating for a match still to come: the league’s average so far, raised for teams whose matches have had many goals and for high stakes (top or bottom of the table, derbies), lowered otherwise. A rough guide to which matches look promising, not a promise.';
   const INFO = {
-    day: SECS('Every match of the selected day, one section per league. Hide tucks a league away – it stays hidden on every day until you show it again. The sort button orders the matches within each league.<br>' + RATED, KEY,
+    day: SECS('Every match of the selected day, one section per league. Hide tucks a league away – it stays hidden on every day until you show it again. Within each league the highest rated match comes first.<br>' + RATED, KEY,
       '<b class="ih">Navigation:</b><br>The Matches tab opens on today.<br>‹ › move one day back or forward.<br>' + JUMP(true) + ' ' + JUMP(false) + ' jumps back to today.<br>In the calendar, tap a day to see it.', TAPKEY),
     matchweek: SECS('Every match of the shown days, highest rated first – the sort button changes the order. The default is the last seven days up to yesterday, all rated; matches still to come show a predicted rating in a dashed box. Pick a league to see only its matches.<br>' + RATED, KEY,
       '<b class="ih">Navigation:</b><br>‹ › move seven days back or forward.<br>' + JUMP(true) + ' ' + JUMP(false) + ' jumps back to the last seven days.<br>Move forward to see the next seven days’ matches (from today) with their predicted ratings.<br>In the calendar, tap a day to see just that day, then a second day to see the period in between (up to 14 days).', TAPKEY),
@@ -1639,12 +1642,14 @@ header { transform: translateZ(0); backface-visibility: hidden; }
       '<div class="soon">More options are coming.</div>'; };
   function renderHp() {
     const box = document.getElementById('hpop');
-    document.querySelectorAll('[data-act="bell"],[data-act="cal"],[data-act="options"]').forEach((b) => b.setAttribute('aria-expanded', String(hp === (b.dataset.act === 'options' ? 'opt' : b.dataset.act))));
+    document.querySelectorAll('[data-act="bell"],[data-act="hinfo"],[data-act="cal"],[data-act="options"]').forEach((b) => b.setAttribute('aria-expanded', String(hp === (b.dataset.act === 'options' ? 'opt' : b.dataset.act))));
     const ot = document.querySelector('.tabbar [data-tab="opt"]'); if (ot) { if (hp === 'opt') ot.setAttribute('aria-current', 'page'); else ot.removeAttribute('aria-current'); }
     if (!hp) { box.innerHTML = ''; return; }
     const log0 = box.querySelector('.log'), logTop = log0 ? log0.scrollTop : 0;
-    const inner = hp === 'cal' ? calHtml() : hp === 'bell' ? bellHtml() : optHtml();
-    box.innerHTML = '<div class="hdim" data-hclose="1"></div>' + '<div class="hpop ' + (hp === 'cal' ? 'calp' : hp === 'bell' ? 'bellp' : 'optp') + '" role="dialog" aria-label="' + (hp === 'cal' ? 'Pick a day or a week' : hp === 'bell' ? 'Last update' : 'Options') + '"><span class="arr' + (hp === 'opt' ? ' down' : '') + '"></span>' + inner + '</div>';
+    // ⓘ of the Matches tab (between the bell and the calendar): the tab's info text, plus the key to predicted ratings when the day has any
+    const infoHtml = () => { const P = resolve('day'); return '<div class="infobox">' + INFO.day + (P.ms.some((m) => m.rt == null) ? SECS(POTKEY) : '') + '</div>'; };
+    const inner = hp === 'cal' ? calHtml() : hp === 'bell' ? bellHtml() : hp === 'hinfo' ? infoHtml() : optHtml();
+    box.innerHTML = '<div class="hdim" data-hclose="1"></div>' + '<div class="hpop ' + (hp === 'cal' ? 'calp' : hp === 'bell' ? 'bellp' : hp === 'hinfo' ? 'infop' : 'optp') + '" role="dialog" aria-label="' + (hp === 'cal' ? 'Pick a day' : hp === 'bell' ? 'Last update' : hp === 'hinfo' ? 'About this tab' : 'Options') + '"><span class="arr' + (hp === 'opt' ? ' down' : '') + '"></span>' + inner + '</div>';
     const p = box.querySelector('.hpop'), arr = p.querySelector('.arr');
     const btn = document.querySelector(hp === 'opt' ? '.tabbar [data-tab="opt"]' : '[data-act="' + hp + '"]').getBoundingClientRect();
     const vw = document.documentElement.clientWidth, edge = Math.max(8, (vw - 760) / 2 + 8);
@@ -1905,7 +1910,7 @@ header { transform: translateZ(0); backface-visibility: hidden; }
 
     if (act === 'match') { openMatch(id); return; }
     // Top section and tab bar pop-overs
-    if (act === 'bell' || act === 'cal' || act === 'options') { const k = act === 'options' ? 'opt' : act; if (hp === k) closeHp(); else if (hp) closeHp(() => openHp(k)); else openHp(k); return; }
+    if (act === 'bell' || act === 'hinfo' || act === 'cal' || act === 'options') { const k = act === 'options' ? 'opt' : act; if (hp === k) closeHp(); else if (hp) closeHp(() => openHp(k)); else openHp(k); return; }
     if (act === 'scheme') { setScheme(id); renderHp(); return; }
     if (act === 'calday') { calPick(id); return; }
     if (act === 'calmonth') { const d = new Date(Date.UTC(calMonth.y, calMonth.m + (+id), 1)); calMonth = { y: d.getUTCFullYear(), m: d.getUTCMonth() }; renderHp();
