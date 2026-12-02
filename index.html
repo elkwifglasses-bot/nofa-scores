@@ -47,6 +47,7 @@
 [data-scheme="mono"] { --accent: #ECEEF0; --accent-ink: #0E1012; --accent-rgb: 236, 238, 240; --t2: #4E555C; --t2-ink: #F3F4F5; --t2-line: #8A9299; --t2-soft: #C3C8CC; --t2-text: #C3C8CC; --t2-pred-bg: rgba(78, 85, 92, 0.35); --t2-pred-line: #6A7279;
   --tr: transparent; --tr-ink: #C9CED3; --tr-bd: #8A9299; --tr-ring: #8A9299; --tr-text: #C9CED3; --green-top: #181B1E; --top-line: #23272B; --top-sep: #2B3035; --top-sub: #98A0A7; }
 * { box-sizing: border-box; -webkit-tap-highlight-color: rgba(var(--accent-rgb), .16); }
+html, body { overscroll-behavior-x: none; }
 body { margin: 0; background: var(--bg); color: var(--fg); font: 15px/1.5 var(--text); }
 body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 25; background: var(--green-top); }
 .wrap { max-width: 760px; margin: 0 auto; padding-block: 14px calc(92px + env(safe-area-inset-bottom, 0px)); padding-left: max(8px, env(safe-area-inset-left, 0px)); padding-right: max(8px, env(safe-area-inset-right, 0px)); }
@@ -163,10 +164,23 @@ button.ghost[aria-expanded="true"] .chev { transform: rotate(180deg); }
 /* Day view (#32): one section per league, hideable like Favourites */
 .lsecs { display: flex; flex-direction: column; gap: var(--gap-block); }
 .lsec .label { display: flex; align-items: center; gap: 8px; }
-.lsec .label > svg { width: 18px; height: 12px; border-radius: 2px; flex: none; }
-/* Date bar (#6): Today (filled) / Yesterday, Tomorrow (outlined) next to the date */
-.dtag { flex: none; margin-left: 8px; padding: 3px 7px; border-radius: 6px; font: 600 11px/1.2 var(--text); box-shadow: inset 0 0 0 1px var(--t2-line); color: var(--top-sub); }
-.dtag.on { background: rgba(var(--accent-rgb), .16); color: var(--accent); box-shadow: none; }
+.lsec .lgo { display: inline-flex; align-items: center; gap: 8px; color: inherit; text-decoration: none; min-height: 32px; }
+.lsec .lgo > svg:first-child { width: 18px; height: 12px; border-radius: 2px; flex: none; }
+.lsec .lgo > svg:last-child { width: 13px; height: 13px; transform: rotate(-90deg); color: var(--muted); margin-left: -3px; } /* › : opens the league in the Season tab (#37) */
+/* Day view pills (#46): leagues without matches that day are greyed out */
+.pills button[aria-pressed="true"] { background: var(--t2); color: var(--t2-ink); border-color: var(--t2); }
+.pills button.nomt { opacity: .32; filter: grayscale(1); }
+/* Top bar: bell and calendar only in the Matches tab, the ⓘ in Matches and Season */
+.ticons .ti.off { display: none; }
+/* League card tabs (#48): Overview / Matches / Table */
+.ltabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; padding: 4px; margin: 2px 0 12px; background: var(--inset); border: 1px solid var(--line); border-radius: 12px; }
+.ltabs button { min-height: 36px; height: 36px; padding: 0 6px; border: 0; border-radius: 9px; background: transparent; color: var(--muted); font: 600 13px var(--text); }
+.ltabs.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.tptabs { margin: 12px 14px 6px; }
+.ttab .trow.tme { background: #2B3136; }
+.ttab .trow.tme .nm { font-weight: 700; color: var(--fg); }
+.tnear { border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+.ltabs button[aria-selected="true"] { background: var(--t2); color: var(--t2-ink); }
 /* Match window (#41): the prediction above the summary */
 .mpred { display: flex; align-items: center; justify-content: center; gap: 12px; margin: 6px 0 4px; }
 .mpred .chip { min-width: 44px; }
@@ -379,7 +393,7 @@ button.mtm:hover { background: rgba(255, 255, 255, .05); }
 .mbtn { min-height: 54px; height: 54px; border-radius: 11px; font-size: 12px; gap: 3px; flex-direction: column; padding: 0 4px; background: #23282D; border: 1px solid #2F353A; color: var(--fg); display: inline-flex; align-items: center; justify-content: center; text-decoration: none; }
 .mbtn svg { width: 17px; height: 17px; }
 .mbtn span { white-space: nowrap; }
-.mbtn[aria-pressed="true"] { background: var(--fg); color: var(--bg); border-color: var(--fg); font-weight: 600; }
+.mbtn[aria-pressed="true"] { background: var(--t2); color: var(--t2-ink); border-color: var(--t2); font-weight: 600; }
 .mbtn:disabled { opacity: 1; color: #4F575E; }
 .macts .msep { align-self: center; justify-self: center; display: flex; color: #5F676E; }
 .mbtn.off { color: #4F575E; }
@@ -923,9 +937,9 @@ header { transform: translateZ(0); backface-visibility: hidden; }
   let infoOpen = false;
   // st.end: the last day of the shown period (null = yesterday, the default "last seven days"); st.from: first day of a custom period
   // picked in the calendar (null = the seven days up to st.end)
-  const st = { day: null, lHidden: [], comp: 'all', end: null, from: null, msort: 'high', ssort: 'high', boxes: true, lavg: false, sunpl: false, favCollapsed: false, compact: true, tsort: { k: 'avg', d: -1 } };
-  try { const s = JSON.parse(localStorage.getItem('sfr-prefs') || '{}'); if (s.comp === 'all' || C[s.comp]) st.comp = s.comp; st.favCollapsed = !!s.favCollapsed; if (['new', 'old', 'high', 'low'].includes(s.msort)) st.msort = s.msort; if (Array.isArray(s.lHidden)) st.lHidden = s.lHidden.filter((c) => C[c]); if (['new', 'old', 'high', 'low'].includes(s.ssort)) st.ssort = s.ssort; if (s.boxes === false) st.boxes = false; if (s.lavg === true) st.lavg = true; if (s.sunpl === true) st.sunpl = true; if (s.tsort && ['rk', 'n', 'k', 'rng', 'avg'].includes(s.tsort.k) && (s.tsort.d === 1 || s.tsort.d === -1)) st.tsort = s.tsort; } catch (e) {}
-  const savePrefs = () => { try { localStorage.setItem('sfr-prefs', JSON.stringify({ comp: st.comp, lHidden: st.lHidden, favCollapsed: st.favCollapsed, tsort: st.tsort, msort: st.msort, ssort: st.ssort, boxes: st.boxes, lavg: st.lavg, sunpl: st.sunpl })); } catch (e) {} };
+  const st = { day: null, lHidden: [], ltab: 'ov', comp: 'all', end: null, from: null, msort: 'high', ssort: 'high', boxes: true, lavg: false, sunpl: false, favCollapsed: false, compact: true, tsort: { k: 'avg', d: -1 } };
+  try { const s = JSON.parse(localStorage.getItem('sfr-prefs') || '{}'); if (s.comp === 'all' || C[s.comp]) st.comp = s.comp; st.favCollapsed = !!s.favCollapsed; if (['new', 'old', 'high', 'low'].includes(s.msort)) st.msort = s.msort; if (Array.isArray(s.lHidden)) st.lHidden = s.lHidden.filter((c) => C[c]); if (['ov', 'ms', 'tb'].includes(s.ltab)) st.ltab = s.ltab; if (['new', 'old', 'high', 'low'].includes(s.ssort)) st.ssort = s.ssort; if (s.boxes === false) st.boxes = false; if (s.lavg === true) st.lavg = true; if (s.sunpl === true) st.sunpl = true; if (s.tsort && ['rk', 'n', 'k', 'rng', 'avg'].includes(s.tsort.k) && (s.tsort.d === 1 || s.tsort.d === -1)) st.tsort = s.tsort; } catch (e) {}
+  const savePrefs = () => { try { localStorage.setItem('sfr-prefs', JSON.stringify({ comp: st.comp, lHidden: st.lHidden, ltab: st.ltab, favCollapsed: st.favCollapsed, tsort: st.tsort, msort: st.msort, ssort: st.ssort, boxes: st.boxes, lavg: st.lavg, sunpl: st.sunpl })); } catch (e) {} };
   // Tabs: Matches (the day view, #day, default), Season, Favourites. Old links (#week, #matchweek, #outlook, #best) still work.
   if (location.hash === '#outlook' || location.hash === '#week' || location.hash === '#matchweek') history.replaceState(null, '', '#day');
   const view = () => { const h = location.hash.slice(1); return h === 'season' || h === 'best' ? 'best' : h === 'favourites' || h === 'favorites' ? 'fav' : 'day'; };
@@ -1102,6 +1116,12 @@ header { transform: translateZ(0); backface-visibility: hidden; }
   };
   // Match count: simply the number of matches in the list (played and still to come alike)
   const cnt = (ms) => ms.length + (ms.length === 1 ? ' match' : ' matches');
+  // Date bar word for the day view (#47): Yesterday / Today / Tomorrow, otherwise the date ("Sun 29 Nov")
+  const dayWord = (d) => { const t = todayIso(); return d === t ? 'Today' : d === plusDays(t, -1) ? 'Yesterday' : d === plusDays(t, 1) ? 'Tomorrow' : short(d); };
+  // Days with matches (stored or still to come) – of the picked league, or of any league
+  const matchDays = () => Array.from(new Set(D.filter(inComp).map((m) => m.d).concat(ORDER.flatMap((c) => openFixtures(c)).filter(inComp).map((m) => m.d)))).filter(Boolean).sort();
+  // Last ‹ › step: how many empty days it skipped (for the dates rolling past in the date bar) and where it came from
+  let dayJump = 0, dayFrom = null;
   const roundOf = (m) => RN[m.c] + ' ' + m.r;
   const allDays = () => Array.from(new Set(D.map((m) => m.d))).sort();
   // Days the Day view steps through: days with stored matches plus days with upcoming fixtures
@@ -1128,6 +1148,7 @@ header { transform: translateZ(0); backface-visibility: hidden; }
   }).join('') + '</div>';
   const tVal = { rk: (x) => x.rk, n: (x) => name(x.n).replace('★ ', '').toLowerCase(), k: (x) => x.k, rng: (x) => x.b - x.lo, avg: (x) => x.avg };
   const tSort = (rows) => { const f = tVal[st.tsort.k], d = st.tsort.d; return rows.slice().sort((p, q) => { const a = f(p), b = f(q); return (a < b ? -1 : a > b ? 1 : 0) * d || q.avg - p.avg; }); };
+  const LTABS = ['ov', 'ms', 'tb'];
   const ranked2 = (table) => table.map((x, i) => ({ ...x, rk: i + 1 }));
   const tRow = (x, rank, withFlag, act) => {
     const inner = '<span class="tf">' + (withFlag ? FLAG : FLAGG)[x.c] + '</span><span class="c pos">' + (x.rk || rank) + '</span><span class="tb">' + badge(x.c, x.n, 20) + '</span><span class="nm">' + nm(x.n, 1) + '</span>' +
@@ -1140,11 +1161,14 @@ header { transform: translateZ(0); backface-visibility: hidden; }
   function resolve(v) {
     // Matches tab (#31): one day, opening on today; ‹ › move one day, from the first stored day to the last fixture (today at least).
     // Every league is shown, each in its own section (#32).
+    // ‹ › jump to the previous / next day with matches (of the picked league, or any), skipping empty days (#34). The calendar can
+    // still open an empty day (and today may be one).
     if (v === 'day') {
       const R = dayRange(), today = todayIso(), lo = R.first && R.first < today ? R.first : today, hi = R.last && R.last > today ? R.last : today;
       if (st.day == null || st.day < lo || st.day > hi) st.day = today;
       const ms = D.filter((m) => m.d === st.day).concat(extraFixtures((m) => m.d === st.day));
-      return { from: st.day, to: st.day, ms, label: short(st.day), today, canPrev: st.day > lo, canNext: st.day < hi, atDefault: st.day === today };
+      const days = matchDays(), prev = days.filter((d) => d < st.day).pop(), next = days.find((d) => d > st.day);
+      return { from: st.day, to: st.day, ms, label: short(st.day), today, prev, next, canPrev: !!prev, canNext: !!next, atDefault: st.day === today };
     }
     // Seven days are the one way to browse, also with one league picked: the league only filters them. The default is the last seven
     // days up to yesterday; ‹ › move seven days. One step forward shows today and the next six days with their predicted ratings.
@@ -1204,10 +1228,11 @@ header { transform: translateZ(0); backface-visibility: hidden; }
       '<div id="favbody"' + (st.favCollapsed ? ' hidden' : '') + '>' + body + '</div></section>';
   }
 
-  function pills() {
+  // dayMs (day view): the day's matches – pills of leagues without one are greyed out and can't be tapped
+  function pills(dayMs) {
     return '<div class="pills flags" role="group" aria-label="League">' +
       '<button type="button" data-act="comp" data-id="all" aria-pressed="' + (st.comp === 'all') + '" title="All leagues">All</button>' +
-      comps().map((k) => '<button type="button" data-act="comp" data-id="' + k + '" aria-pressed="' + (k === st.comp) + '" aria-label="' + C[k] + '" title="' + C[k] + '">' + FLAG[k] + '</button>').join('') + '</div>';
+      comps().map((k) => { const none = dayMs && !dayMs.some((m) => m.c === k); return '<button type="button" data-act="comp" data-id="' + k + '" aria-pressed="' + (k === st.comp) + '" aria-label="' + C[k] + (none ? ', no matches on this day' : '') + '" title="' + C[k] + (none ? ': no matches on this day' : '') + '"' + (none ? ' disabled class="nomt"' : '') + '>' + FLAG[k] + '</button>'; }).join('') + '</div>';
   }
 
   // Lists: rated matches by rating, then matches still to come by predicted rating
@@ -1224,16 +1249,20 @@ header { transform: translateZ(0); backface-visibility: hidden; }
     low: (a, b) => (a.rt == null) - (b.rt == null) || valOf(a) - valOf(b) || byDay(a, b),
     new: (a, b) => byDay(b, a) || valOf(b) - valOf(a),
     old: (a, b) => byDay(a, b) || valOf(b) - valOf(a),
+    // Round orders (one league's Matches tab, #43): by the round the match was originally assigned to, then highest rated first
+    rasc: (a, b) => (a.r || 0) - (b.r || 0) || (a.rt == null) - (b.rt == null) || valOf(b) - valOf(a),
+    rdesc: (a, b) => (b.r || 0) - (a.r || 0) || (a.rt == null) - (b.rt == null) || valOf(b) - valOf(a),
   })[k] || ((a, b) => (a.rt == null) - (b.rt == null) || valOf(b) - valOf(a));
   const listSort = () => sortBy(st.msort);
 
   // Day view (#32): one section per league in the fixed order, each hideable like Favourites (stays hidden on every day until shown
   // again); inside a section the rows' flags are grey and the sort menu orders the matches
   function renderDay(P) {
-    if (!P.ms.length) return emptyCard('No matches on this day.', true);
-    return '<div class="lsecs">' + ORDER.filter((c) => P.ms.some((m) => m.c === c)).map((c) => {
+    const shown = st.comp === 'all' ? P.ms : P.ms.filter((m) => m.c === st.comp);
+    if (!shown.length) return emptyCard('No ' + (st.comp === 'all' ? '' : C[st.comp] + ' ') + 'matches on this day.', true);
+    return '<div class="lsecs">' + ORDER.filter((c) => shown.some((m) => m.c === c)).map((c) => {
       const ms = P.ms.filter((m) => m.c === c).sort(sortBy('high')), hid = st.lHidden.includes(c);
-      return '<section class="fav lsec"><div class="favhead"><h2 class="label">' + FLAG[c] + C[c] + ' <span class="favsub">' + cnt(ms) + '</span></h2>' +
+      return '<section class="fav lsec"><div class="favhead"><h2 class="label"><a href="#season" class="lgo" data-act="lgo" data-id="' + c + '" title="' + esc(C[c]) + ': season">' + FLAG[c] + C[c] + ICON.chev + '</a> <span class="favsub">' + cnt(ms) + '</span></h2>' +
         '<button type="button" class="ghost" data-act="lsec" data-id="' + c + '" aria-expanded="' + !hid + '" aria-label="' + (hid ? 'Show ' : 'Hide ') + esc(C[c]) + '">' + (hid ? 'Show' : 'Hide') + ICON.chev + '</button></div>' +
         (hid ? '' : card(ms.map((m) => row(m, [], null, false, true)))) + '</section>';
     }).join('') + '</div>';
@@ -1258,10 +1287,15 @@ header { transform: translateZ(0); backface-visibility: hidden; }
   // on the All-leagues card. The graph doesn't change.
   function seasonGames(key, games, flagged) {
     const extra = st.sunpl ? (key === 'all' ? ORDER.flatMap((c) => openFixtures(c)) : openFixtures(key)).filter((m) => m.rt == null && predOf(m)) : [];
-    const ms = games.concat(extra).sort(sortBy(st.ssort)), n = Math.min(ms.length, smore[key] || 5), cur = LSORTS.find((x) => x[0] === st.ssort)[1];
-    const head = '<div class="selh gsh"><div class="cap3 games">Matches</div><span class="lgr"><button type="button" class="ghost tst bxt" data-act="sunpl" aria-pressed="' + st.sunpl + '" title="Include the matches still to come, with their predicted rating"><span class="sw" aria-hidden="true"></span>Incl. pred.</button><button type="button" class="ghost ddb" data-act="lsortmenu" data-id="S|' + key + '" aria-haspopup="menu" aria-expanded="' + (lMenu === 'S|' + key) + '" aria-label="Sort: ' + cur + '">' + ICON_SORT + '<span>' + cur + '</span>' + ICON.chev + '</button>' + (lMenu === 'S|' + key ? sortMenu(st.ssort) : '') + '</span></div>';
+    const sk = key === 'all' && st.ssort.startsWith('r') ? 'high' : st.ssort; // round orders only on one league's card
+    const ms = games.concat(extra).sort(sortBy(sk)), n = Math.min(ms.length, smore[key] || 5), cur = sortLabel(sk);
+    const head = '<div class="selh gsh"><div class="cap3 games">Matches</div><span class="lgr"><button type="button" class="ghost tst bxt" data-act="sunpl" aria-pressed="' + st.sunpl + '" title="Include the matches still to come, with their predicted rating"><span class="sw" aria-hidden="true"></span>Incl. pred.</button><button type="button" class="ghost ddb" data-act="lsortmenu" data-id="S|' + key + '" aria-haspopup="menu" aria-expanded="' + (lMenu === 'S|' + key) + '" aria-label="Sort: ' + cur + '">' + ICON_SORT + '<span>' + cur + '</span>' + ICON.chev + '</button>' + (lMenu === 'S|' + key ? sortMenu(sk, key !== 'all') : '') + '</span></div>';
     const btns = (n < ms.length ? '<button type="button" class="ghost more" data-act="smore" data-id="' + key + '">Show more' + ICON.chev + '</button>' : '') + (n > 5 ? '<button type="button" class="ghost more less" data-act="sless" data-id="' + key + '">Show fewer' + ICON.chev + '</button>' : '');
-    return head + '<div class="rows grows" data-k="' + key + '">' + ms.slice(0, n).map((m) => row(m, [], null, flagged, true)).join('') + (btns ? '<div class="smb">' + btns + '</div>' : '') + '</div>';
+    // Round orders: a header above each round ("Round 14 · 9 matches"), like the day headers of the date orders elsewhere
+    const rcount = {}; ms.forEach((m) => { rcount[m.r] = (rcount[m.r] || 0) + 1; });
+    let lastR = null;
+    const rowsH = ms.slice(0, n).map((m) => { let h = ''; if (sk.startsWith('r') && m.r !== lastR) { lastR = m.r; h = '<div class="dayh">Round ' + m.r + ' · ' + cnt({ length: rcount[m.r] }) + '</div>'; } return h + row(m, [], null, flagged, true); }).join('');
+    return head + '<div class="rows grows" data-k="' + key + '">' + rowsH + (btns ? '<div class="smb">' + btns + '</div>' : '') + '</div>';
   }
 
   function renderBest() {
@@ -1282,32 +1316,44 @@ header { transform: translateZ(0); backface-visibility: hidden; }
       const body = idx.map((i) => i < 0 ? '<div class="gapdots" aria-label="positions 6 to ' + (n - 5) + ' hidden">⋮</div>' : draw(items[i], i)).join('');
       return { html: body + (withBtn && n > 5 ? toggle(key, open, word, full ? (open ? 'Show fewer' : 'Show all ' + n + ' teams') : '') : ''), cls: n >= 100 ? ' rk3' : '' };
     };
-    const box = (key, teams, games, flagged, meta, right) => {
-      if (st.compact) {
-        // Compact: flat card with "Teams" and "Games" lists, each with its own "Show worst"
-        const t = expand(tSort(ranked2(teams)), 'T|' + key, (x) => tRow(x, x.rk, flagged, 'data-act="team" data-id="' + esc(key + '|' + x.c + '|' + x.n) + '" title="' + esc(name(x.n)) + ': all matches"'), true, true);
-        return '<div class="cap3 games">Teams</div><div class="rows ttab' + t.cls + '">' + tHead() + t.html + '</div>' + seasonGames(key, games, flagged);
+    // League card in three tabs (#48): Overview (boxplot graph, best and worst team, best and worst match), Matches (all, with the
+    // sort menu – round orders on one league's card), Table (the team table)
+    const box = (key, teams, games, flagged) => {
+      const tabs = [['ov', 'Overview'], ['ms', 'Matches'], ['tb', 'Table']];
+      const bar = '<div class="ltabs" role="tablist" aria-label="League card">' + tabs.map(([k, l]) => '<button type="button" role="tab" data-act="ltab" data-id="' + k + '" aria-selected="' + (st.ltab === k) + '">' + l + '</button>').join('') + '</div>';
+      const teamAct = (x) => 'data-act="team" data-id="' + esc(key + '|' + x.c + '|' + x.n) + '" title="' + esc(name(x.n)) + ': all matches"';
+      if (st.ltab === 'tb') {
+        const t = expand(tSort(ranked2(teams)), 'T|' + key, (x) => tRow(x, x.rk, flagged, teamAct(x)), true, true);
+        return bar + '<div class="rows ttab' + t.cls + '">' + tHead() + t.html + '</div>';
       }
-      const t = expand(tSort(ranked2(teams)), 'T|' + key, (x) => tRow(x, x.rk, flagged, 'data-act="team" data-id="' + esc(key + '|' + x.c + '|' + x.n) + '" title="' + esc(name(x.n)) + ': all matches"'), true, true);
-      return '<div class="cap3 games">Teams</div><div class="rows ttab' + t.cls + '">' + tHead() + t.html + '</div>' + seasonGames(key, games, flagged);
+      if (st.ltab === 'ms') return bar + seasonGames(key, games, flagged);
+      // Overview: the teams by average rating (best = first, worst = last) and the matches by rating (ties: the more recent one)
+      const rk = ranked2(teams), best = rk[0], worstT = rk[rk.length - 1], gb = games[0], gw = games[games.length - 1];
+      const sub = (t) => '<div class="cap3 games ovh">' + t + '</div>';
+      return bar + graphSec(key) +
+        (best ? sub('Most exciting team') + '<div class="rows ttab">' + tHead() + tRow(best, best.rk, flagged, teamAct(best)) + '</div>' : '') +
+        (worstT && worstT !== best ? sub('Most boring team') + '<div class="rows ttab">' + tRow(worstT, worstT.rk, flagged, teamAct(worstT)) + '</div>' : '') +
+        (gb ? sub('Most exciting match') + '<div class="rows">' + row(gb, [], null, flagged, true) + '</div>' : '') +
+        (gw && gw !== gb ? sub('Most boring match') + '<div class="rows">' + row(gw, [], null, flagged, true) + '</div>' : '');
     };
     // Ties: older game first, so among equally rated games the most recent sits lowest
     const ranked = (ms) => ms.slice().sort((a, b) => b.rt - a.rt || (a.d < b.d ? -1 : a.d > b.d ? 1 : 0));
     // League average: mean match rating, shown in the card header as a rating box (two decimals, the leagues sit close together)
     const lavg = (ms) => { if (!ms.length) return ''; const a = ms.reduce((s2, m) => s2 + m.rt, 0) / ms.length; return '<span class="lavg" title="League average rating"><span class="chip small ' + tier(a) + '">' + a.toFixed(2) + '</span></span>'; };
     if (st.comp === 'all') {
-      h += '<section class="card league overall"><h3>All leagues' + lavg(rated) + '</h3>' + graphSec('all') + box('all', teamTable(rated), ranked(rated), true, (m) => [short(m.d)], (m) => dm(m.d)) + '</section>';
+      h += '<section class="card league overall"><h3>All leagues' + lavg(rated) + '</h3>' + box('all', teamTable(rated), ranked(rated), true, (m) => [short(m.d)], (m) => dm(m.d)) + '</section>';
     }
     leagues.forEach((c) => {
       const ms = rated.filter((m) => m.c === c);
-      h += '<section class="card league"><h3>' + label(c) + lavg(ms) + '</h3>' + graphSec(c) + box(c, teamTable(ms), ranked(ms), false, (m) => [short(m.d), roundOf(m)], (m) => RS[m.c] + m.r) + '</section>';
+      h += '<section class="card league"><h3>' + label(c) + lavg(ms) + '</h3>' + box(c, teamTable(ms), ranked(ms), false, (m) => [short(m.d), roundOf(m)], (m) => RS[m.c] + m.r) + '</section>';
     });
     return h + '</div>';
   }
 
   function periodBar(v, P) {
     if (v === 'best') { const n = D.filter((m) => m.rt != null && inComp(m)).length; return pbar('Season 2026–27', n + (n === 1 ? ' match' : ' matches')); }
-    if (v === 'day') { const tg = st.day === P.today ? 'Today' : st.day === plusDays(P.today, -1) ? 'Yesterday' : st.day === plusDays(P.today, 1) ? 'Tomorrow' : ''; return pbar(short(st.day), '', { what: 'day', canPrev: P.canPrev, canNext: P.canNext, latest: !P.atDefault, ahead: st.day > P.today, tag: tg }); }
+    // Yesterday / Today / Tomorrow instead of the date (#47)
+    if (v === 'day') return pbar(dayWord(st.day), '', { what: 'day', canPrev: P.canPrev, canNext: P.canNext, latest: !P.atDefault, ahead: st.day > P.today });
     // "Last seven days" for the default view, "Next seven days" one step forward, just the dates otherwise (rounds sit on the match rows)
     const rl = P.custom ? '' : P.to === P.def ? 'Last seven days' : P.to === plusDays(P.def, 7) ? 'Next seven days' : '';
     return pbar(span(P.from, P.to), rl, { what: P.custom ? 'period' : '7 days', canPrev: P.canPrev, canNext: P.canNext, latest: !P.atDefault, ahead: P.to > P.def });
@@ -1323,21 +1369,21 @@ header { transform: translateZ(0); backface-visibility: hidden; }
   const TAPKEY = '<b class="ih">Tapping a match:</b><br>Tap a match to open it and see a spoiler-free summary, how the rating is built, the highlights and the score if you want it.';
   const POTKEY = '<b class="ih">Predicted ratings:</b><br><span class="chip pred t2 kpred">7.2</span> A dashed box is a predicted rating for a match still to come: the league’s average so far, raised for teams whose matches have had many goals and for high stakes (top or bottom of the table, derbies), lowered otherwise. A rough guide to which matches look promising, not a promise.';
   const INFO = {
-    day: SECS('Every match of the selected day, one section per league. Hide tucks a league away – it stays hidden on every day until you show it again. Within each league the highest rated match comes first.<br>' + RATED, KEY,
-      '<b class="ih">Navigation:</b><br>The Matches tab opens on today.<br>‹ › move one day back or forward.<br>' + JUMP(true) + ' ' + JUMP(false) + ' jumps back to today.<br>In the calendar, tap a day to see it.', TAPKEY),
+    day: SECS('Every match of the selected day, one section per league. Hide tucks a league away – it stays hidden on every day until you show it again. Within each league the highest rated match comes first.<br>Tap a flag to see only that league (greyed out: no matches that day). Tap a league’s name to open its season.<br>' + RATED, KEY,
+      '<b class="ih">Navigation:</b><br>The Matches tab opens on today.<br>‹ › jump to the previous or next day with matches.<br>' + JUMP(true) + ' ' + JUMP(false) + ' jumps back to today.<br>In the calendar, tap any day to see it.', TAPKEY),
     matchweek: SECS('Every match of the shown days, highest rated first – the sort button changes the order. The default is the last seven days up to yesterday, all rated; matches still to come show a predicted rating in a dashed box. Pick a league to see only its matches.<br>' + RATED, KEY,
       '<b class="ih">Navigation:</b><br>‹ › move seven days back or forward.<br>' + JUMP(true) + ' ' + JUMP(false) + ' jumps back to the last seven days.<br>Move forward to see the next seven days’ matches (from today) with their predicted ratings.<br>In the calendar, tap a day to see just that day, then a second day to see the period in between (up to 14 days).', TAPKEY),
-    best: SECS('Teams, ranked by how watchable their matches are:<br><b>#</b> = rank in the league<br><b>M</b> = matches played<br><b>RNG</b> = range, best minus worst match rating (high = unpredictable, low = consistent)<br><b>AVG</b> = average rating of all their matches.', 'The graph shows each round’s average match rating (for all leagues: each block of seven days) – tap a point to see it, tap it again for its matches. With Boxplots on, each point also shows its spread: the box holds the middle half of the matches, the line in it is the median and the whiskers reach from the lowest to the highest rating. Postponed matches count towards their own round.', '“Incl. pred.” adds the matches still to come, with their predicted rating, to the match lists (the graph stays the same).', 'Swipe left or right to move between the leagues.')
+    best: SECS('Pick a league with the flags. Its card has three tabs (swipe to switch):<br><b>Overview</b> – the graph, the most exciting and the most boring team, the best and the worst match.<br><b>Matches</b> – all its matches; sort by rating, date or (for one league) round.<br><b>Table</b> – all its teams.', 'Teams, ranked by how watchable their matches are:<br><b>#</b> = rank in the league<br><b>M</b> = matches played<br><b>RNG</b> = range, best minus worst match rating (high = unpredictable, low = consistent)<br><b>AVG</b> = average rating of all their matches.', 'The graph shows each round’s average match rating (for all leagues: each block of seven days) – tap a point to see it, tap it again for its matches. With Boxplots on, each point also shows its spread: the box holds the middle half of the matches, the line in it is the median and the whiskers reach from the lowest to the highest rating. Postponed matches count towards their own round.', '“Incl. pred.” adds the matches still to come, with their predicted rating, to the match lists (the graph stays the same).', 'Swipe left or right to move between the leagues.')
   };
   // Sort menu of the match lists (Day, seven days, and each league's matches in Season). lMenu = which one is open: 'm' (Matches tab) or 'S|<card>'
   let lMenu = false; // false, 'm' or 'S|<card>'
   const sortBtn = (v, P) => {
     if (!(v === 'day' || v === 'matchweek')) return '';
-    const cur = LSORTS.find((x) => x[0] === st.msort)[1];
+    const cur = sortLabel(st.msort);
     return '<button type="button" class="ghost ddb" data-act="lsortmenu" aria-haspopup="menu" aria-expanded="' + (lMenu === 'm') + '" aria-label="Sort: ' + cur + '">' + ICON_SORT + '<span>' + cur + '</span>' + ICON.chev + '</button>' +
       (lMenu === 'm' ? sortMenu(st.msort) : '');
   };
-  const sortMenu = (curK) => '<div class="lmdim"></div><div class="menu" role="menu">' + LSORTS.map(([k, l]) => '<button type="button" role="menuitemradio" aria-checked="' + (k === curK) + '" data-act="lsortby" data-id="' + k + '"><span class="ck">' + (k === curK ? '✓' : '') + '</span>' + l + '</button>').join('') + '</div>';
+  const sortMenu = (curK, rounds) => '<div class="lmdim"></div><div class="menu" role="menu">' + LSORTS.concat(rounds ? RSORTS : []).map(([k, l]) => '<button type="button" role="menuitemradio" aria-checked="' + (k === curK) + '" data-act="lsortby" data-id="' + k + '"><span class="ck">' + (k === curK ? '✓' : '') + '</span>' + l + '</button>').join('') + '</div>';
   const sectionHead = (v, P) => '<div class="favhead sect"><h2 class="label">' + (v === 'best' ? 'League' : 'Matches') + '</h2><span class="hacts">' + 
     '<button type="button" class="ghost info" data-act="info" aria-expanded="' + infoOpen + '" aria-controls="infobox" aria-label="About this tab" title="About this tab">' + ICON.info + '</button></span>' +
     (infoOpen ? '<div class="hdim idim"></div><div class="infobox bubble" id="infobox" role="dialog" aria-label="About this tab">' + INFO[v] + ((v === 'day' || v === 'matchweek') && P && P.ms && P.ms.some((m) => m.rt == null) ? SECS(POTKEY) : '') + '</div>' : '') + '</div>';
@@ -1345,9 +1391,11 @@ header { transform: translateZ(0); backface-visibility: hidden; }
   // ---- Team popup (tap a team in the Season table) ----
   let pop = null, popY = 0, popSort = 'new', popMenu = false, popList = 0;
   // Team window: graph and match list, each collapsible; the graph's state (tapped dot, scroll position) lives in TG
-  let gOpen = true, lOpen = true;
+  let gOpen = true, lOpen = true, popTab = 'ov';
   const SORTS = [['high', 'Highest rated'], ['low', 'Lowest rated'], ['old', 'Date ascending'], ['new', 'Date descending']];
   const LSORTS = SORTS; // the same four orders and wording everywhere (date ascending / descending, not newest / oldest)
+  const RSORTS = [['rasc', 'Round ascending'], ['rdesc', 'Round descending']]; // one league's Matches tab only: rounds don't line up across leagues
+  const sortLabel = (k) => (SORTS.concat(RSORTS).find((x) => x[0] === k) || SORTS[0])[1];
   const ICON_SORT = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4v16M3.5 16.5L7 20l3.5-3.5"/><path d="M17 20V4M13.5 7.5L17 4l3.5 3.5"/></svg>';
   function renderPop() {
     const box = document.getElementById('tpop'), old = box.querySelector('.tpb');
@@ -1369,16 +1417,25 @@ header { transform: translateZ(0); backface-visibility: hidden; }
       '<div class="tph"><div><div class="tpn">' + badge(c, n, 32) + '<span>' + nm(n, 1) + '</span><span class="chip ' + atier(me.avg) + '" title="Average rating">' + me.avg.toFixed(1) + '</span></div>' +
       '<div class="tpl">' + FLAG[c] + '<span>' + C[c] + ' · #' + me.rk + ' by avg rating</span></div></div>' +
       '<button type="button" class="tpx" data-act="tclose" aria-label="Close" title="Close">✕</button></div>' +
-      '<div class="tpb">' +
-      // Graph section (on top), then the match list; each can be hidden like Favourites
-      '<section class="tsec"><div class="tsh tshg"><h2 class="label">Graph</h2><span class="lgr">' + (gOpen ? '<button type="button" class="ghost tst bxt" data-act="tlavg" aria-pressed="' + st.lavg + '" title="Show the league’s average rating per round"><span class="sw" aria-hidden="true"></span>League avg</button>' : '') + tog('g', gOpen, 'tsg') + '</span></div>' +
-      '<div id="tsg" class="tpg"' + (gOpen ? '' : ' hidden') + '><div class="tg"></div></div></section>' +
-      '<section class="tsec"><div class="tsh"><h2 class="label">Matches <span class="favsub">' + ms.length + '</span></h2><div class="tshr">' + (lOpen ? '<div class="dd">' +
-      '<button type="button" class="ddb" data-act="tsortmenu" aria-haspopup="menu" aria-expanded="' + popMenu + '" aria-label="Sort: ' + cur + '">' + ICON_SORT + '<span>' + cur + '</span>' + ICON.chev + '</button>' +
-      (popMenu ? '<div class="mdim"></div><div class="menu" role="menu">' + SORTS.map(([k, l]) => '<button type="button" role="menuitemradio" aria-checked="' + (k === popSort) + '" data-act="tsortby" data-id="' + k + '"><span class="ck">' + (k === popSort ? '✓' : '') + '</span>' + l + '</button>').join('') + '</div>' : '') +
-      '</div>' : '') + tog('l', lOpen, 'tsl') + '</div></div><div id="tsl" class="tplist"' + (lOpen ? '' : ' hidden') + '>';
-    ms.forEach((m) => { h += '<div class="tmr ' + (m.h === n ? 'me-h' : 'me-a') + '"><div class="mt">' + short(m.d) + ' · ' + RN[m.c] + ' ' + m.r + '</div>' + row(m, [], null, false) + '</div>'; });
-    box.innerHTML = h + '</div></section></div></div>';
+      '<div class="ltabs two tptabs" role="tablist" aria-label="Team">' + [['ov', 'Overview'], ['ms', 'Matches']].map(([k, l]) => '<button type="button" role="tab" data-act="ptab" data-id="' + k + '" aria-selected="' + (popTab === k) + '">' + l + '</button>').join('') + '</div>' +
+      '<div class="tpb">';
+    if (popTab === 'ov') {
+      // Overview: the graph, then the table around the team (one above and one below; at the top or bottom two below / above)
+      const i = me.rk - 1, a = Math.max(0, Math.min(i - 1, table.length - 3)), near = table.slice(a, a + 3);
+      const head = '<div class="trow thead"><span></span>' + TCOL.map(([k, lab]) => '<span class="tsort' + (k === 'n' ? '' : ' c') + '">' + lab + '</span>').join('') + '</div>';
+      h += '<section class="tsec"><div class="tsh tshg"><h2 class="label">Graph</h2><span class="lgr"><button type="button" class="ghost tst bxt" data-act="tlavg" aria-pressed="' + st.lavg + '" title="Show the league’s average rating per round"><span class="sw" aria-hidden="true"></span>League avg</button></span></div>' +
+        '<div id="tsg" class="tpg"><div class="tg"></div></div></section>' +
+        '<section class="tsec"><div class="tsh"><h2 class="label">Table</h2></div><div class="rows ttab tnear">' + head +
+        near.map((x) => (x.n === n ? tRow(x, x.rk, false).replace('class="trow"', 'class="trow tme" aria-current="true"') : tRow(x, x.rk, false, 'data-act="team" data-id="' + esc('t|' + c + '|' + x.n) + '" title="' + esc(name(x.n)) + '"'))).join('') + '</div></section>';
+      box.innerHTML = h + '</div></div>';
+    } else {
+      h += '<section class="tsec"><div class="tsh"><h2 class="label">Matches <span class="favsub">' + ms.length + '</span></h2><div class="tshr"><div class="dd">' +
+        '<button type="button" class="ddb" data-act="tsortmenu" aria-haspopup="menu" aria-expanded="' + popMenu + '" aria-label="Sort: ' + cur + '">' + ICON_SORT + '<span>' + cur + '</span>' + ICON.chev + '</button>' +
+        (popMenu ? '<div class="mdim"></div><div class="menu" role="menu">' + SORTS.map(([k, l]) => '<button type="button" role="menuitemradio" aria-checked="' + (k === popSort) + '" data-act="tsortby" data-id="' + k + '"><span class="ck">' + (k === popSort ? '✓' : '') + '</span>' + l + '</button>').join('') + '</div>' : '') +
+        '</div></div></div><div id="tsl" class="tplist">';
+      ms.forEach((m) => { h += '<div class="tmr ' + (m.h === n ? 'me-h' : 'me-a') + '"><div class="mt">' + short(m.d) + ' · ' + RN[m.c] + ' ' + m.r + '</div>' + row(m, [], null, false) + '</div>'; });
+      box.innerHTML = h + '</div></section></div></div>';
+    }
     placePop();
     teamGraph();
     const body = box.querySelector('.tpb'); if (body) body.scrollTop = popList;
@@ -1540,7 +1597,7 @@ header { transform: translateZ(0); backface-visibility: hidden; }
     p.style.bottom = (window.innerHeight - (tb ? tb.getBoundingClientRect().top : window.innerHeight) + 8) + 'px';
   }
   function openPop(id) {
-    pop = id; popSort = id.startsWith('round|') || id.startsWith('days|') ? 'high' : 'new'; popMenu = false; popList = 0; gOpen = true; lOpen = true; TG.sel = null; TG.scroll = null;
+    pop = id; popSort = id.startsWith('round|') || id.startsWith('days|') ? 'high' : 'new'; popMenu = false; popList = 0; gOpen = true; lOpen = true; popTab = 'ov'; TG.sel = null; TG.scroll = null;
     renderPop();
     anim(document.querySelector('.tdim'), [{ opacity: 0 }, { opacity: 1 }], { duration: 220 });
     anim(document.querySelector('.tpop'), [{ opacity: 0, transform: 'translateY(24px)' }, { opacity: 1, transform: 'none' }], { duration: 300, delay: 40, fill: 'backwards' });
@@ -1647,7 +1704,7 @@ header { transform: translateZ(0); backface-visibility: hidden; }
     if (!hp) { box.innerHTML = ''; return; }
     const log0 = box.querySelector('.log'), logTop = log0 ? log0.scrollTop : 0;
     // ⓘ of the Matches tab (between the bell and the calendar): the tab's info text, plus the key to predicted ratings when the day has any
-    const infoHtml = () => { const P = resolve('day'); return '<div class="infobox">' + INFO.day + (P.ms.some((m) => m.rt == null) ? SECS(POTKEY) : '') + '</div>'; };
+    const infoHtml = () => { const v = view(); if (v !== 'day') return '<div class="infobox">' + (INFO[v] || '') + '</div>'; const P = resolve('day'); return '<div class="infobox">' + INFO.day + (P.ms.some((m) => m.rt == null) ? SECS(POTKEY) : '') + '</div>'; };
     const inner = hp === 'cal' ? calHtml() : hp === 'bell' ? bellHtml() : hp === 'hinfo' ? infoHtml() : optHtml();
     box.innerHTML = '<div class="hdim" data-hclose="1"></div>' + '<div class="hpop ' + (hp === 'cal' ? 'calp' : hp === 'bell' ? 'bellp' : hp === 'hinfo' ? 'infop' : 'optp') + '" role="dialog" aria-label="' + (hp === 'cal' ? 'Pick a day' : hp === 'bell' ? 'Last update' : hp === 'hinfo' ? 'About this tab' : 'Options') + '"><span class="arr' + (hp === 'opt' ? ' down' : '') + '"></span>' + inner + '</div>';
     const p = box.querySelector('.hpop'), arr = p.querySelector('.arr');
@@ -1809,7 +1866,9 @@ header { transform: translateZ(0); backface-visibility: hidden; }
     });
     // Every tab uses the same width as Matches (760px), the tab bar's buttons too
     // Update status and calendar only belong to the Matches tab (Day / Week); the other tabs show neither
-    const inMatches = v === 'day' || v === 'matchweek'; document.querySelector('.ticons').classList.toggle('off', !inMatches);
+    // Top bar icons: bell and calendar in the Matches tab only, the ⓘ in Matches and Season
+    const inMatches = v === 'day' || v === 'matchweek'; document.querySelector('.ticons').classList.toggle('off', !inMatches && v !== 'best');
+    document.querySelectorAll('.ticons [data-act="bell"], .ticons [data-act="cal"]').forEach((b) => b.classList.toggle('off', !inMatches));
     const cal = document.querySelector('[data-act="cal"]'); cal.disabled = !inMatches || !loaded || !D.length;
     bellDot();
     const main = document.getElementById('main'), dbar = document.getElementById('dbar');
@@ -1822,11 +1881,13 @@ header { transform: translateZ(0); backface-visibility: hidden; }
     // Under the pills: the selection and its match count, with the sort menu on the right (Day, Week)
     const lms = v === 'matchweek' ? P.ms : null;
     const sel = '<span>' + (st.comp === 'all' ? 'All leagues' : C[st.comp]) + '</span>' + (lms && lms.length ? ' <span class="favsub">· ' + cnt(lms) + '</span>' : '');
-    const body = v === 'day' ? content : '<section class="selsec"><div class="selh"><h2 class="label">' + sel + '</h2>' + (v === 'best' ? '' : sortBtn(v, P)) + '</div>' + content + '</section>';
+    // Day view: just the league sections; Season: just the league card (no "League" / "All leagues" headings, #48)
+    const body = v === 'day' || v === 'best' ? content : '<section class="selsec"><div class="selh"><h2 class="label">' + sel + '</h2>' + sortBtn(v, P) + '</div>' + content + '</section>';
     dbar.innerHTML = periodBar(v, P);
     // Day view: no league pills (every league has its own section); the sort menu sits in the Matches header
     // Day view: no Matches header, no sort menu, no league pills – just the league sections, highest rated first (#32, #36)
-    main.innerHTML = '<div class="slide">' + favorites(v, P) + '<div class="sepline" role="presentation"></div>' + (v === 'day' ? '' : sectionHead(v, P) + pills()) + body + '</div>';
+    // Day view and Season: the ⓘ sits in the top bar; the league pills stay (in the day view greyed out for leagues without matches that day, #46)
+    main.innerHTML = '<div class="slide">' + favorites(v, P) + '<div class="sepline" role="presentation"></div>' + (v === 'day' || v === 'best' ? pills(v === 'day' ? P.ms : null) : sectionHead(v, P) + pills()) + body + '</div>';
     if (v === 'best') leagueGraphs();
     renderPop();
     renderHp();
@@ -1844,12 +1905,13 @@ header { transform: translateZ(0); backface-visibility: hidden; }
     else if (act === 'tsort') { const col = TCOL.find((x) => x[0] === id); st.tsort = st.tsort.k === id ? { k: id, d: -st.tsort.d } : { k: id, d: col ? col[3] : -1 }; savePrefs(); }
     else if (act === 'latest') { if (v === 'day') st.day = null; else { st.end = null; st.from = null; } }
     else if (act === 'favtoggle') { st.favCollapsed = !st.favCollapsed; savePrefs(); }
+    else if (act === 'ltab') { st.ltab = id; savePrefs(); }
     else if (act === 'lsec') { st.lHidden = st.lHidden.includes(id) ? st.lHidden.filter((c) => c !== id) : st.lHidden.concat([id]); savePrefs(); }
     else if (act === 'comp') { st.comp = id; savePrefs(); }
     else if (act === 'prev' || act === 'next') {
       const step = act === 'prev' ? -1 : 1;
-      if (v === 'day') { const P = resolve(v); if (step < 0 ? P.canPrev : P.canNext) st.day = plusDays(st.day, step); }
-      else if (v === 'best') { const sl = ['all'].concat(comps()), i = sl.indexOf(st.comp) + step; if (sl[i]) { st.comp = sl[i]; savePrefs(); } }
+      if (v === 'day') { const P = resolve(v), to = step < 0 ? P.prev : P.next; if (to) { dayJump = Math.abs(Math.round((Date.parse(to) - Date.parse(st.day)) / 864e5)) - 1; dayFrom = st.day; st.day = to; } }
+      else if (v === 'best') { const i = LTABS.indexOf(st.ltab) + step; if (LTABS[i]) { st.ltab = LTABS[i]; savePrefs(); } }
       else if (v === 'matchweek') { const P = resolve(v); if (step < 0 ? P.canPrev : P.canNext) { const len = Math.round((dt(P.to) - dt(P.from)) / DAYMS) + 1; st.end = plusDays(P.to, len * step); if (st.from) st.from = plusDays(P.from, len * step); } if (!st.from && st.end === lastDay()) st.end = null; }
     }
   }
@@ -1875,12 +1937,24 @@ header { transform: translateZ(0); backface-visibility: hidden; }
       mutate(act, null, v); render(); window.scrollTo(0, y0); busy = false;
       after(anim(document.querySelector('#main .slide'), [{ transform: 'translateX(' + dir * 56 + 'px)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 260 }), () => { mainEl.style.minHeight = ''; });
       anim(document.querySelector('#dbar .pt'), [{ opacity: 0 }, { opacity: 1 }], { duration: 260 });
+      if (v === 'day' && dayJump > 0 && act !== 'latest') rollDates(dayFrom, st.day);
+      dayJump = 0;
       const f = document.querySelector('#dbar [data-act="' + (act === 'latest' ? (dir > 0 ? 'prev' : 'next') : act) + '"]'); if (f && !f.disabled && !from) f.focus({ preventScroll: true });
     };
     if (!moving() || !old) return fin();
     busy = true;
     const x0 = from || 0;
     after(anim(old, [{ transform: 'translateX(' + x0 + 'px)', opacity: from ? Math.max(0.5, 1 - Math.abs(x0) / 400) : 1 }, { transform: 'translateX(' + (x0 - dir * 56) + 'px)', opacity: 0 }], { duration: 150, fill: 'forwards' }), fin);
+  }
+
+  // Skipped empty days (#34): the skipped dates roll past in the date bar (at most six, ~60 ms each), then the new day settles
+  function rollDates(from, to) {
+    const h = document.querySelector('#dbar .pt h1'); if (!h || !moving()) return;
+    const dir = to > from ? 1 : -1, n = Math.abs(Math.round((Date.parse(to) - Date.parse(from)) / 864e5)) - 1, k = Math.min(n, 6);
+    const seq = Array.from({ length: k }, (_, i) => plusDays(from, dir * Math.round((i + 1) * n / k)));
+    const fin = h.textContent;
+    seq.forEach((d, i) => setTimeout(() => { h.textContent = short(d); h.style.opacity = '.55'; }, i * 60));
+    setTimeout(() => { h.textContent = fin; h.style.opacity = ''; anim(h, [{ transform: 'translateY(' + (dir * -3) + 'px)' }, { transform: 'none' }], { duration: 160 }); }, k * 60);
   }
 
   // ⓘ bubble out
@@ -1900,6 +1974,8 @@ header { transform: translateZ(0); backface-visibility: hidden; }
     // An open pop-over (calendar, last update, Options) closes when you tap anywhere outside it
     if (hp && !e.target.closest('#hpop .hpop')) { e.preventDefault(); closeHp(); return; }
     if (pop && e.target.closest('[data-close]')) { e.preventDefault(); closePop(); return; }
+    // A league header in the day view opens that league in the Season tab (#37); the link itself changes the hash, so Back returns to the day
+    { const lg = e.target.closest('a[data-act="lgo"]'); if (lg) { st.comp = lg.dataset.id; savePrefs(); return; } }
     const b = e.target.closest('button[data-act]');
     if (TG.sel && !b && e.target.closest('.tpop .tpg')) { TG.sel = null; teamGraph(); return; }
     { const lg = !b && e.target.closest('.lgb .tg[data-lg]'); if (lg && lgS(lg.dataset.lg).sel) { lgS(lg.dataset.lg).sel = null; leagueGraph(lg.dataset.lg); return; } }
@@ -1938,6 +2014,7 @@ header { transform: translateZ(0); backface-visibility: hidden; }
     // Team popup
     if (act === 'team') { openPop(id); return; }
     if (act === 'tclose') { closePop(); return; }
+    if (act === 'ptab') { if (popTab === id) return; popTab = id; popMenu = false; popList = 0; TG.sel = null; TG.scroll = null; renderPop(); const f = document.querySelector('[data-act="ptab"][data-id="' + id + '"]'); if (f) f.focus({ preventScroll: true }); const b = document.querySelector('.tpop .tpb'); if (b) { b.scrollTop = 0; anim(b, [{ opacity: 0 }, { opacity: 1 }], { duration: 180 }); } return; }
     if (act === 'tsec') {
       const isG = id === 'g', open = isG ? gOpen : lOpen, body = document.getElementById(isG ? 'tsg' : 'tsl');
       const done = () => { if (isG) { gOpen = !open; TG.sel = null; TG.scroll = null; } else { lOpen = !open; popMenu = false; } renderPop();
@@ -2075,11 +2152,12 @@ header { transform: translateZ(0); backface-visibility: hidden; }
     const main = document.getElementById('main');
     let sw = null;
     const reset = (el) => { const cur = el.style.transform; el.style.transform = ''; el.style.opacity = ''; anim(el, [{ transform: cur || 'none' }, { transform: 'none' }], { duration: 200 }); };
-    const area = document.getElementById('wrap');
+    // the whole screen between the top bar and the tab bar, also the empty space below short lists
+    const area = document;
     area.addEventListener('touchstart', (e) => {
       sw = null;
       if (pop || hp || mpop || busy || e.touches.length !== 1 || view() === 'fav') return;
-      if (e.target.closest('.tpop, .search, input, .tgs')) return;
+      if (e.target.closest('header, .tabbar, .tpop, .search, input, .tgs, .hp, .mwrap, #splash')) return;
       const el = document.querySelector('#main .slide'); if (!el) return;
       sw = { x: e.touches[0].clientX, y: e.touches[0].clientY, dx: 0, on: false, el };
     }, { passive: true });
@@ -2090,9 +2168,9 @@ header { transform: translateZ(0); backface-visibility: hidden; }
         if (Math.abs(dx) > 14 && Math.abs(dx) > Math.abs(dy) * 1.6) sw.on = true;
         else { if (Math.abs(dy) > 14) sw = null; return; }
       }
-      // Season: swipe moves between the league pills (All, then each league); elsewhere between days / periods
-      const btn = document.querySelector('#dbar [data-act="' + (dx < 0 ? 'next' : 'prev') + '"]'), sl = ['all'].concat(comps()), si = sl.indexOf(st.comp) + (dx < 0 ? 1 : -1);
-      const ok = view() === 'best' ? si >= 0 && si < sl.length : btn && !btn.disabled;
+      // Season: swipe moves between the card tabs (Overview, Matches, Table); elsewhere between days / periods
+      const btn = document.querySelector('#dbar [data-act="' + (dx < 0 ? 'next' : 'prev') + '"]'), si = LTABS.indexOf(st.ltab) + (dx < 0 ? 1 : -1);
+      const ok = view() === 'best' ? si >= 0 && si < LTABS.length : btn && !btn.disabled;
       sw.dx = dx; sw.ok = ok;
       if (moving()) { sw.el.style.transform = 'translateX(' + (ok ? dx * 0.6 : dx / 6) + 'px)'; sw.el.style.opacity = String(Math.max(0.5, 1 - Math.abs(dx) / 600)); }
     }, { passive: true });
