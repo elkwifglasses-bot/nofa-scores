@@ -175,6 +175,11 @@ button.ghost[aria-expanded="true"] .chev { transform: rotate(180deg); }
 /* League card tabs (#48): Overview / Matches / Table */
 .ltabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; padding: 4px; margin: 2px 0 12px; background: var(--inset); border: 1px solid var(--line); border-radius: 12px; }
 .ltabs button { min-height: 36px; height: 36px; padding: 0 6px; border: 0; border-radius: 9px; background: transparent; color: var(--muted); font: 600 13px var(--text); }
+.ltabs.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.tptabs { margin: 12px 14px 6px; }
+.ttab .trow.tme { background: #2B3136; }
+.ttab .trow.tme .nm { font-weight: 700; color: var(--fg); }
+.tnear { border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
 .ltabs button[aria-selected="true"] { background: #2B3136; color: var(--fg); }
 /* Match window (#41): the prediction above the summary */
 .mpred { display: flex; align-items: center; justify-content: center; gap: 12px; margin: 6px 0 4px; }
@@ -1143,6 +1148,7 @@ header { transform: translateZ(0); backface-visibility: hidden; }
   }).join('') + '</div>';
   const tVal = { rk: (x) => x.rk, n: (x) => name(x.n).replace('★ ', '').toLowerCase(), k: (x) => x.k, rng: (x) => x.b - x.lo, avg: (x) => x.avg };
   const tSort = (rows) => { const f = tVal[st.tsort.k], d = st.tsort.d; return rows.slice().sort((p, q) => { const a = f(p), b = f(q); return (a < b ? -1 : a > b ? 1 : 0) * d || q.avg - p.avg; }); };
+  const LTABS = ['ov', 'ms', 'tb'];
   const ranked2 = (table) => table.map((x, i) => ({ ...x, rk: i + 1 }));
   const tRow = (x, rank, withFlag, act) => {
     const inner = '<span class="tf">' + (withFlag ? FLAG : FLAGG)[x.c] + '</span><span class="c pos">' + (x.rk || rank) + '</span><span class="tb">' + badge(x.c, x.n, 20) + '</span><span class="nm">' + nm(x.n, 1) + '</span>' +
@@ -1367,7 +1373,7 @@ header { transform: translateZ(0); backface-visibility: hidden; }
       '<b class="ih">Navigation:</b><br>The Matches tab opens on today.<br>‹ › jump to the previous or next day with matches.<br>' + JUMP(true) + ' ' + JUMP(false) + ' jumps back to today.<br>In the calendar, tap any day to see it.', TAPKEY),
     matchweek: SECS('Every match of the shown days, highest rated first – the sort button changes the order. The default is the last seven days up to yesterday, all rated; matches still to come show a predicted rating in a dashed box. Pick a league to see only its matches.<br>' + RATED, KEY,
       '<b class="ih">Navigation:</b><br>‹ › move seven days back or forward.<br>' + JUMP(true) + ' ' + JUMP(false) + ' jumps back to the last seven days.<br>Move forward to see the next seven days’ matches (from today) with their predicted ratings.<br>In the calendar, tap a day to see just that day, then a second day to see the period in between (up to 14 days).', TAPKEY),
-    best: SECS('Pick a league with the flags. Its card has three tabs:<br><b>Overview</b> – the graph, the most exciting and the most boring team, the best and the worst match.<br><b>Matches</b> – all its matches; sort by rating, date or (for one league) round.<br><b>Table</b> – all its teams.', 'Teams, ranked by how watchable their matches are:<br><b>#</b> = rank in the league<br><b>M</b> = matches played<br><b>RNG</b> = range, best minus worst match rating (high = unpredictable, low = consistent)<br><b>AVG</b> = average rating of all their matches.', 'The graph shows each round’s average match rating (for all leagues: each block of seven days) – tap a point to see it, tap it again for its matches. With Boxplots on, each point also shows its spread: the box holds the middle half of the matches, the line in it is the median and the whiskers reach from the lowest to the highest rating. Postponed matches count towards their own round.', '“Incl. pred.” adds the matches still to come, with their predicted rating, to the match lists (the graph stays the same).', 'Swipe left or right to move between the leagues.')
+    best: SECS('Pick a league with the flags. Its card has three tabs (swipe to switch):<br><b>Overview</b> – the graph, the most exciting and the most boring team, the best and the worst match.<br><b>Matches</b> – all its matches; sort by rating, date or (for one league) round.<br><b>Table</b> – all its teams.', 'Teams, ranked by how watchable their matches are:<br><b>#</b> = rank in the league<br><b>M</b> = matches played<br><b>RNG</b> = range, best minus worst match rating (high = unpredictable, low = consistent)<br><b>AVG</b> = average rating of all their matches.', 'The graph shows each round’s average match rating (for all leagues: each block of seven days) – tap a point to see it, tap it again for its matches. With Boxplots on, each point also shows its spread: the box holds the middle half of the matches, the line in it is the median and the whiskers reach from the lowest to the highest rating. Postponed matches count towards their own round.', '“Incl. pred.” adds the matches still to come, with their predicted rating, to the match lists (the graph stays the same).', 'Swipe left or right to move between the leagues.')
   };
   // Sort menu of the match lists (Day, seven days, and each league's matches in Season). lMenu = which one is open: 'm' (Matches tab) or 'S|<card>'
   let lMenu = false; // false, 'm' or 'S|<card>'
@@ -1385,7 +1391,7 @@ header { transform: translateZ(0); backface-visibility: hidden; }
   // ---- Team popup (tap a team in the Season table) ----
   let pop = null, popY = 0, popSort = 'new', popMenu = false, popList = 0;
   // Team window: graph and match list, each collapsible; the graph's state (tapped dot, scroll position) lives in TG
-  let gOpen = true, lOpen = true;
+  let gOpen = true, lOpen = true, popTab = 'ov';
   const SORTS = [['high', 'Highest rated'], ['low', 'Lowest rated'], ['old', 'Date ascending'], ['new', 'Date descending']];
   const LSORTS = SORTS; // the same four orders and wording everywhere (date ascending / descending, not newest / oldest)
   const RSORTS = [['rasc', 'Round ascending'], ['rdesc', 'Round descending']]; // one league's Matches tab only: rounds don't line up across leagues
@@ -1411,16 +1417,25 @@ header { transform: translateZ(0); backface-visibility: hidden; }
       '<div class="tph"><div><div class="tpn">' + badge(c, n, 32) + '<span>' + nm(n, 1) + '</span><span class="chip ' + atier(me.avg) + '" title="Average rating">' + me.avg.toFixed(1) + '</span></div>' +
       '<div class="tpl">' + FLAG[c] + '<span>' + C[c] + ' · #' + me.rk + ' by avg rating</span></div></div>' +
       '<button type="button" class="tpx" data-act="tclose" aria-label="Close" title="Close">✕</button></div>' +
-      '<div class="tpb">' +
-      // Graph section (on top), then the match list; each can be hidden like Favourites
-      '<section class="tsec"><div class="tsh tshg"><h2 class="label">Graph</h2><span class="lgr">' + (gOpen ? '<button type="button" class="ghost tst bxt" data-act="tlavg" aria-pressed="' + st.lavg + '" title="Show the league’s average rating per round"><span class="sw" aria-hidden="true"></span>League avg</button>' : '') + tog('g', gOpen, 'tsg') + '</span></div>' +
-      '<div id="tsg" class="tpg"' + (gOpen ? '' : ' hidden') + '><div class="tg"></div></div></section>' +
-      '<section class="tsec"><div class="tsh"><h2 class="label">Matches <span class="favsub">' + ms.length + '</span></h2><div class="tshr">' + (lOpen ? '<div class="dd">' +
-      '<button type="button" class="ddb" data-act="tsortmenu" aria-haspopup="menu" aria-expanded="' + popMenu + '" aria-label="Sort: ' + cur + '">' + ICON_SORT + '<span>' + cur + '</span>' + ICON.chev + '</button>' +
-      (popMenu ? '<div class="mdim"></div><div class="menu" role="menu">' + SORTS.map(([k, l]) => '<button type="button" role="menuitemradio" aria-checked="' + (k === popSort) + '" data-act="tsortby" data-id="' + k + '"><span class="ck">' + (k === popSort ? '✓' : '') + '</span>' + l + '</button>').join('') + '</div>' : '') +
-      '</div>' : '') + tog('l', lOpen, 'tsl') + '</div></div><div id="tsl" class="tplist"' + (lOpen ? '' : ' hidden') + '>';
-    ms.forEach((m) => { h += '<div class="tmr ' + (m.h === n ? 'me-h' : 'me-a') + '"><div class="mt">' + short(m.d) + ' · ' + RN[m.c] + ' ' + m.r + '</div>' + row(m, [], null, false) + '</div>'; });
-    box.innerHTML = h + '</div></section></div></div>';
+      '<div class="ltabs two tptabs" role="tablist" aria-label="Team">' + [['ov', 'Overview'], ['ms', 'Matches']].map(([k, l]) => '<button type="button" role="tab" data-act="ptab" data-id="' + k + '" aria-selected="' + (popTab === k) + '">' + l + '</button>').join('') + '</div>' +
+      '<div class="tpb">';
+    if (popTab === 'ov') {
+      // Overview: the graph, then the table around the team (one above and one below; at the top or bottom two below / above)
+      const i = me.rk - 1, a = Math.max(0, Math.min(i - 1, table.length - 3)), near = table.slice(a, a + 3);
+      const head = '<div class="trow thead"><span></span>' + TCOL.map(([k, lab]) => '<span class="tsort' + (k === 'n' ? '' : ' c') + '">' + lab + '</span>').join('') + '</div>';
+      h += '<section class="tsec"><div class="tsh tshg"><h2 class="label">Graph</h2><span class="lgr"><button type="button" class="ghost tst bxt" data-act="tlavg" aria-pressed="' + st.lavg + '" title="Show the league’s average rating per round"><span class="sw" aria-hidden="true"></span>League avg</button></span></div>' +
+        '<div id="tsg" class="tpg"><div class="tg"></div></div></section>' +
+        '<section class="tsec"><div class="tsh"><h2 class="label">Table</h2></div><div class="rows ttab tnear">' + head +
+        near.map((x) => (x.n === n ? tRow(x, x.rk, false).replace('class="trow"', 'class="trow tme" aria-current="true"') : tRow(x, x.rk, false, 'data-act="team" data-id="' + esc('t|' + c + '|' + x.n) + '" title="' + esc(name(x.n)) + '"'))).join('') + '</div></section>';
+      box.innerHTML = h + '</div></div>';
+    } else {
+      h += '<section class="tsec"><div class="tsh"><h2 class="label">Matches <span class="favsub">' + ms.length + '</span></h2><div class="tshr"><div class="dd">' +
+        '<button type="button" class="ddb" data-act="tsortmenu" aria-haspopup="menu" aria-expanded="' + popMenu + '" aria-label="Sort: ' + cur + '">' + ICON_SORT + '<span>' + cur + '</span>' + ICON.chev + '</button>' +
+        (popMenu ? '<div class="mdim"></div><div class="menu" role="menu">' + SORTS.map(([k, l]) => '<button type="button" role="menuitemradio" aria-checked="' + (k === popSort) + '" data-act="tsortby" data-id="' + k + '"><span class="ck">' + (k === popSort ? '✓' : '') + '</span>' + l + '</button>').join('') + '</div>' : '') +
+        '</div></div></div><div id="tsl" class="tplist">';
+      ms.forEach((m) => { h += '<div class="tmr ' + (m.h === n ? 'me-h' : 'me-a') + '"><div class="mt">' + short(m.d) + ' · ' + RN[m.c] + ' ' + m.r + '</div>' + row(m, [], null, false) + '</div>'; });
+      box.innerHTML = h + '</div></section></div></div>';
+    }
     placePop();
     teamGraph();
     const body = box.querySelector('.tpb'); if (body) body.scrollTop = popList;
@@ -1582,7 +1597,7 @@ header { transform: translateZ(0); backface-visibility: hidden; }
     p.style.bottom = (window.innerHeight - (tb ? tb.getBoundingClientRect().top : window.innerHeight) + 8) + 'px';
   }
   function openPop(id) {
-    pop = id; popSort = id.startsWith('round|') || id.startsWith('days|') ? 'high' : 'new'; popMenu = false; popList = 0; gOpen = true; lOpen = true; TG.sel = null; TG.scroll = null;
+    pop = id; popSort = id.startsWith('round|') || id.startsWith('days|') ? 'high' : 'new'; popMenu = false; popList = 0; gOpen = true; lOpen = true; popTab = 'ov'; TG.sel = null; TG.scroll = null;
     renderPop();
     anim(document.querySelector('.tdim'), [{ opacity: 0 }, { opacity: 1 }], { duration: 220 });
     anim(document.querySelector('.tpop'), [{ opacity: 0, transform: 'translateY(24px)' }, { opacity: 1, transform: 'none' }], { duration: 300, delay: 40, fill: 'backwards' });
@@ -1896,7 +1911,7 @@ header { transform: translateZ(0); backface-visibility: hidden; }
     else if (act === 'prev' || act === 'next') {
       const step = act === 'prev' ? -1 : 1;
       if (v === 'day') { const P = resolve(v), to = step < 0 ? P.prev : P.next; if (to) { dayJump = Math.abs(Math.round((Date.parse(to) - Date.parse(st.day)) / 864e5)) - 1; dayFrom = st.day; st.day = to; } }
-      else if (v === 'best') { const sl = ['all'].concat(comps()), i = sl.indexOf(st.comp) + step; if (sl[i]) { st.comp = sl[i]; savePrefs(); } }
+      else if (v === 'best') { const i = LTABS.indexOf(st.ltab) + step; if (LTABS[i]) { st.ltab = LTABS[i]; savePrefs(); } }
       else if (v === 'matchweek') { const P = resolve(v); if (step < 0 ? P.canPrev : P.canNext) { const len = Math.round((dt(P.to) - dt(P.from)) / DAYMS) + 1; st.end = plusDays(P.to, len * step); if (st.from) st.from = plusDays(P.from, len * step); } if (!st.from && st.end === lastDay()) st.end = null; }
     }
   }
@@ -1999,6 +2014,7 @@ header { transform: translateZ(0); backface-visibility: hidden; }
     // Team popup
     if (act === 'team') { openPop(id); return; }
     if (act === 'tclose') { closePop(); return; }
+    if (act === 'ptab') { if (popTab === id) return; popTab = id; popMenu = false; popList = 0; TG.sel = null; TG.scroll = null; renderPop(); const f = document.querySelector('[data-act="ptab"][data-id="' + id + '"]'); if (f) f.focus({ preventScroll: true }); const b = document.querySelector('.tpop .tpb'); if (b) { b.scrollTop = 0; anim(b, [{ opacity: 0 }, { opacity: 1 }], { duration: 180 }); } return; }
     if (act === 'tsec') {
       const isG = id === 'g', open = isG ? gOpen : lOpen, body = document.getElementById(isG ? 'tsg' : 'tsl');
       const done = () => { if (isG) { gOpen = !open; TG.sel = null; TG.scroll = null; } else { lOpen = !open; popMenu = false; } renderPop();
@@ -2152,9 +2168,9 @@ header { transform: translateZ(0); backface-visibility: hidden; }
         if (Math.abs(dx) > 14 && Math.abs(dx) > Math.abs(dy) * 1.6) sw.on = true;
         else { if (Math.abs(dy) > 14) sw = null; return; }
       }
-      // Season: swipe moves between the league pills (All, then each league); elsewhere between days / periods
-      const btn = document.querySelector('#dbar [data-act="' + (dx < 0 ? 'next' : 'prev') + '"]'), sl = ['all'].concat(comps()), si = sl.indexOf(st.comp) + (dx < 0 ? 1 : -1);
-      const ok = view() === 'best' ? si >= 0 && si < sl.length : btn && !btn.disabled;
+      // Season: swipe moves between the card tabs (Overview, Matches, Table); elsewhere between days / periods
+      const btn = document.querySelector('#dbar [data-act="' + (dx < 0 ? 'next' : 'prev') + '"]'), si = LTABS.indexOf(st.ltab) + (dx < 0 ? 1 : -1);
+      const ok = view() === 'best' ? si >= 0 && si < LTABS.length : btn && !btn.disabled;
       sw.dx = dx; sw.ok = ok;
       if (moving()) { sw.el.style.transform = 'translateX(' + (ok ? dx * 0.6 : dx / 6) + 'px)'; sw.el.style.opacity = String(Math.max(0.5, 1 - Math.abs(dx) / 600)); }
     }, { passive: true });
