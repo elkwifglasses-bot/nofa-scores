@@ -32,6 +32,7 @@
   --display: "Space Grotesk", "Segoe UI", system-ui, sans-serif;
   --text: Inter, "Segoe UI", system-ui, -apple-system, sans-serif;
   --gap-block: 26px; --gap-inner: 10px;
+  --top-gap: 14px; /* page top padding = the gap between the header and the fixed top part (.pin); read by script too */
   color-scheme: dark;
 }
 /* Colour schemes (Options → Colours): background, cards and greys stay; every coloured element reads these values.
@@ -50,7 +51,7 @@
 html, body { overscroll-behavior-x: none; }
 body { margin: 0; background: var(--bg); color: var(--fg); font: 15px/1.5 var(--text); }
 body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 25; background: var(--green-top); }
-.wrap { max-width: 760px; margin: 0 auto; padding-block: 14px calc(92px + env(safe-area-inset-bottom, 0px)); padding-left: max(8px, env(safe-area-inset-left, 0px)); padding-right: max(8px, env(safe-area-inset-right, 0px)); }
+.wrap { max-width: 760px; margin: 0 auto; padding-block: var(--top-gap) calc(92px + env(safe-area-inset-bottom, 0px)); padding-left: max(8px, env(safe-area-inset-left, 0px)); padding-right: max(8px, env(safe-area-inset-right, 0px)); }
 /* Top section: full width, very dark green – logo, update status, calendar, a divider line, then the date bar */
 header { position: sticky; top: 0; z-index: 20; background: var(--green-top); padding-top: env(safe-area-inset-top, 0px); border-bottom: 1px solid var(--top-line); }
 .hin { max-width: 760px; margin: 0 auto; padding: 10px max(8px, env(safe-area-inset-right, 0px)) 0 max(8px, env(safe-area-inset-left, 0px)); }
@@ -90,15 +91,15 @@ button:disabled { opacity: 0.35; cursor: default; }
 .pills.flags .flag { width: 22px; height: 15px; }
 /* Fixed top part: everything above a tab's list (Favourites, the divider, the pills; in Favourites the search and pills) sits in .pin,
    which stays right under the header (--hh) while the list scrolls; its solid background, down to the gap below it, hides what scrolls
-   underneath. In Season the league card's title and tab buttons stay under it (--ph: the fixed part's height). A fixed part taller than
-   half the screen (many favourite matches) scrolls normally instead (.free). Both heights are set by script. */
-.pin { position: sticky; top: calc(var(--hh, 113px) + 14px); z-index: 12; background: var(--bg); display: flex; flex-direction: column; gap: var(--gap-block); padding-bottom: var(--gap-block); margin-bottom: calc(-1 * var(--gap-block)); }
+   underneath. In Season the league card's title and tab buttons stay under it (--ph: the fixed part's height; --lh: the title's height).
+   A fixed part taller than half the screen scrolls normally instead (.free). These heights are set by script. */
+.pin { position: sticky; top: calc(var(--hh, 113px) + var(--top-gap)); z-index: 12; background: var(--bg); display: flex; flex-direction: column; gap: var(--gap-block); padding-bottom: var(--gap-block); margin-bottom: calc(-1 * var(--gap-block)); }
 .pin.free { position: static; }
-/* It sticks where it starts (14px below the header: the page's top padding), so it doesn't move at all; a band of background above it
+/* It sticks where it starts (--top-gap below the header: the page's top padding), so it doesn't move at all; a band of background above it
    covers that gap, so nothing shows between it and the header */
-.pin:not(.free) { box-shadow: 0 -16px 0 var(--bg); }
+.pin:not(.free) { box-shadow: 0 calc(-2px - var(--top-gap)) 0 var(--bg); }
 .card.league > h3 { position: sticky; top: var(--ph, 0px); z-index: 11; background: var(--surface); }
-.card.league > .ltabs { position: sticky; top: calc(var(--ph, 0px) + 44px); z-index: 11; box-shadow: 0 0 0 4px var(--surface), 0 8px 0 4px var(--surface); }
+.card.league > .ltabs { position: sticky; top: calc(var(--ph, 0px) + var(--lh, 44px)); z-index: 11; box-shadow: 0 0 0 4px var(--surface), 0 8px 0 4px var(--surface); }
 
 .flag { width: 20px; height: 14px; border-radius: 3px; flex: none; display: inline-block; vertical-align: -2px; box-shadow: 0 0 0 1px rgba(255,255,255,.12); }
 .row { display: flex; flex-direction: column; border-top: 1px solid var(--divider); }
@@ -200,7 +201,7 @@ button.ghost[aria-expanded="true"] .chev { transform: rotate(180deg); }
 .ltabs button { position: relative; z-index: 1; }
 .ltabs .lind { position: absolute; top: 4px; bottom: 4px; left: 4px; width: calc((100% - 16px) / 3); border-radius: 9px; background: #2B3136; pointer-events: none; will-change: transform; }
 .ltabs.two .lind { width: calc((100% - 12px) / 2); }
-/* Highlights (#61): Week / Month / Season on top, then one card per match, built like the match window (bigger and bolder than a match row) */
+/* Highlights (#61): Played / Upcoming on top, then one card per match, built like the match window (bigger and bolder than a match row) */
 .ltabs.hlt { margin: 0; }
 .pin.hpin { padding-bottom: 8px; } /* the first card sits as close to the buttons as the cards sit to each other */
 .hlist { display: flex; flex-direction: column; gap: 8px; }
@@ -218,6 +219,8 @@ button.ghost[aria-expanded="true"] .chev { transform: rotate(180deg); }
 .hlc .hlk { pointer-events: auto; justify-self: end; display: flex; align-items: center; justify-content: center; width: 28px; height: 28px; color: var(--muted); z-index: 1; }
 .hlc .hlk.off { color: #4F575E; }
 .hlc .hlk svg { width: 20px; height: 20px; }
+.hlc .hlk { position: relative; }
+.hlc .hlk::after { content: ''; position: absolute; inset: -8px; } /* tap area about 44 × 44 px around the 28px corner link */
 .hlc .board { margin: 0; gap: 6px; }
 .hlc .mtm { gap: 3px; }
 .hlc .mtm b { font-size: 14.5px; }
@@ -320,7 +323,9 @@ button.ghost.info[aria-expanded="true"] { color: var(--fg); }
 .crow .side .rr { font: 500 10px/1 var(--text); color: var(--muted); font-variant-numeric: tabular-nums; letter-spacing: -0.01em; white-space: nowrap; }
 .crow .hn, .crow .an { font-weight: 600; font-size: 13.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .crow .hn { text-align: right; }
-.crow .hl { pointer-events: auto; }
+.crow .hl { pointer-events: auto; position: relative; }
+/* The link's tap area reaches beyond the 20px symbol (about 42 × 52 px): into the row's right padding and up and down the row */
+.crow .hl::after { content: ''; position: absolute; top: -16px; bottom: -16px; left: -9px; right: -13px; }
 .crow .hl svg { width: 20px; height: 20px; }
 .crow.open { background: #181B1E; }
 /* Match boxes (ratings, predictions, score): see "Rating boxes" at the end for their size */
@@ -1052,7 +1057,7 @@ header { transform: translateZ(0); backface-visibility: hidden; }
   const st = { hlp: 'p', day: null, lHidden: [], ltab: 'ov', comp: 'all', end: null, from: null, msort: 'high', ssort: 'high', boxes: true, lavg: false, sunpl: false, favCollapsed: false, compact: true, tsort: { k: 'avg', d: -1 } };
   try { const s = JSON.parse(localStorage.getItem('sfr-prefs') || '{}'); if (s.comp === 'all' || C[s.comp]) st.comp = s.comp; st.favCollapsed = !!s.favCollapsed; if (['new', 'old', 'high', 'low'].includes(s.msort)) st.msort = s.msort; if (Array.isArray(s.lHidden)) st.lHidden = s.lHidden.filter((c) => C[c]); if (['ov', 'ms', 'tb'].includes(s.ltab)) st.ltab = s.ltab; if (['new', 'old', 'high', 'low'].includes(s.ssort)) st.ssort = s.ssort; if (s.boxes === false) st.boxes = false; if (s.lavg === true) st.lavg = true; if (s.sunpl === true) st.sunpl = true; if (s.tsort && ['rk', 'n', 'k', 'rng', 'avg'].includes(s.tsort.k) && (s.tsort.d === 1 || s.tsort.d === -1)) st.tsort = s.tsort; } catch (e) {}
   const savePrefs = () => { try { localStorage.setItem('sfr-prefs', JSON.stringify({ comp: st.comp, lHidden: st.lHidden, ltab: st.ltab, favCollapsed: st.favCollapsed, tsort: st.tsort, msort: st.msort, ssort: st.ssort, boxes: st.boxes, lavg: st.lavg, sunpl: st.sunpl })); } catch (e) {} };
-  // Tabs: Matches (the day view, #day, default), Season, Favourites. Old links (#week, #matchweek, #outlook, #best) still work.
+  // Tabs: Highlights (the default, #highlights), Matches (the day view, #day), Season, Favourites. Old links (#week, #matchweek, #outlook, #best) still work.
   if (location.hash === '#outlook' || location.hash === '#week' || location.hash === '#matchweek') history.replaceState(null, '', '#day');
   // The app opens on Highlights (#61); Matches is #day
   const view = () => { const h = location.hash.slice(1); return h === '' || h === 'highlights' ? 'top' : h === 'season' || h === 'best' ? 'best' : h === 'favourites' || h === 'favorites' ? 'fav' : 'day'; };
@@ -1065,6 +1070,7 @@ header { transform: translateZ(0); backface-visibility: hidden; }
   // the data known before each kickoff: about 2.5 times better than the old bolts. Stretched by 5 (3 Dec 2026, was 3) so predictions
   // reach the good and weak colours, not only grey. Shown in 0.5 steps (hv); sorting uses the exact value (v).
   const PSTRETCH = 5, PW_GOALS = 0.37, PW_STAKES = 0.9, STAKES_AVG = 0.15;
+  const PMAX = 9.5; // highest prediction shown (3 Dec 2026)
   // Derbies the prediction knows without having seen the pair play this season (team names as in the data). A pair flagged as derby by
   // the daily task counts too.
   const DERBIES = {
@@ -1076,11 +1082,16 @@ header { transform: translateZ(0); backface-visibility: hidden; }
     sl: [['FC Zurich', 'Grasshoppers'], ['Lausanne', 'Servette'], ['Servette', 'Sion'], ['Lausanne', 'Sion'], ['FC Basel', 'FC Zurich'], ['FC Basel', 'YB']],
   };
   let PRED = new Map();
-  const fxKey = (c, h, a) => c + '|' + h + '|' + a;
+  // Fixtures are matched to stored matches by id (#I3): "<date>_<league>_<home>-<away>", the same id the daily task gives a match,
+  // so the same pairing can come round more than once a season (Super League). A fixture may carry its own "id"; otherwise it is
+  // built from its date and teams here.
+  const slug = (s) => String(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+  const fxId = (c, f) => (typeof f.id === 'string' && f.id) || (f.d ? f.d + '_' + c + '_' + slug(f.h) + '-' + slug(f.a) : 'fx:' + c + '|' + f.h + '|' + f.a);
   const goalsOf = (s) => { const g = String(s || '').match(/(\d+)\s*[–-]\s*(\d+)/); return g ? [+g[1], +g[2]] : null; };
   const meanOf = (a) => a.reduce((x, v) => x + v, 0) / a.length;
   function buildPred() {
     PRED = new Map();
+    buildOpen();
     ORDER.forEach((c) => predictInto(PRED, c, D.filter((m) => m.c === c && m.rt != null), openFixtures(c).filter((m) => m.rt == null)));
   }
   // The prediction for fixtures fxs of league c from the rated matches ms (for a played match: those before its day, i.e. what the
@@ -1105,8 +1116,8 @@ header { transform: translateZ(0); backface-visibility: hidden; }
         if (derby.has([f.h, f.a].sort().join('|'))) { st += 0.4; parts.push('derby'); }
         st = Math.min(st, 0.6);
         const gH = gpm(f.h), gA = gpm(f.a), gPts = PSTRETCH * PW_GOALS * ((gH + gA) / 2 - lgG), sPts = PSTRETCH * PW_STAKES * (st - STAKES_AVG);
-        const v = Math.round(Math.max(1, Math.min(9.9, lgR + gPts + sPts)) * 10) / 10;
-        out.set(fxKey(c, f.h, f.a), { c, r: f.r, d: f.d, h: f.h, a: f.a, v, hv: Math.floor(v * 2 + 0.5 + 1e-9) / 2, lgR, gH, gA, lgG, ph, pa, parts, gPts, sPts });
+        const v = Math.round(Math.max(1, Math.min(PMAX, lgR + gPts + sPts)) * 10) / 10;
+        out.set(f.id, { id: f.id, c, r: f.r, d: f.d, h: f.h, a: f.a, v, hv: Math.floor(v * 2 + 0.5 + 1e-9) / 2, lgR, gH, gA, lgG, ph, pa, parts, gPts, sPts });
       });
     }
   }
@@ -1114,18 +1125,36 @@ header { transform: translateZ(0); backface-visibility: hidden; }
   const PRED_FROM = '2026-12-03', PRED_OLD = new Map();
   const predBefore = (m) => {
     if (!m || m.rt == null || !m.d || m.d < PRED_FROM) return null;
-    if (!PRED_OLD.has(m.id)) { const o = new Map(); predictInto(o, m.c, D.filter((x) => x.c === m.c && x.rt != null && x.d < m.d), [m]); PRED_OLD.set(m.id, o.get(fxKey(m.c, m.h, m.a)) || null); }
+    if (!PRED_OLD.has(m.id)) { const o = new Map(); predictInto(o, m.c, D.filter((x) => x.c === m.c && x.rt != null && x.d < m.d), [m]); PRED_OLD.set(m.id, o.get(m.id) || null); }
     return PRED_OLD.get(m.id);
   };
   // Predicted rating box: the tier colour as a dashed outline (real ratings are filled boxes)
   const predChip = (v, extra) => '<span class="chip pred ' + tier(v) + (extra ? ' ' + extra : '') + '" title="Predicted rating" aria-label="Predicted rating ' + v.toFixed(1) + '">' + v.toFixed(1) + '</span>';
-  // A league's upcoming fixtures that are not rated yet, as rows (a stored, unrated match keeps its own entry).
-  // A fixture may carry its own round (r), so fixtures.json can hold more than one round per league; otherwise the league's r applies.
-  const openFixtures = (c) => { const fx = FX[c]; if (!fx) return []; return (fx.matches || []).filter((f) => !D.some((m) => m.c === c && m.h === f.h && m.a === f.a && m.rt != null))
-    .map((f) => D.find((m) => m.c === c && m.h === f.h && m.a === f.a) || { id: 'fx:' + fxKey(c, f.h, f.a), c, r: f.r ?? fx.r, d: f.d, t: f.t, h: f.h, a: f.a, rt: null, s: '', w: [] }); };
+  // A league's upcoming fixtures that are not rated yet, as rows (a stored, unrated match keeps its own entry). Built once per data
+  // load (buildOpen), not on every render. A fixture may carry its own round (r), so fixtures.json can hold more than one round per
+  // league; otherwise the league's r applies. A fixture whose pairing was rated within a week of its date is out of date (the match was
+  // played on another day than listed) and is left out.
+  let OPEN = {}, FXT = new Map();
+  function buildOpen() {
+    OPEN = {}; FXT = new Map();
+    const byId = new Map(D.map((m) => [m.id, m])), rated = D.filter((m) => m.rt != null);
+    ORDER.forEach((c) => {
+      const fx = FX[c]; OPEN[c] = [];
+      if (!fx) return;
+      (fx.matches || []).forEach((f) => {
+        if (!f || !f.h || !f.a) return;
+        const id = fxId(c, f), m = byId.get(id);
+        if (f.t) FXT.set(id, f.t);
+        if (m) { if (m.rt == null) OPEN[c].push(m); return; }
+        if (f.d && rated.some((x) => x.c === c && x.h === f.h && x.a === f.a && Math.abs(dt(x.d) - dt(f.d)) <= 7 * DAYMS)) return;
+        OPEN[c].push({ id, c, r: f.r ?? fx.r, d: f.d, t: f.t, h: f.h, a: f.a, rt: null, s: '', w: [] });
+      });
+    });
+  }
+  const openFixtures = (c) => OPEN[c] || [];
   // Kickoff time (Swiss time, "HH:MM") of a match still to come: from the match itself or from its stored fixture; '' when not known
-  const kickOf = (m) => { const f = m.t ? m : FX[m.c] && (FX[m.c].matches || []).find((x) => x.h === m.h && x.a === m.a); const t = f && f.t; return typeof t === 'string' && /^\d{1,2}:\d{2}$/.test(t) ? t : ''; };
-  const predOf = (m) => PRED.get(fxKey(m.c, m.h, m.a));
+  const kickOf = (m) => { const t = m.t || FXT.get(m.id); return typeof t === 'string' && /^\d{1,2}:\d{2}$/.test(t) ? t : ''; };
+  const predOf = (m) => PRED.get(m.id);
   const byPred = (a, b) => ((predOf(b) || { v: -99 }).v - (predOf(a) || { v: -99 }).v) || (a.d < b.d ? -1 : a.d > b.d ? 1 : 0);
 
   // ---- Opened match: factors per team (with the score) and the rating breakdown ----
@@ -1184,11 +1213,11 @@ header { transform: translateZ(0); backface-visibility: hidden; }
   // rnd: show the match's round ("R12") under the flag – used in the Matches tab
   function row(m, metaParts, pos, withFlag, rnd) {
     const id = m.id, key = (withFlag ? 'x:' : '') + id, played = m.rt != null, on = played && rev.has(id), w = why.has(id), open = played && openRows.has(key);
-    const pr = played ? null : predOf(m);
+    const past = !played && m.d && m.d < todayIso(), pr = played || past ? null : predOf(m);
     const link = m.q ? 'https://www.youtube.com/results?search_query=' + encodeURIComponent(m.q).replace(/%2B/g, '+') : '';
     // Still to come: weekday on top, kickoff time below ("n/a" for whatever is not known)
     const ko = played ? '' : kickOf(m);
-    const hl = !played ? '<span class="day" title="' + esc((m.d ? short(m.d) : 'Date n/a') + (ko ? ', ' + ko : ', kickoff time n/a')) + '"><b>' + (m.d ? wd(m.d) : 'n/a') + '</b>' + (ko ? esc(ko) : 'n/a') + '</span>' : link
+    const hl = past ? '<span class="day" title="Not rated yet"><b>n/a</b></span>' : !played ? '<span class="day" title=""' + esc((m.d ? short(m.d) : 'Date n/a') + (ko ? ', ' + ko : ', kickoff time n/a')) + '"><b>' + (m.d ? wd(m.d) : 'n/a') + '</b>' + (ko ? esc(ko) : 'n/a') + '</span>' : link
       ? '<a class="hl" href="' + esc(link) + '" target="_blank" rel="noopener" aria-label="Highlights on YouTube" title="Highlights on YouTube">' + ICON.play + '</a>'
       : '<span class="hl off" role="img" aria-label="No highlights link" title="No highlights available for the ' + esc(C[m.c]) + '">' + ICON.noplay + '</span>';
     const chip = on ? '<span class="chip score" title="Score">' + esc(String(m.s).replace(/\s*[–-]\s*/, '–')) + '</span>'
@@ -1422,7 +1451,9 @@ header { transform: translateZ(0); backface-visibility: hidden; }
   // The fixed top part's height (--ph, measured from the top of the screen), kept up to date whenever a tab is drawn or a section opens / closes
   { const root = document.documentElement, ro = window.ResizeObserver ? new ResizeObserver(() => setPH()) : null; let cur = null;
     const setPH = () => { const p = document.querySelector('#main .pin'); if (!p) return; const hh = document.querySelector('header').offsetHeight;
-      p.classList.toggle('free', p.offsetHeight > window.innerHeight * 0.5); root.style.setProperty('--ph', (p.classList.contains('free') ? hh : hh + 14 + p.offsetHeight) + 'px'); };
+      const gap = parseFloat(getComputedStyle(root).getPropertyValue('--top-gap')) || 0, t = document.querySelector('#main .card.league > h3');
+      p.classList.toggle('free', p.offsetHeight > window.innerHeight * 0.5); root.style.setProperty('--ph', (p.classList.contains('free') ? hh : hh + gap + p.offsetHeight) + 'px');
+      if (t) root.style.setProperty('--lh', t.offsetHeight + 'px'); };
     new MutationObserver(() => { const p = document.querySelector('#main .pin'); if (p !== cur) { if (ro) { ro.disconnect(); if (p) ro.observe(p); } cur = p; } setPH(); })
       .observe(document.getElementById('main'), { childList: true, subtree: true }); }
 
@@ -1578,7 +1609,7 @@ header { transform: translateZ(0); backface-visibility: hidden; }
     const mine = rated.filter((m) => m.h === n || m.a === n), coming = openFixtures(c).filter((m) => (m.h === n || m.a === n) && predOf(m)), ms = mine.concat(coming).sort(cmp);
     const cur = SORTS.find((x) => x[0] === popSort)[1];
     const tog = (k, open, ctl) => '<button type="button" class="ghost tst" data-act="tsec" data-id="' + k + '" aria-expanded="' + open + '" aria-controls="' + ctl + '">' + (open ? 'Hide' : 'Show') + ICON.chev + '</button>';
-    let h = '<div class="tdim" data-close="1"></div><div class="tpop" role="dialog" aria-label="' + esc(name(n)) + '">' +
+    let h = '<div class="tdim" data-close="1"></div><div class="tpop" role="dialog" aria-modal="true" aria-label="' + esc(name(n)) + '">' +
       '<div class="tph"><div><div class="tpn">' + badge(c, n, 32) + '<span>' + nm(n, 1) + '</span><span class="chip ' + atier(me.avg) + '" title="Average rating">' + me.avg.toFixed(1) + '</span></div>' +
       '<div class="tpl">' + FLAG[c] + '<span>' + C[c] + ' · #' + me.rk + ' by avg rating</span></div></div>' +
       '<button type="button" class="tpx" data-act="tclose" aria-label="Close" title="Close">✕</button></div>' +
@@ -1708,12 +1739,19 @@ header { transform: translateZ(0); backface-visibility: hidden; }
   // Spread of a set of ratings for the boxplots: lowest, lower quartile, median, upper quartile, highest
   const quart = (vs) => { const a = vs.slice().sort((x, y) => x - y), q = (f) => { const i = (a.length - 1) * f, lo = Math.floor(i); return a[lo] + (a[Math.ceil(i)] - a[lo]) * (i - lo); };
     return { min: a[0], q1: q(0.25), med: q(0.5), q3: q(0.75), max: a[a.length - 1] }; };
-  const roundPts = (c) => { const by = {}; D.forEach((m) => { if (m.c === c && m.rt != null && m.r != null) (by[m.r] = by[m.r] || []).push(m); });
-    return Object.keys(by).map(Number).sort((a, b) => a - b).map((r) => { const ms = by[r], ds = ms.map((m) => m.d).sort();
+  // Rounds on a league graph (#I4): a round counts once at least half of its matches are rated. Matches brought forward from a much later
+  // round (or a lone match of a round otherwise unplayed) stay off the graph until their round comes, so they neither show up as
+  // "MD23" next to MD14 nor hide the next round's predicted point.
+  const RSIZE = { sl: 6, pl: 10, ll: 10, sa: 10, bl: 9, l1: 9 };
+  const roundsOf = (c) => { const by = {}; D.forEach((m) => { if (m.c === c && m.rt != null && m.r != null) (by[m.r] = by[m.r] || []).push(m); });
+    const half = (RSIZE[c] || 10) / 2, full = Object.keys(by).map(Number).filter((r) => by[r].length >= half), lastFull = full.length ? Math.max(...full) : 0;
+    return { by, last: Math.max(0, ...Object.keys(by).map(Number).filter((r) => r <= lastFull + 1)) }; };
+  const roundPts = (c) => { const { by, last } = roundsOf(c);
+    return Object.keys(by).map(Number).filter((r) => r <= last).sort((a, b) => a - b).map((r) => { const ms = by[r], ds = ms.map((m) => m.d).sort();
       return { id: c + '|' + r, r, v: ms.reduce((x, m) => x + m.rt, 0) / ms.length, n: ms.length, from: ds[0], to: ds[ds.length - 1], box: quart(ms.map((m) => m.rt)) }; }); };
-  // The league's next round as a predicted point: the average predicted rating of its fixtures (the earliest round after the last one played)
+  // The league's next round as a predicted point: the average predicted rating of its fixtures (the earliest round after the last one shown)
   const nextRoundPt = (c) => {
-    const last = Math.max(0, ...D.filter((m) => m.c === c && m.rt != null).map((m) => m.r || 0));
+    const last = roundsOf(c).last;
     const ps = [...PRED.values()].filter((p) => p.c === c && p.r > last); if (!ps.length) return [];
     const r = Math.min(...ps.map((p) => p.r)), rs = ps.filter((p) => p.r === r), ds = rs.map((p) => p.d).filter(Boolean).sort();
     return [{ id: c + '|' + r, r, v: meanOf(rs.map((p) => p.v)), n: rs.length, from: ds[0], to: ds[ds.length - 1], pred: true }];
@@ -1749,7 +1787,7 @@ header { transform: translateZ(0); backface-visibility: hidden; }
     const ms = all.slice().sort(cmp), ds = all.map((m) => m.d).sort(), avg = all.reduce((x, m) => x + val(m), 0) / all.length;
     const cur = SORTS.find((x) => x[0] === popSort)[1];
     const title = blk ? span(rs, plusDays(rs, 6)) : RN[c] + ' ' + r;
-    let h = '<div class="tdim" data-close="1"></div><div class="tpop" role="dialog" aria-label="' + esc(blk ? 'All leagues, ' + title : C[c] + ', ' + title) + '">' +
+    let h = '<div class="tdim" data-close="1"></div><div class="tpop" role="dialog" aria-modal="true" aria-label="' + esc(blk ? 'All leagues, ' + title : C[c] + ', ' + title) + '">' +
       '<div class="tph"><div><div class="tpn"><span>' + title + '</span>' + (fut ? predChip(Math.round(avg * 10) / 10) : '<span class="chip ' + tier(avg) + '" title="Average rating">' + avg.toFixed(2) + '</span>') + '</div>' +
       '<div class="tpl">' + (blk ? '<span>All leagues' + (fut ? ' · predicted' : '') + '</span>' : FLAG[c] + '<span>' + C[c] + ' · ' + (ds[0] === ds[ds.length - 1] ? dm(ds[0]) : span(ds[0], ds[ds.length - 1])) + (fut ? ' · predicted' : '') + '</span>') + '</div></div>' +
       '<button type="button" class="tpx" data-act="tclose" aria-label="Close" title="Close">✕</button></div>' +
@@ -1771,7 +1809,7 @@ header { transform: translateZ(0); backface-visibility: hidden; }
   }
   function openPop(id) {
     pop = id; popSort = id.startsWith('round|') || id.startsWith('days|') ? 'high' : 'new'; popMenu = false; popList = 0; gOpen = true; lOpen = true; popTab = 'ov'; TG.sel = null; TG.scroll = null;
-    renderPop();
+    renderPop(); focusIn('pop', '.tpop [data-act="tclose"]');
     anim(document.querySelector('.tdim'), [{ opacity: 0 }, { opacity: 1 }], { duration: 220 });
     anim(document.querySelector('.tpop'), [{ opacity: 0, transform: 'translateY(24px)' }, { opacity: 1, transform: 'none' }], { duration: 300, delay: 40, fill: 'backwards' });
   }
@@ -1780,7 +1818,7 @@ header { transform: translateZ(0); backface-visibility: hidden; }
     if (popClosing || !pop) return;
     popClosing = true; popMenu = false;
     const p = document.querySelector('.tpop'), d = document.querySelector('.tdim');
-    const fin = () => { pop = null; popClosing = false; renderPop(); };
+    const fin = () => { pop = null; popClosing = false; renderPop(); focusBack('pop'); };
     if (!p || !moving()) return fin();
     anim(d, [{ opacity: 1 }, { opacity: 0 }], { duration: 200, fill: 'forwards' });
     after(anim(p, [{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateY(24px)' }], { duration: 200, fill: 'forwards' }), fin);
@@ -1819,7 +1857,7 @@ header { transform: translateZ(0); backface-visibility: hidden; }
     }
     return h;
   }
-  // Calendar: weeks run Friday to Thursday like the app. One tap on a day = its week, the same day again = just that day.
+  // Calendar: weeks run Monday to Sunday. A tap on a day shows that day in the Matches tab (#56).
   function calRange() { const R = dayRange(); return { from: R.first, last: R.last }; }
   function calHtml() {
     const v = view(), R = calRange(), today = localIso(new Date());
@@ -1885,7 +1923,7 @@ header { transform: translateZ(0); backface-visibility: hidden; }
     // ⓘ of the Matches tab (between the bell and the calendar): the tab's info text, plus the key to predicted ratings when the day has any
     const infoHtml = () => { const v = view(); if (v !== 'day') return '<div class="infobox">' + (INFO[v] || '') + '</div>'; const P = resolve('day'); return '<div class="infobox">' + INFO.day + (P.ms.some((m) => m.rt == null) ? SECS(POTKEY) : '') + '</div>'; };
     const inner = hp === 'cal' ? calHtml() : hp === 'bell' ? bellHtml() : hp === 'hinfo' ? infoHtml() : optHtml();
-    box.innerHTML = '<div class="hdim" data-hclose="1"></div>' + '<div class="hpop ' + (hp === 'cal' ? 'calp' : hp === 'bell' ? 'bellp' : hp === 'hinfo' ? 'infop' : 'optp') + '" role="dialog" aria-label="' + (hp === 'cal' ? 'Pick a day' : hp === 'bell' ? 'Last update' : hp === 'hinfo' ? 'About this tab' : 'Options') + '"><span class="arr' + (hp === 'opt' ? ' down' : '') + '"></span>' + inner + '</div>';
+    box.innerHTML = '<div class="hdim" data-hclose="1"></div>' + '<div class="hpop ' + (hp === 'cal' ? 'calp' : hp === 'bell' ? 'bellp' : hp === 'hinfo' ? 'infop' : 'optp') + '" role="dialog" aria-modal="true" aria-label="' + (hp === 'cal' ? 'Pick a day' : hp === 'bell' ? 'Last update' : hp === 'hinfo' ? 'About this tab' : 'Options') + '"><span class="arr' + (hp === 'opt' ? ' down' : '') + '"></span>' + inner + '</div>';
     const p = box.querySelector('.hpop'), arr = p.querySelector('.arr');
     const btn = document.querySelector(hp === 'opt' ? '.tabbar [data-tab="opt"]' : '[data-act="' + hp + '"]').getBoundingClientRect();
     const vw = document.documentElement.clientWidth, edge = Math.max(8, (vw - 760) / 2 + 8);
@@ -1896,14 +1934,14 @@ header { transform: translateZ(0); backface-visibility: hidden; }
     const lg = p.querySelector('.log'); if (lg) lg.scrollTop = logTop;
   }
   function openHp(k) {
-    hp = k; calLast = null; calMonth = null; renderHp();
+    hp = k; calLast = null; calMonth = null; renderHp(); focusIn('hp', '#hpop .hpop [data-act]');
     const p = document.querySelector('#hpop .hpop');
     anim(document.querySelector('#hpop .hdim'), [{ opacity: 0 }, { opacity: 1 }], { duration: 200 });
     if (p) { p.style.transformOrigin = k === 'opt' ? '100% 100%' : '100% 0'; anim(p, [{ opacity: 0, transform: 'translateY(' + (k === 'opt' ? 4 : -4) + 'px) scale(.97)' }, { opacity: 1, transform: 'none' }], { duration: 180 }); }
   }
   function closeHp(fn) {
     const p = document.querySelector('#hpop .hpop');
-    const fin = () => { hp = null; calLast = null; renderHp(); if (fn) fn(); };
+    const fin = () => { hp = null; calLast = null; renderHp(); if (fn) fn(); else focusBack('hp'); };
     if (!p) return fin();
     hp = null; // further taps already see it closed
     anim(document.querySelector('#hpop .hdim'), [{ opacity: 1 }, { opacity: 0 }], { duration: 150, fill: 'forwards' });
@@ -1970,7 +2008,7 @@ header { transform: translateZ(0); backface-visibility: hidden; }
     const pb = predBefore(m), off = pb ? Math.round(Math.abs(m.rt - pb.hv) * 10) / 10 : 0;
     const predSec = pb ? '<div class="msh">Prediction</div><div class="mpred">' + predChip(pb.hv) + '<span><b>' + (off <= 0.5 ? 'Accurate prediction' : off <= 1 ? 'Fairly accurate' : 'Inaccurate prediction') + '</b><i>' + off.toFixed(1) + ' off</i></span></div><div class="mpsep" role="presentation"></div>' : '';
     const sumBox = () => '<div class="panel msum" data-p="sum">' + predSec + '<div class="msh">Summary</div><p>' + esc(m.sum) + '</p></div>';
-    box.innerHTML = '<div class="mdim2" data-mclose="1"></div><div class="mwrap"><div class="mcard" role="dialog" aria-label="' + esc(name(m.h) + ' vs ' + name(m.a)) + '">' +
+    box.innerHTML = '<div class="mdim2" data-mclose="1"></div><div class="mwrap"><div class="mcard" role="dialog" aria-modal="true" aria-label="' + esc(name(m.h) + ' vs ' + name(m.a)) + '">' +
       '<button type="button" class="mx" data-act="mclose" aria-label="Close">✕</button>' +
       '<div class="mmeta">' + FLAG[m.c] + '<span>' + C[m.c] + ' · ' + RN[m.c] + ' ' + m.r + '</span></div><div class="mdate">' + short(m.d) + '</div>' +
       '<div class="board">' + team(m.h, x.h) + '<div class="mmid">' + mid + '</div>' + team(m.a, x.a, 1) + '</div>' +
@@ -1983,32 +2021,36 @@ header { transform: translateZ(0); backface-visibility: hidden; }
   }
   // Window of a match still to come: date and kickoff, both teams, the predicted rating and why (always open)
   function renderPredMatch(box, m) {
-    const pr = predOf(m), ko = kickOf(m), tt = teamTable(D.filter((x) => x.c === m.c && x.rt != null));
-    // Under each name: the team's average match rating so far, as plain text where a played match shows the table position
-    const avgChip = (n) => { const t = tt.find((x) => x.n === n); return t ? '<i title="Average rating of their matches">avg ' + t.avg.toFixed(1) + '</i>' : ''; };
-    const team = (n, p, after) => '<button type="button" class="mtm" data-act="mteam" data-id="' + esc('m|' + m.c + '|' + n) + '" aria-label="' + esc(name(n)) + ': all matches" title="' + esc(name(n)) + ': all matches"><span class="crest" aria-hidden="true">' + badge(m.c, n, 46) + '</span><b>' + nm(n, after) + '</b>' + avgChip(n) + '</button>';
+    const pr = predOf(m), ko = kickOf(m);
+    const team = (n, p, after) => '<button type="button" class="mtm" data-act="mteam" data-id="' + esc('m|' + m.c + '|' + n) + '" aria-label="' + esc(name(n)) + ': all matches" title="' + esc(name(n)) + ': all matches"><span class="crest" aria-hidden="true">' + badge(m.c, n, 46) + '</span><b>' + nm(n, after) + '</b></button>';
     const sign = (v) => (v >= 0 ? '+' : '−') + Math.abs(v).toFixed(1);
     const line = (nm2, detail, val, cls) => '<div class="bkl"><div class="bn">' + esc(nm2) + (detail ? '<div class="bc">' + esc(detail) + '</div>' : '') + '</div><span class="bp ' + cls + '">' + esc(val) + '</span></div>';
     const why = pr ? '<div class="panel" data-p="why">' +
       line('League average', 'average rating of all ' + C[m.c] + ' matches so far', pr.lgR.toFixed(1), 'pgrey') +
       line('Goals', 'their matches: ' + pr.gH.toFixed(1) + ' and ' + pr.gA.toFixed(1) + ' goals per match (league ' + pr.lgG.toFixed(1) + ')', sign(pr.gPts), pr.gPts < 0 ? 'pneg' : pr.gPts >= 0.5 ? 'pmid' : 'pgrey') +
       line('Stakes', pr.parts.length ? pr.parts.join(' · ') : 'no top, bottom or derby stakes', sign(pr.sPts), pr.sPts < 0 ? 'pneg' : pr.sPts >= 0.5 ? 'pmid' : 'pgrey') + '</div>' : '';
-    box.innerHTML = '<div class="mdim2" data-mclose="1"></div><div class="mwrap"><div class="mcard" role="dialog" aria-label="' + esc(name(m.h) + ' vs ' + name(m.a) + ', still to come') + '">' +
+    box.innerHTML = '<div class="mdim2" data-mclose="1"></div><div class="mwrap"><div class="mcard" role="dialog" aria-modal="true" aria-label="' + esc(name(m.h) + ' vs ' + name(m.a) + ', still to come') + '">' +
       '<button type="button" class="mx" data-act="mclose" aria-label="Close">✕</button>' +
       '<div class="mmeta">' + FLAG[m.c] + '<span>' + C[m.c] + ' · ' + RN[m.c] + ' ' + m.r + '</span></div><div class="mdate">' + (m.d ? short(m.d) : 'Date n/a') + ' · ' + (ko || 'kickoff n/a') + '</div>' +
       '<div class="board">' + team(m.h) + '<div class="mmid">' + (pr ? predChip(pr.hv, 'mrt') + '<span class="lbl">upcoming</span>' : '<span class="chip vs">vs</span>') + '</div>' + team(m.a, null, 1) + '</div>' +
       '<div class="mbody">' + why + '</div></div></div>';
     placeMatch();
   }
+  // Pop-up windows (#M10): focus moves into a window when it opens (its close button) and back to what opened it when it closes
+  const RET = {};
+  const focusIn = (k, sel) => { const a = document.activeElement; RET[k] = a && a.dataset && a.dataset.act ? { act: a.dataset.act, id: a.dataset.id } : null;
+    const el = document.querySelector(sel); if (el) el.focus({ preventScroll: true }); };
+  const focusBack = (k) => { const f = RET[k]; RET[k] = null; if (!f) return;
+    const el = document.querySelector('[data-act="' + f.act + '"]' + (f.id != null ? '[data-id="' + CSS.escape(f.id) + '"]' : '')); if (el) el.focus({ preventScroll: true }); };
   function openMatch(id) {
     const m = D.find((x) => x.id === id);
-    mpop = id; mMode = m && m.sum ? 'sum' : null; renderMatch();
+    mpop = id; mMode = m && m.sum ? 'sum' : null; renderMatch(); focusIn('match', '#mpop .mx');
     anim(document.querySelector('#mpop .mdim2'), [{ opacity: 0 }, { opacity: 1 }], { duration: 200 });
     anim(document.querySelector('#mpop .mcard'), [{ opacity: 0, transform: 'translateY(16px)' }, { opacity: 1, transform: 'none' }], { duration: 240 });
   }
   function closeMatch() {
     const c = document.querySelector('#mpop .mcard'), d = document.querySelector('#mpop .mdim2');
-    const fin = () => { mpop = null; renderMatch(); };
+    const fin = () => { mpop = null; renderMatch(); focusBack('match'); };
     if (!c || !moving()) return fin();
     anim(d, [{ opacity: 1 }, { opacity: 0 }], { duration: 170, fill: 'forwards' });
     after(anim(c, [{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateY(12px)' }], { duration: 170, fill: 'forwards' }), fin);
@@ -2034,8 +2076,9 @@ header { transform: translateZ(0); backface-visibility: hidden; }
   }
   window.addEventListener('resize', () => { if (mpop) placeMatch(); });
 
+  let drawnOn = '';
   function render() {
-    const v = view();
+    const v = view(); drawnOn = todayIso();
     document.body.classList.add('compact');
     const mt = '#day';
     document.querySelectorAll('.tabbar [data-tab]').forEach((a) => {
@@ -2326,7 +2369,7 @@ header { transform: translateZ(0); backface-visibility: hidden; }
       return;
     }
 
-    // Highlights: Week / Month / Season, the indicator slides over and the cards fade in
+    // Highlights: Played / Upcoming, the indicator slides over and the cards fade in
     if (act === 'hlp') { if (st.hlp === id) return; indFrom = { sel: '#main .ltabs', from: HLK.indexOf(st.hlp), to: HLK.indexOf(id) }; st.hlp = id; keep(() => {}); indSettle();
       const f = document.querySelector('#main [data-act="hlp"][data-id="' + id + '"]'); if (f) f.focus({ preventScroll: true }); fadeUp(Array.from(document.querySelectorAll('#main .hlc')), 40); return; }
     // League card tabs: the indicator slides to the tapped tab (#52)
@@ -2440,10 +2483,18 @@ header { transform: translateZ(0); backface-visibility: hidden; }
 
   // Data: data/matches.json ({ updated, matches: [ {id, c, r, d, h, a, rt, s, w, q} ] }) and data/fixtures.json ({ <league>: {c, r, matches: [{h, a, d}]} }).
   // Loaded on start and again whenever the app comes back to the foreground, so the morning update shows up without a reload.
-  async function load() {
+  // Data: asked for again on every start and every return to the app. 'no-cache' lets the browser revalidate (GitHub Pages answers
+  // "not modified" when a file hasn't changed, so nothing is downloaded); when all three files are unchanged, nothing is redrawn
+  // either, unless the day has changed since the last drawing (force).
+  let lastData = '';
+  async function load(force) {
     try {
-      const get = (u) => fetch(u + '?t=' + Date.now(), { cache: 'no-store' }).then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); });
-      const [d, f, rl] = await Promise.all([get('data/matches.json'), get('data/fixtures.json').catch(() => ({})), get('data/runs.json').catch(() => ({}))]);
+      const get = (u) => fetch(u, { cache: 'no-cache' }).then((r) => { if (!r.ok) throw new Error(r.status); return r.text(); });
+      const [dT, fT, rT] = await Promise.all([get('data/matches.json'), get('data/fixtures.json').catch(() => '{}'), get('data/runs.json').catch(() => '{}')]);
+      const sig = dT + '\u0000' + fT + '\u0000' + rT;
+      if (loaded && sig === lastData && !force) return;
+      const d = JSON.parse(dT), f = JSON.parse(fT), rl = JSON.parse(rT);
+      lastData = sig;
       RUNS = (rl && Array.isArray(rl.runs) ? rl.runs : []).filter((r) => r && r.start).sort((a, b) => (a.start < b.start ? 1 : -1));
       D = (d.matches || []).filter((m) => m && m.id && m.h && m.a && C[m.c]);
       const fx = {}; Object.values(f || {}).forEach((b) => { if (b && C[b.c] && Array.isArray(b.matches)) fx[b.c] = b; });
@@ -2469,7 +2520,13 @@ header { transform: translateZ(0); backface-visibility: hidden; }
   }
   setTimeout(hideSplash, 5000);
   load().then(hideSplash, hideSplash);
-  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') load(); });
+  // Back in the app (#M2): if the Matches tab was on today and the day has changed since, it moves to the new today
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState !== 'visible') return;
+    const moved = drawnOn && todayIso() !== drawnOn;
+    if (moved && st.day === drawnOn) st.day = null;
+    load(moved);
+  });
   // Updates: check for a new version on every start and whenever the app comes back to the foreground;
   // when a new version takes over, reload once so it shows right away
   if ('serviceWorker' in navigator) {
