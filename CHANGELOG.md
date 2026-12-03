@@ -59,6 +59,7 @@ This file records how the app was built: one entry per day, newest first, with t
 - **#62** Fixes from the code review: fixtures matched to matches by id (a pairing can come round again), league graph rounds and next-round point, data checks on load, offline/slow-network fallback, focus in pop-ups, portrait lock, predictions capped at 9.5, no team averages in the prediction window, dead code removed.
 - **#63** Version number taken off the start screen again.
 - Rating model: the low-score cap (at most one goal and few chances → 3.5) removed; the dullness penalty covers those matches. 16 stored matches re-rated.
+- Rating model and predictions: stakes zones per league – team in top/bottom 2 and both in top/bottom 3 in the Super League, 3 and 4 in the Bundesliga and Ligue 1, 3 and 5 in the 20-team leagues (all were 2 and 4). The 68 matches with per-team figures re-rated.
 
 ### 3 December 2026 – v1.0
 - **#61** Highlights tab, the tab the app opens on: Played / Upcoming, the five best matches of the last or next seven days, as large cards that fit on one screen.

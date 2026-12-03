@@ -15,6 +15,8 @@ Bands in the app: 8.5+ must-watch, 7.0-8.4 good, 4.5-6.9 medium, 3.0-4.4 weak, b
 import json, math, sys
 
 LEAGUE_SIZE = {'sl': 12, 'pl': 20, 'll': 20, 'sa': 20, 'bl': 18, 'l1': 18}
+# Stakes zones per league (3 Dec 2026): (team in top/bottom k, both teams in top/bottom kk)
+STAKES_ZONES = {'sl': (2, 3), 'bl': (3, 4), 'l1': (3, 4), 'pl': (3, 5), 'll': (3, 5), 'sa': (3, 5)}
 
 
 def minute(s):
@@ -160,13 +162,17 @@ def rate(m):
     ph, pa = h.get('pos'), a.get('pos')
     st, sn = 0.0, []
     if x.get('derby'): st += 0.4; sn.append('derby')
+    # top/bottom zones per league (STAKES_ZONES): Super League 2 / 3, Bundesliga and Ligue 1 3 / 4, the 20-team leagues 3 / 5
+    k, kk = STAKES_ZONES.get(m.get('c'), (3, 5))
+    wh = []
     if ph and pa:
-        if any(p <= 2 or p >= size - 1 for p in (ph, pa)): st += 0.2; sn.append('top/bottom 2')
-        if (ph <= 4 and pa <= 4) or (ph >= size - 3 and pa >= size - 3): st += 0.4; sn.append('both top/bottom 4')
+        if any(p <= k or p > size - k for p in (ph, pa)):
+            st += 0.2; sn.append('top/bottom %d' % k); wh.append('team in %s %d' % ('top' if min(ph, pa) <= k else 'bottom', k))
+        if (ph <= kk and pa <= kk) or (ph > size - kk and pa > size - kk):
+            st += 0.4; sn.append('both top/bottom %d' % kk); wh.append('both in %s %d' % ('top' if ph <= kk and pa <= kk else 'bottom', kk))
+    if x.get('derby'): wh.insert(0, 'derby')
     st = min(st, 0.6)
     if st:
-        wh = [{'derby': 'derby', 'top/bottom 2': 'team in %s 2' % ('top' if min(ph, pa) <= 2 else 'bottom'),
-               'both top/bottom 4': 'both in %s 4' % ('top' if ph <= 4 and pa <= 4 else 'bottom')}[s] for s in sn]
         add('Stakes (%s)' % ', '.join(sn), st, ' · '.join(wh))
 
     # (the low-score cap, which cut matches with at most one goal and few chances to 3.5, was removed on 3 Dec 2026;
