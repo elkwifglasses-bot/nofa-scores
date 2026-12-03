@@ -8,7 +8,7 @@
 <meta name="theme-color" content="#0B1F17">
 <script>
   // Colour scheme chosen in Options (stored on this device); applied before the page draws so nothing flashes
-  try { var sc = localStorage.getItem('nofa-scheme'), tc = { gold: '#1E1A0D', teal: '#0A1E1E', amber: '#21170C' };
+  try { var sc = localStorage.getItem('nofa-scheme'), tc = { gold: '#0E1326', teal: '#1B1236', amber: '#0A2228' };
     if (tc[sc]) { document.documentElement.setAttribute('data-scheme', sc); document.querySelector('meta[name="theme-color"]').setAttribute('content', tc[sc]); } } catch (e) {}
 </script>
 <link rel="manifest" href="manifest.webmanifest">
@@ -38,12 +38,14 @@
    Any element with data-scheme gets that scheme's values (the Options previews use this); the page uses <html data-scheme>. */
 :root, [data-scheme="green"] { --accent: #4ADE9B; --accent-ink: #06281A; --accent-rgb: 74, 222, 155; --t2: #1D4B37; --t2-ink: #D3F7E6; --t2-line: #3FA478; --t2-soft: #8FD9B6; --t2-text: #7FCBA5; --t2-pred-bg: rgba(29, 75, 55, 0.35); --t2-pred-line: #2F7A57;
   --tr: #F0606A; --tr-ink: #2B0709; --tr-bd: #F0606A; --tr-ring: transparent; --tr-text: #F0606A; --tw: #4F2227; --tw-ink: #FBDADD; --tw-line: #A8434C; --tw-soft: #F2A3A9; --green-top: #0B1F17; --top-line: #12301F; --top-sep: #1D4231; --top-sub: #8FB5A2; }
-[data-scheme="gold"] { --accent: #F5C451; --accent-ink: #2E2205; --accent-rgb: 245, 196, 81; --t2: #4A3B17; --t2-ink: #F8E7BE; --t2-line: #B38A2E; --t2-soft: #E2BE6E; --t2-text: #E2BE6E; --t2-pred-bg: rgba(74, 59, 23, 0.35); --t2-pred-line: #8A6A24;
-  --tr: #6FA8DC; --tr-ink: #0A1E31; --tr-bd: #6FA8DC; --tr-ring: transparent; --tr-text: #6FA8DC; --tw: #1B3550; --tw-ink: #D6E8F8; --tw-line: #4A82B8; --tw-soft: #A9CDEE; --green-top: #1E1A0D; --top-line: #33290F; --top-sep: #3D3214; --top-sub: #B8A77F; }
+/* Gold → periwinkle on navy (3 Dec 2026): warm gold for the good end, a soft periwinkle blue for the poor end, and a deep navy top section */
+[data-scheme="gold"] { --accent: #FFC94D; --accent-ink: #2B1F00; --accent-rgb: 255, 201, 77; --t2: #4D3B10; --t2-ink: #FFEBB8; --t2-line: #C29A33; --t2-soft: #EBC56A; --t2-text: #E8C26A; --t2-pred-bg: rgba(77, 59, 16, 0.35); --t2-pred-line: #8C6B1F;
+  --tr: #8EA2FF; --tr-ink: #0B1240; --tr-bd: #8EA2FF; --tr-ring: transparent; --tr-text: #8EA2FF; --tw: #262C5A; --tw-ink: #DCE1FF; --tw-line: #5B68D1; --tw-soft: #B3BDFF; --green-top: #0E1326; --top-line: #19203A; --top-sep: #252E50; --top-sub: #9DA6C8; }
+/* Teal on a deep blue-violet top section, amber on deep petrol (3 Dec 2026): a bright logo on a deep, cool header; green keeps its own */
 [data-scheme="teal"] { --accent: #3DD6C6; --accent-ink: #042825; --accent-rgb: 61, 214, 198; --t2: #17474A; --t2-ink: #CDF5F0; --t2-line: #36B3A8; --t2-soft: #8FE3DA; --t2-text: #7FD3CA; --t2-pred-bg: rgba(23, 71, 74, 0.35); --t2-pred-line: #2A7F78;
-  --tr: #FF9A4D; --tr-ink: #2E1503; --tr-bd: #FF9A4D; --tr-ring: transparent; --tr-text: #FF9A4D; --tw: #4F2E14; --tw-ink: #FFE2CB; --tw-line: #C06A2A; --tw-soft: #FFC08F; --green-top: #0A1E1E; --top-line: #123232; --top-sep: #1B4040; --top-sub: #8DB3AF; }
+  --tr: #FF9A4D; --tr-ink: #2E1503; --tr-bd: #FF9A4D; --tr-ring: transparent; --tr-text: #FF9A4D; --tw: #4F2E14; --tw-ink: #FFE2CB; --tw-line: #C06A2A; --tw-soft: #FFC08F; --green-top: #1B1236; --top-line: #2A1C50; --top-sep: #362462; --top-sub: #AC9ED0; }
 [data-scheme="amber"] { --accent: #FFB347; --accent-ink: #2E1A02; --accent-rgb: 255, 179, 71; --t2: #4E3417; --t2-ink: #FBE2C2; --t2-line: #C77D2E; --t2-soft: #F0BE7E; --t2-text: #E8B57A; --t2-pred-bg: rgba(78, 52, 23, 0.35); --t2-pred-line: #8F5B22;
-  --tr: #E0569B; --tr-ink: #2E0718; --tr-bd: #E0569B; --tr-ring: transparent; --tr-text: #E0569B; --tw: #4E1D36; --tw-ink: #FADBEA; --tw-line: #B03E77; --tw-soft: #EE9CC4; --green-top: #21170C; --top-line: #3A2810; --top-sep: #463116; --top-sub: #BFA483; }
+  --tr: #E0569B; --tr-ink: #2E0718; --tr-bd: #E0569B; --tr-ring: transparent; --tr-text: #E0569B; --tw: #4E1D36; --tw-ink: #FADBEA; --tw-line: #B03E77; --tw-soft: #EE9CC4; --green-top: #0A2228; --top-line: #12343C; --top-sep: #18414B; --top-sub: #8FB2B9; }
 * { box-sizing: border-box; -webkit-tap-highlight-color: rgba(var(--accent-rgb), .16); }
 html, body { overscroll-behavior-x: none; }
 body { margin: 0; background: var(--bg); color: var(--fg); font: 15px/1.5 var(--text); }
@@ -108,7 +110,7 @@ button:disabled { opacity: 0.35; cursor: default; }
 .t3 { background: var(--t3); color: var(--t3-ink); }
 .t4 { background: var(--t4); color: var(--muted); box-shadow: inset 0 0 0 1px var(--btn-line); }
 .tr { background: var(--tr); color: var(--tr-ink); box-shadow: inset 0 0 0 1.5px var(--tr-ring); }
-/* Weak (#60): 3.0–3.9, a muted fill in a dark version of the skip colour, styled like the good box */
+/* Weak (#60): 3.0–4.4, a muted fill in a dark version of the skip colour, styled like the good box */
 .tw { background: var(--tw); color: var(--tw-ink); }
 /* Outlook predictions: same colours as ratings, drawn as outlines */
 .chip.pred.t1 { background: transparent; color: var(--accent); box-shadow: inset 0 0 0 1.5px var(--accent); }
@@ -168,7 +170,7 @@ button.ghost[aria-expanded="true"] .chev { transform: rotate(180deg); }
 .lsec .lgo > svg:first-child { width: 18px; height: 12px; border-radius: 2px; flex: none; }
 .lsec .lgo > svg:last-child { width: 13px; height: 13px; transform: rotate(-90deg); color: var(--muted); margin-left: -3px; } /* › : opens the league in the Season tab (#37) */
 /* Day view pills (#46): leagues without matches that day are greyed out */
-.pills button[aria-pressed="true"] { background: var(--t2); color: var(--t2-ink); border-color: var(--t2); }
+.pills button[aria-pressed="true"] { background: #2B3136; color: var(--fg); border-color: #2B3136; } /* selected states are grey, in every scheme */
 .pills button.nomt { opacity: .32; filter: grayscale(1); }
 /* Top bar: bell and calendar only in the Matches tab, the ⓘ in Matches and Season */
 .ticons .ti.off { display: none; }
@@ -180,11 +182,11 @@ button.ghost[aria-expanded="true"] .chev { transform: rotate(180deg); }
 .ttab .trow.tme { background: #2B3136; }
 .ttab .trow.tme .nm { font-weight: 700; color: var(--fg); }
 .tnear { border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
-.ltabs button[aria-selected="true"] { color: var(--t2-ink); }
+.ltabs button[aria-selected="true"] { color: var(--fg); }
 /* Tab indicator (#52): the green box behind the selected tab is its own element, so it can follow a swipe and slide on a tap */
 .ltabs { position: relative; }
 .ltabs button { position: relative; z-index: 1; }
-.ltabs .lind { position: absolute; top: 4px; bottom: 4px; left: 4px; width: calc((100% - 16px) / 3); border-radius: 9px; background: var(--t2); pointer-events: none; will-change: transform; }
+.ltabs .lind { position: absolute; top: 4px; bottom: 4px; left: 4px; width: calc((100% - 16px) / 3); border-radius: 9px; background: #2B3136; pointer-events: none; will-change: transform; }
 .ltabs.two .lind { width: calc((100% - 12px) / 2); }
 /* Highlights (#61): Week / Month / Season on top, then one card per match, built like the match window (bigger and bolder than a match row) */
 .ltabs.hlt { margin: 0 0 calc(8px - var(--gap-block)); } /* the first card sits as close to the buttons as the cards sit to each other */
@@ -428,7 +430,7 @@ button.mtm:hover { background: rgba(255, 255, 255, .05); }
 .mbtn { min-height: 54px; height: 54px; border-radius: 11px; font-size: 12px; gap: 3px; flex-direction: column; padding: 0 4px; background: #23282D; border: 1px solid #2F353A; color: var(--fg); display: inline-flex; align-items: center; justify-content: center; text-decoration: none; }
 .mbtn svg { width: 17px; height: 17px; }
 .mbtn span { white-space: nowrap; }
-.mbtn[aria-pressed="true"] { background: var(--t2); color: var(--t2-ink); border-color: var(--t2); font-weight: 600; }
+.mbtn[aria-pressed="true"] { background: #3A4147; color: var(--fg); border-color: #4A5258; font-weight: 600; }
 .mbtn:disabled { opacity: 1; color: #4F575E; }
 .macts .msep { align-self: center; justify-self: center; display: flex; color: #5F676E; }
 .mbtn.off { color: #4F575E; }
@@ -585,7 +587,8 @@ header { transform: translateZ(0); backface-visibility: hidden; }
 .tabbar > a, .tabbar > button { height: 62px; min-height: 62px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; color: #7B838A; text-decoration: none; font: 500 11.5px var(--text); background: transparent; border: 0; border-radius: 0; padding: 0; }
 .tabbar svg { width: 22px; height: 22px; }
 .tabbar [aria-current="page"] { color: var(--accent); font-weight: 600; }
-.tabbar > *:hover { color: var(--fg); }
+/* Hover only with a real pointer: on a phone a tapped tab keeps :hover, which used to turn the selected tab white */
+@media (hover: hover) { .tabbar > *:not([aria-current="page"]):hover { color: var(--fg); } }
 /* Pop-overs of the top section and the tab bar (same look as the ⓘ bubble) */
 .hdim { position: fixed; inset: 0; z-index: 39; background: rgba(0, 0, 0, .62); -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); touch-action: none; }
 .hpop { position: fixed; z-index: 40; background: #1B1F23; border: 1px solid var(--btn-line); border-radius: 14px; box-shadow: 0 14px 36px rgba(0, 0, 0, .6); }
@@ -950,8 +953,8 @@ header { transform: translateZ(0); backface-visibility: hidden; }
   const dm = (s) => { const d = dt(s); return d.getUTCDate() + ' ' + MON[d.getUTCMonth()]; };
   const span = (a, b) => { const x = dt(a), y = dt(b); return x.getUTCMonth() === y.getUTCMonth() ? x.getUTCDate() + '–' + dm(b) : dm(a) + ' – ' + dm(b); };
   const wd = (s) => DAYS[dt(s).getUTCDay()];
-  // Match ratings: must-watch 8.5+, good 7.0–8.4, average 4.0–6.9 (grey), weak 3.0–3.9 (dark red, #60), skip below 3.0 (red)
-  const tier = (r) => r == null ? 't0' : r >= 8.5 ? 't1' : r >= 7 ? 't2' : r >= 4 ? 't3' : r >= 3 ? 'tw' : 'tr';
+  // Match ratings: must-watch 8.5+, good 7.0–8.4, average 4.5–6.9 (grey), weak 3.0–4.4 (dark red, #60), skip below 3.0 (red)
+  const tier = (r) => r == null ? 't0' : r >= 8.5 ? 't1' : r >= 7 ? 't2' : r >= 4.5 ? 't3' : r >= 3 ? 'tw' : 'tr';
   // Averages (team ratings, Outlook predictions) sit in a narrower band: 7.0+, 6.3–6.9, 5.3–6.2, below 5.3 (graded on the shown, rounded value)
   const atier = (a) => { const r = Math.round(a * 10) / 10; return r >= 7 ? 't1' : r >= 6.3 ? 't2' : r >= 5.3 ? 't3' : 'tr'; };
   const byRating = (a, b) => (b.rt ?? -1) - (a.rt ?? -1);
@@ -1469,7 +1472,7 @@ header { transform: translateZ(0); backface-visibility: hidden; }
   }
 
   // One ⓘ per tab, at the right end of the "All matches" / "All teams" header
-  const KEY = '<b class="ih">Key:</b><br><span class="k t1">8.5+</span> Must watch<br><span class="k t2">7+</span> Worth it<br><span class="k t3">4+</span> Average<br><span class="k tw">3+</span> Weak<br><span class="k tr">3−</span> Skip';
+  const KEY = '<b class="ih">Key:</b><br><span class="k t1">8.5+</span> Must watch<br><span class="k t2">7+</span> Worth it<br><span class="k t3">4.5+</span> Average<br><span class="k tw">3+</span> Weak<br><span class="k tr">3−</span> Skip';
   // ⓘ texts (reviewed with Lukas in the texts review doc, round 3), one block per section with a divider line between them.
   // The jump-back icon is shown as it appears in the bar (both directions).
   const JUMP = (flip) => '<span class="kj' + (flip ? ' flip' : '') + '">' + ICON.latest + '</span>';
@@ -1591,7 +1594,7 @@ header { transform: translateZ(0); backface-visibility: hidden; }
     const np = items.filter((m) => !m.pred).length;
     if (np > 1) g += '<polyline class="gp" points="' + items.slice(0, np).map((m, i) => X(i).toFixed(1) + ',' + Y(m.v).toFixed(1)).join(' ') + '"/>';
     if (np && np < n) g += '<line class="gpd" x1="' + X(np - 1).toFixed(1) + '" y1="' + Y(items[np - 1].v).toFixed(1) + '" x2="' + X(np).toFixed(1) + '" y2="' + Y(items[np].v).toFixed(1) + '"/>';
-    const dc = (r) => (r >= 8.5 ? 'd1' : r >= 7 ? 'd2' : r >= 4 ? 'd3' : r >= 3 ? 'dw' : 'dr');
+    const dc = (r) => (r >= 8.5 ? 'd1' : r >= 7 ? 'd2' : r >= 4.5 ? 'd3' : r >= 3 ? 'dw' : 'dr');
     items.forEach((m, i) => { g += '<circle class="gd ' + (m.pred ? 'pd ' : '') + dc(m.v) + '" data-i="' + i + '" cx="' + X(i).toFixed(1) + '" cy="' + Y(m.v).toFixed(1) + '" r="4.5"/>'; if (m.id === S.sel) g += '<circle class="gring" cx="' + X(i).toFixed(1) + '" cy="' + Y(m.v).toFixed(1) + '" r="9"/>'; });
     items.forEach((m, i) => { if ((n - 1 - i) % 3) return; const x = X(i), an = n > 1 && x < 24 ? 'start' : n > 1 && x > CW - 24 ? 'end' : 'middle';
       g += '<text class="gx" x="' + x.toFixed(1) + '" y="' + (H - 6) + '" text-anchor="' + an + '">' + esc(m.xl) + '</text>'; });
@@ -1806,8 +1809,8 @@ header { transform: translateZ(0); backface-visibility: hidden; }
   }
 
   // ---- Options: colour schemes (stored on this device; the <head> script applies it before the page draws) ----
-  const SCHEMES = [['green', 'Green → red'], ['gold', 'Gold → steel blue'], ['teal', 'Teal → orange'], ['amber', 'Amber → magenta']];
-  const SCHEME_TOP = { green: '#0B1F17', gold: '#1E1A0D', teal: '#0A1E1E', amber: '#21170C' };
+  const SCHEMES = [['green', 'Green → red'], ['gold', 'Gold → periwinkle'], ['teal', 'Teal → orange'], ['amber', 'Amber → magenta']];
+  const SCHEME_TOP = { green: '#0B1F17', gold: '#0E1326', teal: '#1B1236', amber: '#0A2228' };
   const curScheme = () => { const k = document.documentElement.getAttribute('data-scheme'); return SCHEME_TOP[k] ? k : 'green'; };
   function setScheme(k) {
     if (!SCHEME_TOP[k]) return;

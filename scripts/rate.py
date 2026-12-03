@@ -8,6 +8,7 @@ Usage
 Input: match objects as stored in data/matches.json, with "c" and "x" (per-team figures: gm, xg, bc, sot, sh, rc, ps, pm,
 dis, var, pos; x.derby). Optional "rep": "few" when only a match report described the chances (and said few / dull).
 A match with no goal minutes for either team and no chance figures at all is left not rated (rt null, w []).
+Bands in the app: 8.5+ must-watch, 7.0-8.4 good, 4.5-6.9 medium, 3.0-4.4 weak, below 3.0 skip.
 """
 import json, math, sys
 
@@ -179,6 +180,17 @@ def rate(m):
     final = r1(final)
     if T > 7.0:
         w.append(['High-score cap', sign(final - r1(T)), 'total %.1f above 7' % T])
+    # 12 dullness (#60): goalless -0.6, combined xG under 1.0 -0.5, decided early (no late goals and not close) -0.4;
+    # at most -1.2, taken off the final rating (0.7x above 7, where the high-score cap compresses the scale)
+    dl, dw = 0.0, []
+    if nh + na == 0: dl -= 0.6; dw.append('goalless')
+    if h.get('xg') is not None and a.get('xg') is not None and h['xg'] + a['xg'] < 1.0: dl -= 0.5; dw.append('xG under 1.0')
+    if late_n == 0 and cl == 0: dl -= 0.4; dw.append('decided early')
+    dl = max(dl, -1.2)
+    if dl:
+        nf = r1(final + dl * (0.7 if final > 7 else 1))
+        w.append(['Dull match', sign(nf - final), ' · '.join(dw)])
+        final = nf
     return final, w
 
 
