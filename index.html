@@ -1022,8 +1022,9 @@ header { transform: translateZ(0); backface-visibility: hidden; }
   // had, against the league's average, + 0.9 × the stakes against an average match). Goals per team are shrunk towards the league average
   // (three matches' worth) while a team has played few; the table comes from the results so far; stakes as in the rating model (a team
   // in the top or bottom two 0.2, both in the top or bottom four 0.4, derby 0.4, at most 0.6). Checked on this season's matches with only
-  // the data known before each kickoff: about 2.5 times better than the old bolts. Stretched by 3 so the differences are visible.
-  const PSTRETCH = 3, PW_GOALS = 0.37, PW_STAKES = 0.9, STAKES_AVG = 0.15;
+  // the data known before each kickoff: about 2.5 times better than the old bolts. Stretched by 5 (3 Dec 2026, was 3) so predictions
+  // reach the good and weak colours, not only grey. Shown in 0.5 steps (hv); sorting uses the exact value (v).
+  const PSTRETCH = 5, PW_GOALS = 0.37, PW_STAKES = 0.9, STAKES_AVG = 0.15;
   // Derbies the prediction knows without having seen the pair play this season (team names as in the data). A pair flagged as derby by
   // the daily task counts too.
   const DERBIES = {
@@ -1065,7 +1066,7 @@ header { transform: translateZ(0); backface-visibility: hidden; }
         st = Math.min(st, 0.6);
         const gH = gpm(f.h), gA = gpm(f.a), gPts = PSTRETCH * PW_GOALS * ((gH + gA) / 2 - lgG), sPts = PSTRETCH * PW_STAKES * (st - STAKES_AVG);
         const v = Math.round(Math.max(1, Math.min(9.9, lgR + gPts + sPts)) * 10) / 10;
-        out.set(fxKey(c, f.h, f.a), { c, r: f.r, d: f.d, h: f.h, a: f.a, v, lgR, gH, gA, lgG, ph, pa, parts, gPts, sPts });
+        out.set(fxKey(c, f.h, f.a), { c, r: f.r, d: f.d, h: f.h, a: f.a, v, hv: Math.floor(v * 2 + 0.5 + 1e-9) / 2, lgR, gH, gA, lgG, ph, pa, parts, gPts, sPts });
       });
     }
   }
@@ -1152,10 +1153,10 @@ header { transform: translateZ(0); backface-visibility: hidden; }
       : '<span class="hl off" role="img" aria-label="No highlights link" title="No highlights available for the ' + esc(C[m.c]) + '">' + ICON.noplay + '</span>';
     const chip = on ? '<span class="chip score" title="Score">' + esc(String(m.s).replace(/\s*[–-]\s*/, '–')) + '</span>'
       : played ? '<span class="chip ' + tier(m.rt) + '">' + m.rt.toFixed(1) + '</span>'
-      : pr ? predChip(pr.v) : '<span class="chip vs">vs</span>';
+      : pr ? predChip(pr.hv) : '<span class="chip vs">vs</span>';
     const acts = '<button type="button" class="ib" data-act="score" data-id="' + esc(id) + '" aria-pressed="' + on + '" aria-label="' + (on ? 'Hide score' : 'Show score') + '" title="' + (on ? 'Hide score' : 'Show score') + '">' + (on ? ICON.eyeoff : ICON.eye) + '</button>' +
       '<button type="button" class="ib" data-act="why" data-id="' + esc(id) + '" aria-pressed="' + w + '" aria-label="Rating breakdown" title="Rating breakdown">' + ICON.breakdown + '</button>';
-    const label = esc(m.h + ' vs ' + m.a + (played ? ', rating ' + m.rt.toFixed(1) : pr ? ', predicted rating ' + pr.v.toFixed(1) : ''));
+    const label = esc(m.h + ' vs ' + m.a + (played ? ', rating ' + m.rt.toFixed(1) : pr ? ', predicted rating ' + pr.hv.toFixed(1) : ''));
     const hit = played || pr ? '<button type="button" class="hit" data-act="match" data-id="' + esc(id) + '" aria-haspopup="dialog" aria-label="' + label + '"></button>' : '';
     // Same centred row everywhere; in ranked lists (Season) the position sits in front of the flag
     let h = '<div class="row crow' + (pos != null ? ' haspos' : '') + (!played ? ' wide-r' : '') + (open ? ' open' : '') + '"><div class="line">' + hit +
@@ -1353,8 +1354,8 @@ header { transform: translateZ(0); backface-visibility: hidden; }
     // Played: the highlights link in the corner; upcoming: nothing there, the kickoff time sits in the top line
     const hl = !played ? '<span></span>' : link ? '<a class="hlk" href="' + esc(link) + '" target="_blank" rel="noopener" aria-label="Highlights on YouTube" title="Highlights on YouTube">' + ICON.play + '</a>'
       : '<span class="hlk off" role="img" aria-label="No highlights link" title="No highlights available for the ' + esc(C[m.c]) + '">' + ICON.noplay + '</span>';
-    const chip = played ? '<span class="chip mrt ' + tier(m.rt) + '">' + m.rt.toFixed(1) + '</span>' : predChip(pr.v, 'mrt');
-    return '<article class="hlc' + (i === 0 ? ' first' : '') + '"><button type="button" class="hit" data-act="match" data-id="' + esc(m.id) + '" aria-haspopup="dialog" aria-label="' + esc((i + 1) + '. ' + m.h + ' vs ' + m.a + (played ? ', rating ' + m.rt.toFixed(1) : ', predicted rating ' + pr.v.toFixed(1))) + '"></button>' +
+    const chip = played ? '<span class="chip mrt ' + tier(m.rt) + '">' + m.rt.toFixed(1) + '</span>' : predChip(pr.hv, 'mrt');
+    return '<article class="hlc' + (i === 0 ? ' first' : '') + '"><button type="button" class="hit" data-act="match" data-id="' + esc(m.id) + '" aria-haspopup="dialog" aria-label="' + esc((i + 1) + '. ' + m.h + ' vs ' + m.a + (played ? ', rating ' + m.rt.toFixed(1) : ', predicted rating ' + pr.hv.toFixed(1))) + '"></button>' +
       '<div class="hlh"><span class="hlr">' + (i + 1) + '</span><span class="mmeta">' + FLAG[m.c] + '<span>' + C[m.c] + (m.r != null ? ' · ' + RN[m.c] + ' ' + m.r : '') + ' · ' + (m.d ? short(m.d) : 'date n/a') + (played ? '' : ' · ' + (ko || 'n/a')) + '</span></span>' + hl + '</div>' +
       '<div class="board">' + tm(m.h) + '<div class="mmid">' + chip + '</div>' + tm(m.a, 1) + '</div></article>';
   }
@@ -1479,7 +1480,7 @@ header { transform: translateZ(0); backface-visibility: hidden; }
   const SECS = (...parts) => parts.map((p) => '<div class="isec">' + p + '</div>').join('');
   const RATED = 'The rating (0–10) indicates how worth watching a match is – giving very little away.';
   const TAPKEY = '<b class="ih">Tapping a match:</b><br>Tap a match to open it and see a spoiler-free summary, how the rating is built, the highlights and the score if you want it.';
-  const POTKEY = '<b class="ih">Predicted ratings:</b><br><span class="chip pred t2 kpred">7.2</span> A dashed box is a predicted rating for a match still to come: the league’s average so far, raised for teams whose matches have had many goals and for high stakes (top or bottom of the table, derbies), lowered otherwise. A rough guide to which matches look promising, not a promise.';
+  const POTKEY = '<b class="ih">Predicted ratings:</b><br><span class="chip pred t2 kpred">7.5</span> A dashed box is a predicted rating for a match still to come: the league’s average so far, raised for teams whose matches have had many goals and for high stakes (top or bottom of the table, derbies), lowered otherwise. Shown in half points, as a rough guide to which matches look promising, not a promise.';
   const INFO = {
     top: SECS('The five most watchable matches from every league – the quickest way to find something worth watching.<br><b>Played</b> – the last seven days, by rating.<br><b>Upcoming</b> – today and the next six days, by predicted rating, with the kickoff time.<br>Switch with the buttons on top or swipe. Open a match to watch the highlights without seeing the score.<br>' + RATED, KEY, POTKEY, TAPKEY,
       'Every match of a day is in <b>Matches</b>, every league’s season in <b>Season</b>, your teams in <b>Favourites</b>.'),
@@ -1628,10 +1629,10 @@ header { transform: translateZ(0); backface-visibility: hidden; }
     const refOf = (m) => (m.rt != null ? (rAvg[m.r] ? meanOf(rAvg[m.r]) : null) : (() => { const ps = [...PRED.values()].filter((p) => p.c === c && p.r === m.r); return ps.length ? meanOf(ps.map((p) => p.v)) : null; })());
     const items = ms.map((m) => { const d = dt(m.d); return { id: m.id, v: m.rt, xl: d.getUTCDate() + ' ' + MON[d.getUTCMonth()],
       aria: short(m.d) + ', ' + (m.h === team ? 'home v ' + name(m.a) : 'away at ' + name(m.h)) + ', rating ' + m.rt.toFixed(1) }; });
-    if (nx) { const d = dt(nx.d), v = predOf(nx).v; items.push({ id: nx.id, v, pred: true, xl: d.getUTCDate() + ' ' + MON[d.getUTCMonth()], aria: short(nx.d) + ', next match, ' + (nx.h === team ? 'home v ' + name(nx.a) : 'away at ' + name(nx.h)) + ', predicted rating ' + v.toFixed(1) }); }
+    if (nx) { const d = dt(nx.d), v = predOf(nx).hv; items.push({ id: nx.id, v, pred: true, xl: d.getUTCDate() + ' ' + MON[d.getUTCMonth()], aria: short(nx.d) + ', next match, ' + (nx.h === team ? 'home v ' + name(nx.a) : 'away at ' + name(nx.h)) + ', predicted rating ' + v.toFixed(1) }); }
     if (st.lavg) items.forEach((it) => { it.ref = refOf(byId.get(it.id)); });
     plotGraph(document.querySelector('.tpop .tg'), items, TG, { act: 'gdot', ref: st.lavg, bubble: (it) => {
-      const m = byId.get(it.id), home = m.h === team, opp = home ? m.a : m.h, pv = m.rt == null ? predOf(m).v : null;
+      const m = byId.get(it.id), home = m.h === team, opp = home ? m.a : m.h, pv = m.rt == null ? predOf(m).hv : null;
       return '<span class="gbd">' + short(m.d) + ' · ' + RN[m.c] + ' ' + m.r + ' · ' + (home ? 'Home' : 'Away') + '</span>' +
         '<span class="gbm">' + badge(m.c, opp, 20) + '<span>' + nm(opp, 1) + '</span>' + (pv != null ? predChip(pv, 'small') : '<span class="chip small ' + tier(m.rt) + '">' + m.rt.toFixed(1) + '</span>') + '</span>' + (pv != null ? '<span class="gbd">next match · upcoming</span>' : '') + (st.lavg && it.ref != null ? '<span class="gbd">league average ' + RN[m.c].toLowerCase() + ' ' + m.r + ': ' + it.ref.toFixed(1) + (pv != null ? ' (predicted)' : '') + '</span>' : ''); } });
   }
@@ -1914,8 +1915,8 @@ header { transform: translateZ(0); backface-visibility: hidden; }
     const hlBtn = link ? '<a class="mbtn" href="' + esc(link) + '" target="_blank" rel="noopener" aria-label="Highlights on YouTube" title="Highlights on YouTube">' + ICON.play + '<span>Highlights</span></a>'
       : '<span class="mbtn off" role="img" aria-label="No highlights link" title="No highlights available for the ' + esc(C[m.c]) + '">' + ICON.noplay + '<span>Highlights</span></span>';
     // Prediction (#41): the predicted box and how close it came (accurate within 0.5, fairly accurate up to 1.0, inaccurate beyond)
-    const pb = predBefore(m), off = pb ? Math.round(Math.abs(m.rt - pb.v) * 10) / 10 : 0;
-    const predSec = pb ? '<div class="msh">Prediction</div><div class="mpred">' + predChip(pb.v) + '<span><b>' + (off <= 0.5 ? 'Accurate prediction' : off <= 1 ? 'Fairly accurate' : 'Inaccurate prediction') + '</b><i>' + off.toFixed(1) + ' off</i></span></div><div class="mpsep" role="presentation"></div>' : '';
+    const pb = predBefore(m), off = pb ? Math.round(Math.abs(m.rt - pb.hv) * 10) / 10 : 0;
+    const predSec = pb ? '<div class="msh">Prediction</div><div class="mpred">' + predChip(pb.hv) + '<span><b>' + (off <= 0.5 ? 'Accurate prediction' : off <= 1 ? 'Fairly accurate' : 'Inaccurate prediction') + '</b><i>' + off.toFixed(1) + ' off</i></span></div><div class="mpsep" role="presentation"></div>' : '';
     const sumBox = () => '<div class="panel msum" data-p="sum">' + predSec + '<div class="msh">Summary</div><p>' + esc(m.sum) + '</p></div>';
     box.innerHTML = '<div class="mdim2" data-mclose="1"></div><div class="mwrap"><div class="mcard" role="dialog" aria-label="' + esc(name(m.h) + ' vs ' + name(m.a)) + '">' +
       '<button type="button" class="mx" data-act="mclose" aria-label="Close">✕</button>' +
@@ -1943,7 +1944,7 @@ header { transform: translateZ(0); backface-visibility: hidden; }
     box.innerHTML = '<div class="mdim2" data-mclose="1"></div><div class="mwrap"><div class="mcard" role="dialog" aria-label="' + esc(name(m.h) + ' vs ' + name(m.a) + ', still to come') + '">' +
       '<button type="button" class="mx" data-act="mclose" aria-label="Close">✕</button>' +
       '<div class="mmeta">' + FLAG[m.c] + '<span>' + C[m.c] + ' · ' + RN[m.c] + ' ' + m.r + '</span></div><div class="mdate">' + (m.d ? short(m.d) : 'Date n/a') + ' · ' + (ko || 'kickoff n/a') + '</div>' +
-      '<div class="board">' + team(m.h) + '<div class="mmid">' + (pr ? predChip(pr.v, 'mrt') + '<span class="lbl">upcoming</span>' : '<span class="chip vs">vs</span>') + '</div>' + team(m.a, null, 1) + '</div>' +
+      '<div class="board">' + team(m.h) + '<div class="mmid">' + (pr ? predChip(pr.hv, 'mrt') + '<span class="lbl">upcoming</span>' : '<span class="chip vs">vs</span>') + '</div>' + team(m.a, null, 1) + '</div>' +
       '<div class="mbody">' + why + '</div></div></div>';
     placeMatch();
   }
