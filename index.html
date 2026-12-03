@@ -967,7 +967,7 @@ header { transform: translateZ(0); backface-visibility: hidden; }
   const name = (n, after) => { const t = SHORT[n] || FIX[n] || n; return FAV.has(n) ? (after ? t + ' ★' : '★ ' + t) : t; };
   const nm = (n, after) => esc(name(n, after)).replace('★', '<span class="star" aria-label="favourite">★</span>');
   // "Why" lines: one wording per item, whatever wording older daily runs stored (display only)
-  const WHY_NAME = { 'Base': 'Starting score', 'Tight game': 'Close match', 'Lopsided': 'One-sided', 'Dead-game cap': 'Low-score cap', 'Top-end compression': 'High-score cap' };
+  const WHY_NAME = { 'Base': 'Starting score', 'Tight game': 'Close match', 'Lopsided': 'One-sided', 'Top-end compression': 'High-score cap' };
   const whyPart = (p) => {
     if (/^(top-two\/bottom-two team|top-two team|bottom-two team|both in (top|bottom) two|top\/bottom 2)$/.test(p)) return 'top/bottom 2';
     if (/^(both top four\/bottom four|both top\/bottom 4)$/.test(p)) return 'both top/bottom 4';

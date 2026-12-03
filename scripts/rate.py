@@ -169,11 +169,9 @@ def rate(m):
                'both top/bottom 4': 'both in %s 4' % ('top' if ph <= 4 and pa <= 4 else 'bottom')}[s] for s in sn]
         add('Stakes (%s)' % ', '.join(sn), st, ' · '.join(wh))
 
-    # 10 low-score cap
-    if nh + na <= 1 and cp <= -0.5 and T > 3.5:
-        T = 3.5
-        w.append(['Low-score cap', '≤3.5', 'at most 1 goal, few chances'])
-    # 11 high-score cap
+    # (the low-score cap, which cut matches with at most one goal and few chances to 3.5, was removed on 3 Dec 2026;
+    #  the dullness penalty below covers those matches)
+    # 10 high-score cap
     final = T
     if T > 9.143:
         final = 8.5 + 1.5 * (1 - math.exp(-(T - 9.143) / 2.143))
@@ -182,7 +180,7 @@ def rate(m):
     final = r1(final)
     if T > 7.0:
         w.append(['High-score cap', sign(final - r1(T)), 'total %.1f above 7' % T])
-    # 12 dullness (#60): goalless -0.6, combined xG under 1.0 -0.5, decided early (no late goals and not close) -0.4;
+    # 11 dullness (#60): goalless -0.6, combined xG under 1.0 -0.5, decided early (no late goals and not close) -0.4;
     # at most -1.2, taken off the final rating (0.7x above 7, where the high-score cap compresses the scale)
     dl, dw = 0.0, []
     if nh + na == 0: dl -= 0.6; dw.append('goalless')

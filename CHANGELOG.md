@@ -55,6 +55,11 @@ This file records how the app was built: one entry per day, newest first, with t
 
 ## Development history
 
+### 3 December 2026 – after v1.0
+- **#62** Fixes from the code review: fixtures matched to matches by id (a pairing can come round again), league graph rounds and next-round point, data checks on load, offline/slow-network fallback, focus in pop-ups, portrait lock, predictions capped at 9.5, no team averages in the prediction window, dead code removed.
+- **#63** Version number taken off the start screen again.
+- Rating model: the low-score cap (at most one goal and few chances → 3.5) removed; the dullness penalty covers those matches. 16 stored matches re-rated.
+
 ### 3 December 2026 – v1.0
 - **#61** Highlights tab, the tab the app opens on: Played / Upcoming, the five best matches of the last or next seven days, as large cards that fit on one screen.
 - **#52** The green box behind a tab follows the finger while swiping.
