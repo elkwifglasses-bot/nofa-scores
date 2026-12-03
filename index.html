@@ -1053,10 +1053,12 @@ header { transform: translateZ(0); backface-visibility: hidden; }
   // A number on the 0–10 scale: the league's average rating so far, plus PSTRETCH × (0.37 × how many goals the two teams' matches have
   // had, against the league's average, + 0.9 × the stakes against an average match). Goals per team are shrunk towards the league average
   // (three matches' worth) while a team has played few; the table comes from the results so far; stakes as in the rating model (a team
-  // in the top or bottom two 0.2, both in the top or bottom four 0.4 – three and six in the 18- and 20-team leagues – derby 0.4, at most 0.6). Checked on this season's matches with only
+  // in the top or bottom two 0.2, both in the top or bottom four 0.4 – zones per league in STAKES_ZONES – derby 0.4, at most 0.6). Checked on this season's matches with only
   // the data known before each kickoff: about 2.5 times better than the old bolts. Stretched by 5 (3 Dec 2026, was 3) so predictions
   // reach the good and weak colours, not only grey. Shown in 0.5 steps (hv); sorting uses the exact value (v).
-  const PSTRETCH = 5, PW_GOALS = 0.37, PW_STAKES = 0.9, STAKES_AVG = 0.18; // a typical match's stakes (0.17–0.19 in every league since the zones grow with league size)
+  const PSTRETCH = 5, PW_GOALS = 0.37, PW_STAKES = 0.9, STAKES_AVG = 0.15; // a typical match's stakes (about 0.15–0.17 in every league with the zones below)
+  // Stakes zones per league, as in scripts/rate.py: (team in top/bottom k, both teams in top/bottom kk)
+  const STAKES_ZONES = { sl: [2, 3], bl: [3, 4], l1: [3, 4], pl: [3, 5], ll: [3, 5], sa: [3, 5] };
   const PMAX = 9.5; // highest prediction shown (3 Dec 2026)
   // Derbies the prediction knows without having seen the pair play this season (team names as in the data). A pair flagged as derby by
   // the daily task counts too.
@@ -1098,8 +1100,8 @@ header { transform: translateZ(0); backface-visibility: hidden; }
       fxs.forEach((f) => {
         const ph = pos(f.h), pa = pos(f.a), parts = [];
         let st = 0;
-        // Zones grow with the league as in the rating model: 2 and 4 places with 12 teams, 3 and 6 with 18 or 20
-        const k = Math.floor(n / 6), kk = Math.floor(n / 3);
+        // Zones per league as in the rating model (STAKES_ZONES): team in top/bottom k, both in top/bottom kk
+        const [k, kk] = STAKES_ZONES[c] || [3, 5];
         if (Math.min(ph, pa) <= k || Math.max(ph, pa) > n - k) { st += 0.2; parts.push((Math.min(ph, pa) <= k ? 'team in top ' : 'team in bottom ') + k); }
         if ((ph <= kk && pa <= kk) || (ph > n - kk && pa > n - kk)) { st += 0.4; parts.push((ph <= kk ? 'both in top ' : 'both in bottom ') + kk); }
         if (derby.has([f.h, f.a].sort().join('|'))) { st += 0.4; parts.push('derby'); }

@@ -15,6 +15,8 @@ Bands in the app: 8.5+ must-watch, 7.0-8.4 good, 4.5-6.9 medium, 3.0-4.4 weak, b
 import json, math, sys
 
 LEAGUE_SIZE = {'sl': 12, 'pl': 20, 'll': 20, 'sa': 20, 'bl': 18, 'l1': 18}
+# Stakes zones per league (3 Dec 2026): (team in top/bottom k, both teams in top/bottom kk)
+STAKES_ZONES = {'sl': (2, 3), 'bl': (3, 4), 'l1': (3, 4), 'pl': (3, 5), 'll': (3, 5), 'sa': (3, 5)}
 
 
 def minute(s):
@@ -160,9 +162,8 @@ def rate(m):
     ph, pa = h.get('pos'), a.get('pos')
     st, sn = 0.0, []
     if x.get('derby'): st += 0.4; sn.append('derby')
-    # top/bottom zones grow with the league (3 Dec 2026): 2 and 4 places in the 12-team Super League, 3 and 6 in the 18- and
-    # 20-team leagues, so a team near the top or bottom counts about as often everywhere
-    k, kk = size // 6, size // 3
+    # top/bottom zones per league (STAKES_ZONES): Super League 2 / 3, Bundesliga and Ligue 1 3 / 4, the 20-team leagues 3 / 5
+    k, kk = STAKES_ZONES.get(m.get('c'), (3, 5))
     wh = []
     if ph and pa:
         if any(p <= k or p > size - k for p in (ph, pa)):
