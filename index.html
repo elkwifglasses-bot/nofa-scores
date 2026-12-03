@@ -982,7 +982,7 @@ header { transform: translateZ(0); backface-visibility: hidden; }
     if (!m) return WHY_NAME[t] || t;
     const counts = new Map();
     m[2].split(', ').forEach((p) => { const k = p.match(/^(.*?)(?: ×(\d+))?$/), key = whyPart(k[1]); counts.set(key, (counts.get(key) || 0) + (+k[2] || 1)); });
-    const parts = Array.from(counts, ([k, n]) => (n > 1 ? k + ' ×' + n : k)).join(', ').replace('top/bottom 2, both top/bottom 4', 'top/bottom 2 & 4');
+    const parts = Array.from(counts, ([k, n]) => (n > 1 ? k + ' ×' + n : k)).join(', ').replace(/top\/bottom (\d+), both top\/bottom (\d+)/, 'top/bottom $1 & $2');
     return (WHY_NAME[m[1]] || m[1]) + ' (' + parts + ')';
   };
   const RS = { sl: 'R', pl: 'MW', ll: 'MD', sa: 'MD', bl: 'MD', l1: 'MD' };
@@ -1053,10 +1053,10 @@ header { transform: translateZ(0); backface-visibility: hidden; }
   // A number on the 0–10 scale: the league's average rating so far, plus PSTRETCH × (0.37 × how many goals the two teams' matches have
   // had, against the league's average, + 0.9 × the stakes against an average match). Goals per team are shrunk towards the league average
   // (three matches' worth) while a team has played few; the table comes from the results so far; stakes as in the rating model (a team
-  // in the top or bottom two 0.2, both in the top or bottom four 0.4, derby 0.4, at most 0.6). Checked on this season's matches with only
+  // in the top or bottom two 0.2, both in the top or bottom four 0.4 – three and six in the 18- and 20-team leagues – derby 0.4, at most 0.6). Checked on this season's matches with only
   // the data known before each kickoff: about 2.5 times better than the old bolts. Stretched by 5 (3 Dec 2026, was 3) so predictions
   // reach the good and weak colours, not only grey. Shown in 0.5 steps (hv); sorting uses the exact value (v).
-  const PSTRETCH = 5, PW_GOALS = 0.37, PW_STAKES = 0.9, STAKES_AVG = 0.15;
+  const PSTRETCH = 5, PW_GOALS = 0.37, PW_STAKES = 0.9, STAKES_AVG = 0.18; // a typical match's stakes (0.17–0.19 in every league since the zones grow with league size)
   const PMAX = 9.5; // highest prediction shown (3 Dec 2026)
   // Derbies the prediction knows without having seen the pair play this season (team names as in the data). A pair flagged as derby by
   // the daily task counts too.
@@ -1098,8 +1098,10 @@ header { transform: translateZ(0); backface-visibility: hidden; }
       fxs.forEach((f) => {
         const ph = pos(f.h), pa = pos(f.a), parts = [];
         let st = 0;
-        if (Math.min(ph, pa) <= 2 || Math.max(ph, pa) >= n - 1) { st += 0.2; parts.push(Math.min(ph, pa) <= 2 ? 'team in top 2' : 'team in bottom 2'); }
-        if ((ph <= 4 && pa <= 4) || (ph > n - 4 && pa > n - 4)) { st += 0.4; parts.push(ph <= 4 ? 'both in top 4' : 'both in bottom 4'); }
+        // Zones grow with the league as in the rating model: 2 and 4 places with 12 teams, 3 and 6 with 18 or 20
+        const k = Math.floor(n / 6), kk = Math.floor(n / 3);
+        if (Math.min(ph, pa) <= k || Math.max(ph, pa) > n - k) { st += 0.2; parts.push((Math.min(ph, pa) <= k ? 'team in top ' : 'team in bottom ') + k); }
+        if ((ph <= kk && pa <= kk) || (ph > n - kk && pa > n - kk)) { st += 0.4; parts.push((ph <= kk ? 'both in top ' : 'both in bottom ') + kk); }
         if (derby.has([f.h, f.a].sort().join('|'))) { st += 0.4; parts.push('derby'); }
         st = Math.min(st, 0.6);
         const gH = gpm(f.h), gA = gpm(f.a), gPts = PSTRETCH * PW_GOALS * ((gH + gA) / 2 - lgG), sPts = PSTRETCH * PW_STAKES * (st - STAKES_AVG);
