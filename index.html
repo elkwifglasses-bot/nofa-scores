@@ -92,9 +92,10 @@ button:disabled { opacity: 0.35; cursor: default; }
    which stays right under the header (--hh) while the list scrolls; its solid background, down to the gap below it, hides what scrolls
    underneath. In Season the league card's title and tab buttons stay under it (--ph: the fixed part's height). A fixed part taller than
    half the screen (many favourite matches) scrolls normally instead (.free). Both heights are set by script. */
-.pin { position: sticky; top: var(--hh, 113px); z-index: 12; background: var(--bg); display: flex; flex-direction: column; gap: var(--gap-block); padding-bottom: var(--gap-block); margin-bottom: calc(-1 * var(--gap-block)); }
+.pin { position: sticky; top: calc(var(--hh, 113px) + 14px); z-index: 12; background: var(--bg); display: flex; flex-direction: column; gap: var(--gap-block); padding-bottom: var(--gap-block); margin-bottom: calc(-1 * var(--gap-block)); }
 .pin.free { position: static; }
-/* A band of background above the fixed part as well, so nothing shows between it and the header */
+/* It sticks where it starts (14px below the header: the page's top padding), so it doesn't move at all; a band of background above it
+   covers that gap, so nothing shows between it and the header */
 .pin:not(.free) { box-shadow: 0 -16px 0 var(--bg); }
 .card.league > h3 { position: sticky; top: var(--ph, 0px); z-index: 11; background: var(--surface); }
 .card.league > .ltabs { position: sticky; top: calc(var(--ph, 0px) + 44px); z-index: 11; box-shadow: 0 0 0 4px var(--surface), 0 8px 0 4px var(--surface); }
@@ -1416,7 +1417,7 @@ header { transform: translateZ(0); backface-visibility: hidden; }
   // The fixed top part's height (--ph, measured from the top of the screen), kept up to date whenever a tab is drawn or a section opens / closes
   { const root = document.documentElement, ro = window.ResizeObserver ? new ResizeObserver(() => setPH()) : null; let cur = null;
     const setPH = () => { const p = document.querySelector('#main .pin'); if (!p) return; const hh = document.querySelector('header').offsetHeight;
-      p.classList.toggle('free', p.offsetHeight > window.innerHeight * 0.5); root.style.setProperty('--ph', (p.classList.contains('free') ? hh : hh + p.offsetHeight) + 'px'); };
+      p.classList.toggle('free', p.offsetHeight > window.innerHeight * 0.5); root.style.setProperty('--ph', (p.classList.contains('free') ? hh : hh + 14 + p.offsetHeight) + 'px'); };
     new MutationObserver(() => { const p = document.querySelector('#main .pin'); if (p !== cur) { if (ro) { ro.disconnect(); if (p) ro.observe(p); } cur = p; } setPH(); })
       .observe(document.getElementById('main'), { childList: true, subtree: true }); }
 
