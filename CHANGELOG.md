@@ -6,40 +6,37 @@ This file records how the app was built: one entry per day, newest first, with t
 
 ---
 
-## v1.0 – 28 November 2026
+## v1.0 – 3 December 2026
 
 ### What v1.0 contains
 
+- **Highlights tab** (the app opens on it)
+  - **Played:** the five best rated matches of the last seven days. **Upcoming:** the five best predicted matches of today and the next six days, with kickoff times. All leagues together.
+  - One card per match, styled like the match window; the five cards always fit on one screen.
 - **Matches tab**
-  - A day or a span of days. The default is the last seven days up to yesterday; one step forward shows the next seven days.
-  - Any span can be picked in the calendar: tap a day, then a second one, for at most 14 days.
-  - League pills filter the list, and each match shows its round under the flag.
-  - Sort menu: highest or lowest rated, date ascending or descending (by day, then by rating or prediction).
-  - Matches still to come show a predicted rating in a dashed box.
+  - One day at a time, opening on today, split by league; each league section can be hidden and stays hidden on every day.
+  - Today / Yesterday / Tomorrow in the date bar; ‹ › jump to the next day with matches; the calendar picks any day, with a ★ on the days your teams play.
+  - League pills filter the day; matches still to come show a predicted rating in a dashed box, in half points.
 - **Match window**
-  - Spoiler-free summary, rating breakdown and highlights link.
-  - The score only on request, with per-team figures in which the higher number of each pair is green.
-  - Matches still to come show the predicted rating and why: league average, goals, stakes.
+  - Spoiler-free summary, rating breakdown and highlights link; the score only on request.
+  - For matches still to come: the predicted rating and why (league average, goals, stakes). From 3 Dec on, played matches also show how good their prediction was.
 - **Season tab**
-  - An All-leagues summary card, and one card per league. Swipe to move between them.
-  - Graph per league: average rating per round, with optional boxplots and the next round as a predicted point. The All-leagues graph uses blocks of seven days instead of rounds.
-  - Team table and a sortable match list that shows 5 at a time; "Incl. pred." adds the matches still to come.
-- **Team window**
-  - Ratings graph of the last ten matches, scrollable, with the next match as a predicted point and an optional league-average line.
-  - Full match list including the matches still to come.
-- **Favourites:** your teams' matches above every list, and their own tab.
-- **Options:** five colour schemes.
-- **Start screen and app icon:** a green pentagon logo, with the start screen lined up with Android's icon.
-- **Daily task:**
-  - Runs at 06:00 and rates the previous day's matches.
-  - Writes a spoiler-free summary for each match.
-  - Keeps the fixtures of the next seven days, with kickoff times.
-  - Skips days without matches.
+  - An All-leagues card and one card per league, each with Overview, Matches and Table (swipe to switch).
+  - Overview: graph of the average rating per round, most exciting and most boring team and match. Matches: sortable list with an "Upcoming" switch. Table: all teams by average rating.
+- **Team window:** Overview (ratings graph of the last ten matches, most exciting and most boring match, the table around the team) and Matches (all its matches, including those still to come).
+- **Favourites:** their own tab; everywhere else a ★ by the name and a grey line on your team's side of the row.
+- **Look and feel**
+  - Four colour schemes: green → red, gold → periwinkle (navy top), teal → orange (blue-violet top), amber → magenta (petrol top). Selected buttons are grey; the selected tab in the bottom bar takes the scheme colour.
+  - Pills, tab buttons and search stay fixed while the list below them scrolls; the green box behind a tab follows a swipe.
+  - Start screen with the pentagon logo lined up with Android's icon, the tagline and the version number.
+- **Daily task**
+  - Rates the previous day's matches each morning with `scripts/rate.py` and writes a spoiler-free summary for each.
+  - Keeps the fixtures of the next seven days, with kickoff times; skips days without matches.
 
 ### Key decisions
 
 - **Spoiler-free first.** No score, scorer or winner is shown anywhere unless asked for (Show score). Summaries describe context, chances and drama, never the outcome.
-- **Rating model (0–10).** The daily task scores every match the same way:
+- **Rating model (0–10, `scripts/rate.py`).** Every match is scored the same way:
   - start at 3.0
   - goals, late goals, equalisers and lead changes, comebacks
   - a close or one-sided match
@@ -47,20 +44,32 @@ This file records how the app was built: one entry per day, newest first, with t
   - drama: red cards, penalties, VAR
   - stakes: table position, derbies
   - caps for low-scoring and very high scores
-
-  Tiers: 8.5+ must watch · 7–8.4 worth it · 4–6.9 average · below 4 skip.
-- **Predicted ratings (#21).** For matches still to come:
-  - **Formula:** the league average so far + 3 × (0.37 × goals in the two teams' matches against the league average + 0.9 × stakes).
-  - **Stakes:** a team in the top or bottom two, both teams in the top or bottom four, or a built-in derby list.
-  - **Backtest:** checked on this season with only data known before kickoff, it correlates 0.32 with the real rating, against 0.13 for the earlier "bolts".
-  - **Display:** stretched ×3 so the differences are visible, in a dashed box so a prediction is never mistaken for a rating.
-- **Seven days, not rounds (#20).** Browsing is by days. Rounds only appear where they belong: under the flag, and in the Season graphs, where each match counts towards the round it was originally assigned to.
+  - **dullness penalty (#60):** goalless −0.6, combined xG under 1.0 −0.5, decided early −0.4; at most −1.2
+- **Bands (#60):** 8.5+ must-watch · 7.0–8.4 good · 4.5–6.9 medium · 3.0–4.4 weak · below 3.0 skip. This season: 4% / 19% / 55% / 21% / 2%.
+- **Predicted ratings (#21, #60).** The league average so far + 5 × (0.37 × goals in the two teams' matches against the league average + 0.9 × stakes), shown in half points in a dashed box so a prediction is never mistaken for a rating. Stretched ×5 so predictions reach the good and weak colours; sorting uses the exact value.
+- **Days, not rounds.** Browsing is by day. Rounds appear under the flag and in the Season graphs, where each match counts towards the round it was originally assigned to.
 - **Data stays in this repository** (`data/matches.json`, `data/fixtures.json`, `data/runs.json`), so the app needs no server.
-- **Sprints.** Changes are collected, tested and merged as one pull request, not committed one by one.
+- **Sprints.** Changes are collected, tested and pushed together, not one by one.
 
 ---
 
 ## Development history
+
+### 3 December 2026 – v1.0
+- **#61** Highlights tab, the tab the app opens on: Played / Upcoming, the five best matches of the last or next seven days, as large cards that fit on one screen.
+- **#52** The green box behind a tab follows the finger while swiping.
+- **#60** Rating model: a dullness penalty, all past matches converted; weak band 3.0–4.4. Predictions stretched ×5 and shown in half points.
+- New gold → periwinkle scheme on a navy top; teal and amber get blue-violet and petrol tops; the mono scheme is gone. Selected buttons back to grey.
+- Pills, tab buttons and search stay fixed while scrolling; no Favourites section in Matches and Season any more. Favourite matches get a grey line on your team's side; the calendar marks your teams' days with a ★.
+- "Upcoming" instead of "predicted" on labels for matches still to come.
+- League card and team window: more room between their parts, one header for most exciting and most boring.
+- Version number on the start screen.
+
+### 2 December 2026
+- **#51, #53–#57** Swipe, calendar and team-window sprint: swiping moves only the content below the tabs; the team window gets Overview / Matches tabs; single-day calendar that swipes between months.
+- Matches tab: the day view by league with Today / Yesterday / Tomorrow tags, no sort menu, the info button in the top bar; played matches show how good their prediction was.
+- Season: league cards get Overview / Matches / Table tabs.
+- `scripts/rate.py`: the rating model as a script, used by the daily task (which now runs on a smaller model).
 
 ### 28 November 2026
 - **#30** Date orders sort by day only (not kickoff time), then by rating or prediction; "Date ascending / descending" everywhere instead of "Oldest / Newest first"; Season match lists get an "Incl. pred." switch for the matches still to come (league and All-leagues cards; the graph is unaffected).

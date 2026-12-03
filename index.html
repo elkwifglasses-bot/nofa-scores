@@ -476,8 +476,12 @@ button, a, .calp .c { touch-action: manipulation; }
 #splash { --sp-size: 169px; --sp-dy: -21px; }
 #splash > svg { position: absolute; left: calc(50% - var(--sp-size) / 2); top: calc(50% - var(--sp-size) / 2 + var(--sp-dy)); width: var(--sp-size); height: var(--sp-size); color: var(--accent); }
 #splash .sp-t { position: absolute; left: 0; right: 0; top: calc(50% + var(--sp-size) / 2 + var(--sp-dy) + 28px); font: 600 24px/1.25 var(--display); letter-spacing: .01em; color: var(--fg); text-align: center; }
+/* Version number: small and quiet just under the tagline, still in the dark centre; fades in right after it */
+#splash .sp-v { position: absolute; left: 0; right: 0; top: calc(50% + var(--sp-size) / 2 + var(--sp-dy) + 28px + 74px); font: 500 13px var(--text); letter-spacing: .04em; color: var(--muted); text-align: center; }
 @media (prefers-reduced-motion: no-preference) {
   #splash > svg { animation: sp-col 1.2s ease-in-out .2s both; }
+  #splash .sp-v { opacity: 0; }
+  #splash.ft .sp-v { animation: sp-t .6s cubic-bezier(.2,.7,.2,1) .15s both; }
   #splash .sp-bg { animation: sp-bg 1.2s ease-out both; }
   #splash .sp-t { opacity: 0; }
   #splash.ft .sp-t { animation: sp-t .6s cubic-bezier(.2,.7,.2,1) both; }
@@ -829,6 +833,7 @@ header { transform: translateZ(0); backface-visibility: hidden; }
   <!-- Logo: one pentagon of a football, on a ball turned 40° towards the top right -->
   <svg viewBox="0 0 24 24"><path d="M16.9 3.3 17.5 4.3 18.1 5.2 18.7 6.2 19.3 7.2 19.8 8.3 20.3 9.3 20.8 10.4 21.2 11.6 21.6 12.7 21.9 13.9 22.2 15 22.5 16.2 21.9 16.7 21.2 17.2 20.6 17.7 19.9 18.2 19.1 18.7 18.3 19.2 17.5 19.7 16.7 20.3 15.8 20.8 14.9 21.3 14 21.9 13 22.5 12.1 21.7 11.3 20.9 10.3 20.1 9.4 19.3 8.5 18.5 7.5 17.8 6.5 17 5.5 16.3 4.5 15.5 3.5 14.8 2.5 14.1 1.5 13.4 1.7 12.3 2 11.2 2.2 10.1 2.4 9.1 2.6 8 2.8 7 3 6.1 3.2 5.1 3.4 4.2 3.5 3.3 3.7 2.4 3.9 1.6 5 1.6 6.2 1.5 7.4 1.6 8.5 1.6 9.6 1.7 10.7 1.8 11.8 2 12.9 2.2 13.9 2.4 14.9 2.7 15.9 3Z" fill="currentColor"/></svg>
   <div class="sp-t">football scores<br>differently</div>
+  <div class="sp-v">v1.0</div>
 </div>
 <script>
   // Start screen: only when the installed app starts fresh (it carries on from Android's own start screen); ?splash=1 shows it in a browser

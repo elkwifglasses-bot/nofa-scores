@@ -4,13 +4,13 @@ Spoiler-free watchability ratings (0–10) for matches in the Super League, Prem
 
 The app is a single page (`index.html`) that reads two data files. GitHub Pages publishes it as is; there is nothing to build.
 
-Current version: **v1.0** (28 Nov 2026). How the app was built, version by version: [CHANGELOG.md](CHANGELOG.md).
+Current version: **v1.0** (3 Dec 2026). How the app was built, version by version: [CHANGELOG.md](CHANGELOG.md).
 
 ## Files
 
 | File | What it is |
 |---|---|
-| `index.html` | The app: Highlights (the tab it opens on: the five best matches of the last seven days, or of the next seven days by predicted rating), Matches (a day, or seven days – by default the last seven days up to yesterday; one step forward shows today and the next six days with predictions; picked with the calendar; a league pill filters them), Season, Favourites (stored on the phone) and Options (coming soon); the bell shows the last daily update |
+| `index.html` | The app: Highlights (the tab it opens on: the five best matches of the last seven days, or of the next seven days by predicted rating), Matches (one day at a time, opening on today, split by league; ‹ › and the calendar move between days; a league pill filters them), Season (a card per league: Overview, Matches, Table), Favourites (stored on the phone) and Options (colour schemes); the bell shows the last daily update |
 | `data/matches.json` | Every match with its rating, breakdown and (from 23 Nov 2026) per-team figures `x`: `{ "season", "updated", "matches": [ ... ] }` |
 | `data/fixtures.json` | Upcoming fixtures per league for at least the next seven days, used for the predictions: `{ "<league>": { "c", "r", "matches": [ { "h", "a", "d", "t", "r" } ] } }`; a fixture's own `r` is its round, so a league can have two rounds in one week (the league's `r` applies to fixtures without one); `t` is the kickoff time in Swiss time (`"18:00"`), left out while not known (the app then shows "n/a") |
 | `data/runs.json` | Log of the daily update runs (start, end, ok, matches added per league), shown under the bell: `{ "runs": [ { "d", "start", "end", "ok", "added", "note", "skipped" } ] }`; `skipped: true` marks a day with nothing scheduled, where the update stopped before any research |
