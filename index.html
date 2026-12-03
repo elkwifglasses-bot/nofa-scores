@@ -94,9 +94,11 @@ button:disabled { opacity: 0.35; cursor: default; }
    half the screen (many favourite matches) scrolls normally instead (.free). Both heights are set by script. */
 .pin { position: sticky; top: var(--hh, 113px); z-index: 12; background: var(--bg); display: flex; flex-direction: column; gap: var(--gap-block); padding-bottom: var(--gap-block); margin-bottom: calc(-1 * var(--gap-block)); }
 .pin.free { position: static; }
+/* A band of background above the fixed part as well, so nothing shows between it and the header */
+.pin:not(.free) { box-shadow: 0 -16px 0 var(--bg); }
 .card.league > h3 { position: sticky; top: var(--ph, 0px); z-index: 11; background: var(--surface); }
 .card.league > .ltabs { position: sticky; top: calc(var(--ph, 0px) + 44px); z-index: 11; box-shadow: 0 0 0 4px var(--surface), 0 8px 0 4px var(--surface); }
-.ltabs.hlt { position: sticky; top: var(--hh, 113px); z-index: 11; box-shadow: 0 0 0 8px var(--bg), 0 -8px 0 8px var(--bg); }
+
 .flag { width: 20px; height: 14px; border-radius: 3px; flex: none; display: inline-block; vertical-align: -2px; box-shadow: 0 0 0 1px rgba(255,255,255,.12); }
 .row { display: flex; flex-direction: column; border-top: 1px solid var(--divider); }
 .row.open { background: #181B1E; }
@@ -198,7 +200,8 @@ button.ghost[aria-expanded="true"] .chev { transform: rotate(180deg); }
 .ltabs .lind { position: absolute; top: 4px; bottom: 4px; left: 4px; width: calc((100% - 16px) / 3); border-radius: 9px; background: #2B3136; pointer-events: none; will-change: transform; }
 .ltabs.two .lind { width: calc((100% - 12px) / 2); }
 /* Highlights (#61): Week / Month / Season on top, then one card per match, built like the match window (bigger and bolder than a match row) */
-.ltabs.hlt { margin: 0 0 calc(8px - var(--gap-block)); } /* the first card sits as close to the buttons as the cards sit to each other */
+.ltabs.hlt { margin: 0; }
+.pin.hpin { padding-bottom: 8px; } /* the first card sits as close to the buttons as the cards sit to each other */
 .hlist { display: flex; flex-direction: column; gap: 8px; }
 /* The five cards share the height between the buttons and the tab bar (set by fitHl), so they all fit on one screen */
 .hlc { position: relative; flex: 1 1 0; min-height: 0; max-height: 150px; display: flex; flex-direction: column; justify-content: center; gap: 11px; background: #1B1F23; border: 1px solid var(--btn-line); border-radius: 16px; padding: 4px 12px 8px; overflow: hidden; }
@@ -647,6 +650,28 @@ header { transform: translateZ(0); backface-visibility: hidden; }
 .calp .cleg { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; font-size: 11.5px; color: var(--muted); margin-top: 8px; }
 .calp .cleg i { display: inline-block; width: 6px; height: 6px; border-radius: 50%; margin-right: 5px; vertical-align: 1px; background: var(--accent); }
 .calp .cleg i.fx { background: transparent; box-shadow: inset 0 0 0 1px var(--accent); }
+.calp .cleg i.fv { width: auto; height: auto; border-radius: 0; background: none; color: var(--accent); font-style: normal; font-size: 11px; line-height: 1; vertical-align: 0; margin-right: 4px; }
+/* Days your teams play: a ★ in the scheme colour under the day number, in place of the dot (dark on the selected day) */
+.calp .c.fav::after { content: '★'; position: absolute; bottom: 1px; left: 0; right: 0; width: auto; height: auto; margin: 0; border-radius: 0; background: none !important; box-shadow: none !important; font-size: 10px; line-height: 1; color: var(--accent); }
+.calp .c.fav.sel::after { color: var(--accent-ink); }
+.calp .c.fav:disabled::after { opacity: .35; }
+/* Favourite matches in a list (not in the Favourites tab or the team window, where every row is one): a grey line on your team's side
+   with a faint grey haze fading toward the name; on the first and last row of a card the line bends round the card's corner and fades
+   out along its edge. Grey, so it doesn't compete with the rating colours. Team tables: on the left, where the name is. */
+.row.crow:has(.star), .trow:has(.star) { position: relative; }
+.row.crow:has(.hn .star), .trow:has(.star) { background: linear-gradient(90deg, rgba(255, 255, 255, .07) 0, rgba(255, 255, 255, 0) 100px); }
+.row.crow:has(.an .star) { background: linear-gradient(270deg, rgba(255, 255, 255, .07) 0, rgba(255, 255, 255, 0) 100px); }
+.row.crow:has(.star)::before, .trow:has(.star)::before { content: ''; position: absolute; top: 0; bottom: 0; width: 56px; border: 0 solid #8A939B; pointer-events: none; z-index: 1; }
+.row.crow:has(.hn .star)::before, .trow:has(.star)::before { left: 0; border-left-width: 3px; -webkit-mask-image: linear-gradient(90deg, #000 14px, transparent 56px); mask-image: linear-gradient(90deg, #000 14px, transparent 56px); }
+.row.crow:has(.an .star)::before { right: 0; border-right-width: 3px; -webkit-mask-image: linear-gradient(270deg, #000 14px, transparent 56px); mask-image: linear-gradient(270deg, #000 14px, transparent 56px); }
+.row.crow:first-child:has(.star)::before, .trow:first-child:has(.star)::before { border-top-width: 3px; }
+.row.crow:last-child:has(.star)::before, .trow:last-child:has(.star)::before { border-bottom-width: 3px; }
+.row.crow:first-child:has(.hn .star)::before, .trow:first-child:has(.star)::before { border-top-left-radius: 13px; }
+.row.crow:last-child:has(.hn .star)::before, .trow:last-child:has(.star)::before { border-bottom-left-radius: 13px; }
+.row.crow:first-child:has(.an .star)::before { border-top-right-radius: 13px; }
+.row.crow:last-child:has(.an .star)::before { border-bottom-right-radius: 13px; }
+.favwrap .row.crow:has(.star), .tpop .row.crow:has(.star), .favwrap .trow:has(.star), .tpop .trow:has(.star) { background: none; }
+.favwrap .row.crow:has(.star)::before, .tpop .row.crow:has(.star)::before, .favwrap .trow:has(.star)::before, .tpop .trow:has(.star)::before { content: none; }
 .calp .cleg i.td { width: 9px; height: 9px; border-radius: 3px; background: transparent; box-shadow: inset 0 0 0 1.5px #6A7279; }
 .calp .cnote { margin-top: 8px; text-align: center; font-size: 12px; color: #C9CED3; background: #23282D; border-radius: 8px; padding: 6px; }
 .bellp { padding: 14px; }
@@ -1374,13 +1399,14 @@ header { transform: translateZ(0); backface-visibility: hidden; }
         .sort((a, b) => predOf(b).v - predOf(a).v || (a.d < b.d ? -1 : a.d > b.d ? 1 : 0)).slice(0, 5)
       : D.filter((m) => m.rt != null && m.d >= plusDays(t, -7)).sort((a, b) => b.rt - a.rt || (a.d < b.d ? 1 : a.d > b.d ? -1 : 0)).slice(0, 5);
     const bar = '<div class="ltabs two hlt" role="tablist" aria-label="Played or upcoming">' + indEl(HLK.indexOf(st.hlp)) + HLP.map(([k, l]) => '<button type="button" role="tab" data-act="hlp" data-id="' + k + '" aria-selected="' + (st.hlp === k) + '">' + l + '</button>').join('') + '</div>';
-    return bar + '<div class="hlist">' + (ms.length ? ms.map(hlCard).join('') : emptyCard(up ? 'No upcoming matches in the next seven days.' : 'No rated matches in the last seven days.', true)) + '</div>';
+    return '<div class="pin hpin">' + bar + '</div><div class="hlist">' + (ms.length ? ms.map(hlCard).join('') : emptyCard(up ? 'No upcoming matches in the next seven days.' : 'No rated matches in the last seven days.', true)) + '</div>';
   }
   // The card list fills the space from its top down to the tab bar (measured from the top of the page, so scrolling doesn't change it)
   function fitHl() {
     const l = document.querySelector('#main .hlist'), tb = document.querySelector('.tabbar'); if (!l || !tb || !l.querySelector('.hlc')) return;
     const top = l.getBoundingClientRect().top + window.scrollY;
-    const h = Math.max(0, window.innerHeight - tb.offsetHeight - top - 10);
+    // down to the page's bottom padding (which keeps clear of the tab bar), so the tab doesn't scroll at all
+    const pad = parseFloat(getComputedStyle(document.getElementById('wrap')).paddingBottom) || 0, h = Math.max(0, window.innerHeight - Math.max(pad, tb.offsetHeight + 10) - top);
     l.style.height = h + 'px'; l.classList.toggle('tight', (h - 32) / 5 < 100);
   }
   window.addEventListener('resize', () => { if (view() === 'top') fitHl(); });
@@ -1799,6 +1825,8 @@ header { transform: translateZ(0); backface-visibility: hidden; }
     const fxAll = ORDER.flatMap((c) => openFixtures(c));
     const rated = new Set(D.filter((m) => m.rt != null).map((m) => m.d)), fxd = new Set(fxAll.map((m) => m.d));
     const oRated = new Set(), oFx = new Set();
+    // Days one of your teams plays (played or to come): a star instead of the dot
+    const favd = new Set([...D, ...fxAll].filter((m) => m.d && (FAV.has(m.h) || FAV.has(m.a))).map((m) => m.d));
     let h = '<div class="ch"><button type="button" class="cb" data-act="calmonth" data-id="-1" aria-label="Previous month"' + (firstIso <= R.from ? ' disabled' : '') + '>' + ICON.prev + '</button><b>' + MONL[calMonth.m] + ' ' + calMonth.y + '</b>' +
       '<button type="button" class="cb" data-act="calmonth" data-id="1" aria-label="Next month"' + (lastIso >= (R.last > today ? R.last : today) ? ' disabled' : '') + '>' + ICON.next + '</button></div>';
     h += '<div class="wh">' + ['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su'].map((x) => '<span>' + x + '</span>').join('') + '</div><div class="cgrid"><div class="cgi">';
@@ -1807,13 +1835,13 @@ header { transform: translateZ(0); backface-visibility: hidden; }
       for (let i = 0; i < 7; i++) {
         // Every day from the first stored day to the last fixture (today at least) can be tapped, matches or not
         const d = plusDays(w, i), ok = d >= R.from && d <= (R.last > today ? R.last : today);
-        const cls = ['c', d.slice(5, 7) !== firstIso.slice(5, 7) ? 'out' : '', rated.has(d) ? 'has' : fxd.has(d) ? 'fx' : oRated.has(d) ? 'oth' : oFx.has(d) ? 'ofx' : '', d === today ? 'today' : '', d === selDay ? 'sel' : ''].filter(Boolean).join(' ');
-        h += '<button type="button" class="' + cls + '" data-act="calday" data-id="' + d + '"' + (ok ? '' : ' disabled') + ' aria-label="' + long(d) + '">' + (+d.slice(8)) + '</button>';
+        const cls = ['c', d.slice(5, 7) !== firstIso.slice(5, 7) ? 'out' : '', rated.has(d) ? 'has' : fxd.has(d) ? 'fx' : oRated.has(d) ? 'oth' : oFx.has(d) ? 'ofx' : '', favd.has(d) ? 'fav' : '', d === today ? 'today' : '', d === selDay ? 'sel' : ''].filter(Boolean).join(' ');
+        h += '<button type="button" class="' + cls + '" data-act="calday" data-id="' + d + '"' + (ok ? '' : ' disabled') + ' aria-label="' + long(d) + (favd.has(d) ? ', your teams play' : '') + '">' + (+d.slice(8)) + '</button>';
       }
       h += '</div>';
     }
     h += '</div></div>';
-    h += '<div class="cleg"><span><i></i>rated</span><span><i class="fx"></i>to come</span>' + '<span><i class="td"></i>today</span></div>';
+    h += '<div class="cleg"><span><i></i>rated</span><span><i class="fx"></i>to come</span>' + '<span><i class="td"></i>today</span>' + (FAV.size ? '<span><i class="fv">★</i>your teams</span>' : '') + '</div>';
     h += '<div class="cnote">' + 'Tap a day to see it' + '</div>';
     return h;
   }
@@ -2033,7 +2061,8 @@ header { transform: translateZ(0); backface-visibility: hidden; }
     // Day view: no league pills (every league has its own section); the sort menu sits in the Matches header
     // Day view: no Matches header, no sort menu, no league pills – just the league sections, highest rated first (#32, #36)
     // Day view and Season: the ⓘ sits in the top bar; the league pills stay (in the day view greyed out for leagues without matches that day, #46)
-    main.innerHTML = '<div class="slide"><div class="pin">' + favorites(v, P) + '<div class="sepline" role="presentation"></div>' + (v === 'day' || v === 'best' ? pills(v === 'day' ? P.ms : null) : sectionHead(v, P) + pills()) + '</div>' + body + '</div>';
+    // No Favourites section in Matches and Season any more (3 Dec 2026): your teams have their own tab and a star in every row
+    main.innerHTML = '<div class="slide"><div class="pin">' + (v === 'day' || v === 'best' ? pills(v === 'day' ? P.ms : null) : sectionHead(v, P) + pills()) + '</div>' + body + '</div>';
     if (v === 'best') leagueGraphs();
     renderPop();
     renderHp();
