@@ -8,7 +8,7 @@
 <meta name="theme-color" content="#0B1F17">
 <script>
   // Colour scheme chosen in Options (stored on this device); applied before the page draws so nothing flashes
-  try { var sc = localStorage.getItem('nofa-scheme'), tc = { gold: '#1E1A0D', teal: '#0A1E1E', amber: '#21170C', mono: '#181B1E' };
+  try { var sc = localStorage.getItem('nofa-scheme'), tc = { gold: '#1E1A0D', teal: '#0A1E1E', amber: '#21170C' };
     if (tc[sc]) { document.documentElement.setAttribute('data-scheme', sc); document.querySelector('meta[name="theme-color"]').setAttribute('content', tc[sc]); } } catch (e) {}
 </script>
 <link rel="manifest" href="manifest.webmanifest">
@@ -37,15 +37,13 @@
 /* Colour schemes (Options → Colours): background, cards and greys stay; every coloured element reads these values.
    Any element with data-scheme gets that scheme's values (the Options previews use this); the page uses <html data-scheme>. */
 :root, [data-scheme="green"] { --accent: #4ADE9B; --accent-ink: #06281A; --accent-rgb: 74, 222, 155; --t2: #1D4B37; --t2-ink: #D3F7E6; --t2-line: #3FA478; --t2-soft: #8FD9B6; --t2-text: #7FCBA5; --t2-pred-bg: rgba(29, 75, 55, 0.35); --t2-pred-line: #2F7A57;
-  --tr: #F0606A; --tr-ink: #2B0709; --tr-bd: #F0606A; --tr-ring: transparent; --tr-text: #F0606A; --green-top: #0B1F17; --top-line: #12301F; --top-sep: #1D4231; --top-sub: #8FB5A2; }
+  --tr: #F0606A; --tr-ink: #2B0709; --tr-bd: #F0606A; --tr-ring: transparent; --tr-text: #F0606A; --tw: #4F2227; --tw-ink: #FBDADD; --tw-line: #A8434C; --tw-soft: #F2A3A9; --green-top: #0B1F17; --top-line: #12301F; --top-sep: #1D4231; --top-sub: #8FB5A2; }
 [data-scheme="gold"] { --accent: #F5C451; --accent-ink: #2E2205; --accent-rgb: 245, 196, 81; --t2: #4A3B17; --t2-ink: #F8E7BE; --t2-line: #B38A2E; --t2-soft: #E2BE6E; --t2-text: #E2BE6E; --t2-pred-bg: rgba(74, 59, 23, 0.35); --t2-pred-line: #8A6A24;
-  --tr: #6FA8DC; --tr-ink: #0A1E31; --tr-bd: #6FA8DC; --tr-ring: transparent; --tr-text: #6FA8DC; --green-top: #1E1A0D; --top-line: #33290F; --top-sep: #3D3214; --top-sub: #B8A77F; }
+  --tr: #6FA8DC; --tr-ink: #0A1E31; --tr-bd: #6FA8DC; --tr-ring: transparent; --tr-text: #6FA8DC; --tw: #1B3550; --tw-ink: #D6E8F8; --tw-line: #4A82B8; --tw-soft: #A9CDEE; --green-top: #1E1A0D; --top-line: #33290F; --top-sep: #3D3214; --top-sub: #B8A77F; }
 [data-scheme="teal"] { --accent: #3DD6C6; --accent-ink: #042825; --accent-rgb: 61, 214, 198; --t2: #17474A; --t2-ink: #CDF5F0; --t2-line: #36B3A8; --t2-soft: #8FE3DA; --t2-text: #7FD3CA; --t2-pred-bg: rgba(23, 71, 74, 0.35); --t2-pred-line: #2A7F78;
-  --tr: #FF9A4D; --tr-ink: #2E1503; --tr-bd: #FF9A4D; --tr-ring: transparent; --tr-text: #FF9A4D; --green-top: #0A1E1E; --top-line: #123232; --top-sep: #1B4040; --top-sub: #8DB3AF; }
+  --tr: #FF9A4D; --tr-ink: #2E1503; --tr-bd: #FF9A4D; --tr-ring: transparent; --tr-text: #FF9A4D; --tw: #4F2E14; --tw-ink: #FFE2CB; --tw-line: #C06A2A; --tw-soft: #FFC08F; --green-top: #0A1E1E; --top-line: #123232; --top-sep: #1B4040; --top-sub: #8DB3AF; }
 [data-scheme="amber"] { --accent: #FFB347; --accent-ink: #2E1A02; --accent-rgb: 255, 179, 71; --t2: #4E3417; --t2-ink: #FBE2C2; --t2-line: #C77D2E; --t2-soft: #F0BE7E; --t2-text: #E8B57A; --t2-pred-bg: rgba(78, 52, 23, 0.35); --t2-pred-line: #8F5B22;
-  --tr: #E0569B; --tr-ink: #2E0718; --tr-bd: #E0569B; --tr-ring: transparent; --tr-text: #E0569B; --green-top: #21170C; --top-line: #3A2810; --top-sep: #463116; --top-sub: #BFA483; }
-[data-scheme="mono"] { --accent: #ECEEF0; --accent-ink: #0E1012; --accent-rgb: 236, 238, 240; --t2: #4E555C; --t2-ink: #F3F4F5; --t2-line: #8A9299; --t2-soft: #C3C8CC; --t2-text: #C3C8CC; --t2-pred-bg: rgba(78, 85, 92, 0.35); --t2-pred-line: #6A7279;
-  --tr: transparent; --tr-ink: #C9CED3; --tr-bd: #8A9299; --tr-ring: #8A9299; --tr-text: #C9CED3; --green-top: #181B1E; --top-line: #23272B; --top-sep: #2B3035; --top-sub: #98A0A7; }
+  --tr: #E0569B; --tr-ink: #2E0718; --tr-bd: #E0569B; --tr-ring: transparent; --tr-text: #E0569B; --tw: #4E1D36; --tw-ink: #FADBEA; --tw-line: #B03E77; --tw-soft: #EE9CC4; --green-top: #21170C; --top-line: #3A2810; --top-sep: #463116; --top-sub: #BFA483; }
 * { box-sizing: border-box; -webkit-tap-highlight-color: rgba(var(--accent-rgb), .16); }
 html, body { overscroll-behavior-x: none; }
 body { margin: 0; background: var(--bg); color: var(--fg); font: 15px/1.5 var(--text); }
@@ -110,6 +108,8 @@ button:disabled { opacity: 0.35; cursor: default; }
 .t3 { background: var(--t3); color: var(--t3-ink); }
 .t4 { background: var(--t4); color: var(--muted); box-shadow: inset 0 0 0 1px var(--btn-line); }
 .tr { background: var(--tr); color: var(--tr-ink); box-shadow: inset 0 0 0 1.5px var(--tr-ring); }
+/* Weak (#60): 3.0–3.9, a muted fill in a dark version of the skip colour, styled like the good box */
+.tw { background: var(--tw); color: var(--tw-ink); }
 /* Outlook predictions: same colours as ratings, drawn as outlines */
 .chip.pred.t1 { background: transparent; color: var(--accent); box-shadow: inset 0 0 0 1.5px var(--accent); }
 .chip.pred.t2 { background: var(--t2-pred-bg); color: var(--t2-soft); box-shadow: inset 0 0 0 1.5px var(--t2-pred-line); }
@@ -180,7 +180,41 @@ button.ghost[aria-expanded="true"] .chev { transform: rotate(180deg); }
 .ttab .trow.tme { background: #2B3136; }
 .ttab .trow.tme .nm { font-weight: 700; color: var(--fg); }
 .tnear { border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
-.ltabs button[aria-selected="true"] { background: var(--t2); color: var(--t2-ink); }
+.ltabs button[aria-selected="true"] { color: var(--t2-ink); }
+/* Tab indicator (#52): the green box behind the selected tab is its own element, so it can follow a swipe and slide on a tap */
+.ltabs { position: relative; }
+.ltabs button { position: relative; z-index: 1; }
+.ltabs .lind { position: absolute; top: 4px; bottom: 4px; left: 4px; width: calc((100% - 16px) / 3); border-radius: 9px; background: var(--t2); pointer-events: none; will-change: transform; }
+.ltabs.two .lind { width: calc((100% - 12px) / 2); }
+/* Highlights (#61): Week / Month / Season on top, then one card per match, built like the match window (bigger and bolder than a match row) */
+.ltabs.hlt { margin: 0 0 calc(8px - var(--gap-block)); } /* the first card sits as close to the buttons as the cards sit to each other */
+.hlist { display: flex; flex-direction: column; gap: 8px; }
+/* The five cards share the height between the buttons and the tab bar (set by fitHl), so they all fit on one screen */
+.hlc { position: relative; flex: 1 1 0; min-height: 0; max-height: 150px; display: flex; flex-direction: column; justify-content: center; gap: 11px; background: #1B1F23; border: 1px solid var(--btn-line); border-radius: 16px; padding: 4px 12px 8px; overflow: hidden; }
+.hlc .hit { position: absolute; inset: 0; z-index: 0; min-height: 0; padding: 0; border: 0; border-radius: 0; background: transparent; -webkit-tap-highlight-color: transparent; }
+.hlc .hit:active { background: #1F2428; }
+.hlc .hit:focus-visible { outline-offset: -2px; }
+.hlc > :not(.hit) { position: relative; pointer-events: none; }
+.hlc .hlh { display: grid; grid-template-columns: 28px 1fr 28px; align-items: center; }
+.hlc .hlh .mmeta { min-width: 0; white-space: nowrap; overflow: hidden; }
+.hlc .hlh .mmeta > span { overflow: hidden; text-overflow: ellipsis; }
+.hlc .hlr { font: 700 16px var(--display); color: var(--muted); font-variant-numeric: tabular-nums; }
+.hlc.first .hlr { color: var(--accent); }
+.hlc .hlk { pointer-events: auto; justify-self: end; display: flex; align-items: center; justify-content: center; width: 28px; height: 28px; color: var(--muted); z-index: 1; }
+.hlc .hlk.off { color: #4F575E; }
+.hlc .hlk svg { width: 20px; height: 20px; }
+.hlc .board { margin: 0; gap: 6px; }
+.hlc .mtm { gap: 3px; }
+.hlc .mtm b { font-size: 14.5px; }
+.hlc .mmid .chip { width: 57px; min-width: 57px; height: 38px; font-size: 20px; border-radius: 11px; }
+/* Short screens: smaller crests and a lower top line, so five cards still fit */
+.hlist.tight .hlc { gap: 7px; padding: 2px 12px 5px; }
+.hlist.tight .hlh { height: 22px; }
+.hlist.tight .hlk { height: 22px; }
+.hlist.tight .crest svg { width: 22px; height: 22px; }
+.hlist.tight .mtm { flex-direction: row; justify-content: center; gap: 6px; }
+.hlist.tight .board > .mtm:first-child { flex-direction: row-reverse; }
+.hlist.tight .mmid .chip { width: 51px; min-width: 51px; height: 34px; font-size: 18px; }
 /* Match window (#41): the prediction above the summary */
 .mpred { display: flex; align-items: center; justify-content: center; gap: 12px; margin: 6px 0 4px; }
 .mpred .chip { min-width: 44px; }
@@ -342,13 +376,14 @@ a.hl:hover { color: var(--fg); }
 .card.ttab > .thead { padding-top: 10px; }
 
 /* Predicted ratings: dashed outline in the tier colour, no fill (real ratings are filled boxes) */
-.chip.pred, .chip.pred.t1, .chip.pred.t2, .chip.pred.t3, .chip.pred.tr { box-shadow: none; background: transparent; border: 1.5px dashed; }
+.chip.pred, .chip.pred.t1, .chip.pred.t2, .chip.pred.t3, .chip.pred.tw, .chip.pred.tr { box-shadow: none; background: transparent; border: 1.5px dashed; }
 .compact .chip.pred.t3 { background: transparent; color: #C9CED3; }
 .chip.pred.t1 { color: var(--accent); } .chip.pred.t2 { color: var(--t2-soft); } .chip.pred.tr { color: var(--tr-text); }
 .chip.pred.t1 { border-color: var(--accent); }
 .chip.pred.t2 { border-color: var(--t2-line); }
 .chip.pred.t3 { border-color: #6A7279; }
 .chip.pred.tr { border-color: var(--tr-bd); }
+.chip.pred.tw { color: var(--tw-soft); border-color: var(--tw-line); }
 /* Sortable team table headings */
 .ttab .thead .tsort { min-height: 0; height: auto; padding: 2px 0; border: 0; border-radius: 4px; background: transparent; color: #7B838A; font: inherit; letter-spacing: inherit; text-transform: inherit; display: inline-flex; align-items: center; gap: 2px; justify-content: flex-start; position: relative; }
 .ttab .thead .tsort.c { justify-content: center; }
@@ -546,7 +581,7 @@ html.popopen { overflow: hidden; }
 .tabbar { transform: translateZ(0); backface-visibility: hidden; will-change: transform; contain: layout paint; }
 header { transform: translateZ(0); backface-visibility: hidden; }
 #wrap { overflow-x: clip; }
-.tabbar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 22; display: grid; grid-template-columns: repeat(4, 1fr); padding-inline: max(0px, calc((100vw - 760px) / 2)); background: #0C0E10; border-top: 1px solid var(--divider); padding-bottom: env(safe-area-inset-bottom, 0px); }
+.tabbar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 22; display: grid; grid-template-columns: repeat(5, 1fr); padding-inline: max(0px, calc((100vw - 760px) / 2)); background: #0C0E10; border-top: 1px solid var(--divider); padding-bottom: env(safe-area-inset-bottom, 0px); }
 .tabbar > a, .tabbar > button { height: 62px; min-height: 62px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; color: #7B838A; text-decoration: none; font: 500 11.5px var(--text); background: transparent; border: 0; border-radius: 0; padding: 0; }
 .tabbar svg { width: 22px; height: 22px; }
 .tabbar [aria-current="page"] { color: var(--accent); font-weight: 600; }
@@ -678,11 +713,15 @@ header { transform: translateZ(0); backface-visibility: hidden; }
 .bxt .sw::after { content: ""; position: absolute; top: 2px; left: 2px; width: 7px; height: 7px; border-radius: 50%; background: #C9CED3; transition: transform .15s ease; }
 .bxt[aria-pressed="true"] .sw { background: #C9CED3; } .bxt[aria-pressed="true"] .sw::after { transform: translateX(9px); background: #1B1F23; }
 .gsh { padding-right: 6px; } .gsh .lgr { display: flex; align-items: center; gap: 0; flex: none; }
+/* A thin upright line between "Incl. upcoming" and the sort menu */
+.gsh .lgr .bxt + .ddb { position: relative; margin-left: 9px; }
+.gsh .lgr .bxt + .ddb::before { content: ''; position: absolute; left: -5px; top: 50%; width: 1px; height: 18px; margin-top: -9px; background: #3A4046; }
 .gsh .bxt { min-height: 32px; height: 32px; padding: 0 6px; gap: 6px; font-size: 12px; }
 .gsh .ddb { padding: 0 6px; gap: 5px; }
 /* Narrow phones: the Season Matches header (switch + sort) drops the sort icon, and below 370 px also the arrow, to stay on one line */
 @media (max-width: 400px) { .gsh .ddb > svg:first-child { display: none; } }
-@media (max-width: 370px) { .gsh .ddb > svg:last-child { display: none; } .gsh .bxt { padding: 0 4px; } }
+@media (max-width: 370px) { .gsh .bxt { padding: 0 4px; } }
+@media (max-width: 340px) { .gsh .ddb > svg:last-child { display: none; } }
 /* Small text buttons never break their label over two lines */
 .selh .ddb, .favhead.sect .ddb, .bxt, .tst { white-space: nowrap; }
 /* Season Matches heading: centred on the switch and sort button beside it */
@@ -717,11 +756,9 @@ header { transform: translateZ(0); backface-visibility: hidden; }
 .tgsvg .z1 { fill: #fff; opacity: .075; } .tgsvg .z2 { fill: #fff; opacity: .045; } .tgsvg .z3 { fill: #fff; opacity: .02; }
 .tgsvg .gp { fill: none; stroke: var(--fg); stroke-width: 2; stroke-linejoin: round; }
 .tgsvg .gd { stroke: var(--surface); stroke-width: 2; }
-.tgsvg .d1 { fill: var(--accent); } .tgsvg .d2 { fill: var(--t2-line); } .tgsvg .d3 { fill: #7B838A; } .tgsvg .dr { fill: var(--tr); }
-[data-scheme="mono"] .tgsvg .dr { fill: var(--surface); stroke: var(--tr-bd); stroke-width: 1.8; }
-[data-scheme="mono"] .tgsvg .d2 { fill: var(--t2-soft); }
+.tgsvg .d1 { fill: var(--accent); } .tgsvg .d2 { fill: var(--t2-line); } .tgsvg .d3 { fill: #7B838A; } .tgsvg .dw { fill: var(--tw-line); } .tgsvg .dr { fill: var(--tr); }
 .tgsvg .gd.pd { fill: var(--surface); stroke-width: 2; stroke-dasharray: 0 3.2; stroke-linecap: round; }
-.tgsvg .gd.pd.d1 { stroke: var(--accent); } .tgsvg .gd.pd.d2 { stroke: var(--t2-line); } .tgsvg .gd.pd.d3 { stroke: #9AA2A9; } .tgsvg .gd.pd.dr { stroke: var(--tr-bd); }
+.tgsvg .gd.pd.d1 { stroke: var(--accent); } .tgsvg .gd.pd.d2 { stroke: var(--t2-line); } .tgsvg .gd.pd.d3 { stroke: #9AA2A9; } .tgsvg .gd.pd.dw { stroke: var(--tw-line); } .tgsvg .gd.pd.dr { stroke: var(--tr-bd); }
 .tgsvg .gpd { fill: none; stroke: var(--fg); stroke-opacity: .6; stroke-width: 2.6; stroke-dasharray: 0 5; stroke-linecap: round; }
 .tgsvg .gring { fill: none; stroke: var(--fg); stroke-opacity: .5; stroke-width: 1.5; }
 .tgsvg .gx { fill: var(--muted); font: 400 10.5px var(--text); }
@@ -786,6 +823,7 @@ header { transform: translateZ(0); backface-visibility: hidden; }
 </div>
 <nav class="tabbar" aria-label="Sections">
   <!-- Matches tab: a football (real panel pattern), turned 40° to the top right like the logo -->
+  <a href="#highlights" data-tab="top"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 20.5h18M9.5 20.5V8.5h5v12M4 20.5v-7h5.5M14.5 20.5v-5H20v5"/><path d="M12 2.8l.9 1.8 2 .3-1.45 1.4.35 2-1.8-.95-1.8.95.35-2L9.1 4.9l2-.3z" stroke-width="1.3"/></svg><span>Highlights</span></a>
   <a href="#week" data-tab="matches"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M18.68 7.42 L18.24 6.96 L17.78 6.53 L17.28 6.12 L16.77 5.74 L16.23 5.39 L15.67 5.06 L15.29 5.26 L14.9 5.49 L14.49 5.75 L14.07 6.04 L13.64 6.35 L13.2 6.69 L13.47 7.2 L13.72 7.74 L13.98 8.29 L14.22 8.87 L14.45 9.45 L14.67 10.05 L15.28 10.1 L15.88 10.17 L16.46 10.24 L17.01 10.32 L17.55 10.4 L18.06 10.5 L18.23 9.95 L18.38 9.42 L18.5 8.89 L18.59 8.38 L18.65 7.89ZM20.85 14.36 L20.66 14.32 L20.43 14.27 L20.16 14.21 L19.86 14.14 L19.52 14.06 L19.14 13.97 L18.83 14.51 L18.49 15.04 L18.12 15.55 L17.72 16.05 L17.29 16.53 L16.84 16.99 L16.95 17.43 L17.03 17.85 L17.09 18.25 L17.12 18.61 L17.14 18.94 L17.13 19.25 L17.61 19.05 L18.07 18.83 L18.5 18.57 L18.9 18.28 L19.26 17.96 L19.6 17.62 L19.9 17.13 L20.17 16.61 L20.4 16.07 L20.59 15.52 L20.74 14.94ZM14.38 3.1 L14.7 3.06 L15 3.07 L15.3 3.11 L15.58 3.2 L15.84 3.31 L16.11 3.43 L15.71 3.26 L15.3 3.09 L14.88 2.95 L14.44 2.82 L13.97 2.71 L13.49 2.62 L12.86 2.54 L12.25 2.5 L11.64 2.51 L11.06 2.55 L10.49 2.62 L9.93 2.73 L10.04 2.7 L10.15 2.68 L10.25 2.66 L10.36 2.65 L10.48 2.69 L10.6 2.76 L11.23 2.71 L11.87 2.71 L12.5 2.74 L13.13 2.82 L13.76 2.94ZM9.43 6.36 L9.17 5.95 L8.93 5.58 L8.71 5.23 L8.5 4.92 L8.31 4.64 L8.13 4.39 L7.55 4.61 L7 4.87 L6.46 5.15 L5.96 5.47 L5.48 5.82 L5.03 6.2 L4.84 6.66 L4.68 7.14 L4.56 7.65 L4.48 8.18 L4.42 8.72 L4.41 9.28 L4.78 9.27 L5.19 9.26 L5.64 9.27 L6.11 9.29 L6.6 9.33 L7.13 9.38 L7.46 8.83 L7.82 8.3 L8.2 7.78 L8.59 7.28 L9 6.81ZM13.42 21.39 L13.53 21.38 L13.64 21.36 L13.75 21.34 L13.85 21.29 L13.94 21.19 L14.02 21.05 L13.47 21.08 L12.9 21.07 L12.34 21.02 L11.77 20.92 L11.2 20.78 L10.64 20.61 L10.16 20.69 L9.68 20.73 L9.22 20.74 L8.77 20.7 L8.34 20.63 L7.92 20.51 L8.16 20.68 L8.42 20.8 L8.7 20.91 L8.97 21 L9.26 21.1 L9.55 21.18 L10.19 21.33 L10.84 21.43 L11.49 21.49 L12.14 21.5 L12.78 21.47ZM19.17 5.77 L19.43 6.08 L19.67 6.39 L19.89 6.72 L20.09 7.06 L20.26 7.42 L20.38 7.81 L20.66 8.35 L20.91 8.91 L21.11 9.49 L21.27 10.08 L21.39 10.67 L21.47 11.28 L21.47 11.3 L21.48 11.32 L21.48 11.34 L21.48 11.37 L21.48 11.39 L21.48 11.42 L21.42 10.78 L21.32 10.14 L21.16 9.49 L20.96 8.84 L20.7 8.19 L20.4 7.55 L20.2 7.2 L20 6.88 L19.8 6.57 L19.59 6.29 L19.38 6.02ZM13.46 16.54 L13.29 16 L13.11 15.44 L12.93 14.87 L12.75 14.28 L12.56 13.68 L12.37 13.07 L11.73 13.03 L11.09 12.98 L10.45 12.92 L9.82 12.86 L9.21 12.8 L8.6 12.73 L8.35 13.3 L8.11 13.86 L7.89 14.42 L7.69 14.96 L7.51 15.48 L7.35 16 L7.81 16.45 L8.29 16.88 L8.79 17.28 L9.3 17.66 L9.82 18.02 L10.35 18.35 L10.87 18.11 L11.38 17.85 L11.9 17.56 L12.42 17.24 L12.94 16.9ZM4.63 15.9 L4.3 15.37 L3.99 14.83 L3.73 14.27 L3.5 13.7 L3.31 13.12 L3.16 12.54 L2.95 12.58 L2.78 12.61 L2.65 12.65 L2.57 12.68 L2.53 12.7 L2.53 12.72 L2.59 13.33 L2.7 13.93 L2.84 14.52 L3.02 15.11 L3.24 15.69 L3.5 16.25 L3.69 16.61 L3.89 16.95 L4.11 17.28 L4.34 17.6 L4.61 17.89 L4.92 18.16 L4.79 17.84 L4.69 17.5 L4.62 17.13 L4.59 16.74 L4.6 16.33Z" fill="currentColor" stroke="none"/><path d="M9.43 6.36 L10.04 6.35 L10.67 6.36 L11.3 6.41 L11.93 6.48 L12.57 6.57 L13.2 6.69M4.92 18.16 L5.35 18.63 L5.81 19.08 L6.3 19.49 L6.82 19.86 L7.36 20.21 L7.92 20.51M16.84 16.99 L16.32 16.97 L15.78 16.93 L15.22 16.87 L14.64 16.78 L14.05 16.67 L13.46 16.54M4.47 6.21 L4.56 6.17 L4.68 6.15 L4.84 6.16 L5.03 6.2M10.6 2.76 L10.16 2.94 L9.73 3.15 L9.31 3.4 L8.9 3.69 L8.51 4.02 L8.13 4.39M14.67 10.05 L14.31 10.54 L13.94 11.05 L13.55 11.55 L13.16 12.06 L12.77 12.57 L12.37 13.07M19.6 17.62 L19.58 17.72M17.13 19.25 L16.65 19.64 L16.16 20 L15.65 20.32 L15.12 20.61 L14.58 20.85 L14.02 21.05M20.85 14.36 L21.06 13.86 L21.22 13.35 L21.35 12.83 L21.43 12.32 L21.47 11.8 L21.47 11.28M20.38 7.81 L20.19 7.69 L19.96 7.6 L19.69 7.52 L19.38 7.46 L19.05 7.43 L18.68 7.42M8.6 12.73 L8.31 12.17 L8.03 11.6 L7.78 11.04 L7.54 10.48 L7.32 9.92 L7.13 9.38M18.06 10.5 L18.31 11.07 L18.54 11.66 L18.74 12.24 L18.9 12.82 L19.04 13.4 L19.14 13.97M4.41 9.28 L4.11 9.81 L3.84 10.34 L3.61 10.89 L3.42 11.44 L3.27 11.99 L3.16 12.54M10.35 18.35 L10.38 18.81 L10.42 19.24 L10.46 19.63 L10.52 20 L10.57 20.32 L10.64 20.61M14.38 3.1 L14.63 3.33 L14.86 3.61 L15.09 3.92 L15.3 4.26 L15.49 4.65 L15.67 5.06M7.35 16 L6.83 16.03 L6.34 16.04 L5.87 16.03 L5.42 16.01 L5.01 15.96 L4.63 15.9" stroke-width="1.4"/></svg><span>Matches</span></a>
   <a href="#season" data-tab="best"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4z"/><path d="M17 6h3v2a3 3 0 0 1-3 3M7 6H4v2a3 3 0 0 0 3 3"/></svg><span>Season</span></a>
   <a href="#favourites" data-tab="fav"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5l2.6 5.3 5.9.9-4.25 4.1 1 5.8L12 16.9l-5.25 2.7 1-5.8L3.5 9.7l5.9-.9z"/></svg><span>Favourites</span></a>
@@ -912,8 +950,8 @@ header { transform: translateZ(0); backface-visibility: hidden; }
   const dm = (s) => { const d = dt(s); return d.getUTCDate() + ' ' + MON[d.getUTCMonth()]; };
   const span = (a, b) => { const x = dt(a), y = dt(b); return x.getUTCMonth() === y.getUTCMonth() ? x.getUTCDate() + '–' + dm(b) : dm(a) + ' – ' + dm(b); };
   const wd = (s) => DAYS[dt(s).getUTCDay()];
-  // Match ratings: must-watch 8.5+, good 7.0–8.4, average 4.0–6.9 (grey), skip below 4.0 (red)
-  const tier = (r) => r == null ? 't0' : r >= 8.5 ? 't1' : r >= 7 ? 't2' : r >= 4 ? 't3' : 'tr';
+  // Match ratings: must-watch 8.5+, good 7.0–8.4, average 4.0–6.9 (grey), weak 3.0–3.9 (dark red, #60), skip below 3.0 (red)
+  const tier = (r) => r == null ? 't0' : r >= 8.5 ? 't1' : r >= 7 ? 't2' : r >= 4 ? 't3' : r >= 3 ? 'tw' : 'tr';
   // Averages (team ratings, Outlook predictions) sit in a narrower band: 7.0+, 6.3–6.9, 5.3–6.2, below 5.3 (graded on the shown, rounded value)
   const atier = (a) => { const r = Math.round(a * 10) / 10; return r >= 7 ? 't1' : r >= 6.3 ? 't2' : r >= 5.3 ? 't3' : 'tr'; };
   const byRating = (a, b) => (b.rt ?? -1) - (a.rt ?? -1);
@@ -941,6 +979,12 @@ header { transform: translateZ(0); backface-visibility: hidden; }
   const moving = () => !RM.matches && typeof Element !== 'undefined' && !!Element.prototype.animate;
   const EASE = 'cubic-bezier(.2,.7,.2,1)';
   const anim = (el, kf, o) => (moving() && el ? el.animate(kf, Object.assign({ duration: 220, easing: EASE }, o)) : null);
+  // Tab indicator (#52): position f counts in tabs (0 = first; fractions while a swipe is under way)
+  const indX = (f) => 'translateX(calc(' + f + ' * (100% + 4px)))';
+  const indEl = (i) => '<span class="lind" aria-hidden="true" style="transform:' + indX(i) + '"></span>';
+  // After a tap the bar is drawn anew; the indicator then slides over from the tab it was on
+  let indFrom = null;
+  const indSettle = () => { const f = indFrom; indFrom = null; if (!f) return; const el = document.querySelector(f.sel + ' .lind'); if (el && f.from !== f.to) anim(el, [{ transform: indX(f.from) }, { transform: indX(f.to) }], { duration: 240 }); };
   const after = (a, fn) => { if (!a) { fn(); return; } let d = false; const f = () => { if (!d) { d = true; fn(); } }; a.onfinish = f; a.oncancel = f; };
   const dims = (el) => { const cs = getComputedStyle(el); return { h: el.offsetHeight + 'px', mt: cs.marginTop, mb: cs.marginBottom, pt: cs.paddingTop, pb: cs.paddingBottom }; };
   const flat = { height: '0px', marginTop: '0px', marginBottom: '0px', paddingTop: '0px', paddingBottom: '0px', opacity: 0 };
@@ -962,12 +1006,13 @@ header { transform: translateZ(0); backface-visibility: hidden; }
   let infoOpen = false;
   // st.end: the last day of the shown period (null = yesterday, the default "last seven days"); st.from: first day of a custom period
   // picked in the calendar (null = the seven days up to st.end)
-  const st = { day: null, lHidden: [], ltab: 'ov', comp: 'all', end: null, from: null, msort: 'high', ssort: 'high', boxes: true, lavg: false, sunpl: false, favCollapsed: false, compact: true, tsort: { k: 'avg', d: -1 } };
+  const st = { hlp: 'p', day: null, lHidden: [], ltab: 'ov', comp: 'all', end: null, from: null, msort: 'high', ssort: 'high', boxes: true, lavg: false, sunpl: false, favCollapsed: false, compact: true, tsort: { k: 'avg', d: -1 } };
   try { const s = JSON.parse(localStorage.getItem('sfr-prefs') || '{}'); if (s.comp === 'all' || C[s.comp]) st.comp = s.comp; st.favCollapsed = !!s.favCollapsed; if (['new', 'old', 'high', 'low'].includes(s.msort)) st.msort = s.msort; if (Array.isArray(s.lHidden)) st.lHidden = s.lHidden.filter((c) => C[c]); if (['ov', 'ms', 'tb'].includes(s.ltab)) st.ltab = s.ltab; if (['new', 'old', 'high', 'low'].includes(s.ssort)) st.ssort = s.ssort; if (s.boxes === false) st.boxes = false; if (s.lavg === true) st.lavg = true; if (s.sunpl === true) st.sunpl = true; if (s.tsort && ['rk', 'n', 'k', 'rng', 'avg'].includes(s.tsort.k) && (s.tsort.d === 1 || s.tsort.d === -1)) st.tsort = s.tsort; } catch (e) {}
   const savePrefs = () => { try { localStorage.setItem('sfr-prefs', JSON.stringify({ comp: st.comp, lHidden: st.lHidden, ltab: st.ltab, favCollapsed: st.favCollapsed, tsort: st.tsort, msort: st.msort, ssort: st.ssort, boxes: st.boxes, lavg: st.lavg, sunpl: st.sunpl })); } catch (e) {} };
   // Tabs: Matches (the day view, #day, default), Season, Favourites. Old links (#week, #matchweek, #outlook, #best) still work.
   if (location.hash === '#outlook' || location.hash === '#week' || location.hash === '#matchweek') history.replaceState(null, '', '#day');
-  const view = () => { const h = location.hash.slice(1); return h === 'season' || h === 'best' ? 'best' : h === 'favourites' || h === 'favorites' ? 'fav' : 'day'; };
+  // The app opens on Highlights (#61); Matches is #day
+  const view = () => { const h = location.hash.slice(1); return h === '' || h === 'highlights' ? 'top' : h === 'season' || h === 'best' ? 'best' : h === 'favourites' || h === 'favorites' ? 'fav' : 'day'; };
 
   // ---- Predicted rating for matches still to come (issue #21) ----
   // A number on the 0–10 scale: the league's average rating so far, plus PSTRETCH × (0.37 × how many goals the two teams' matches have
@@ -1293,6 +1338,40 @@ header { transform: translateZ(0); backface-visibility: hidden; }
     }).join('') + '</div>';
   }
 
+  // Highlights (#61), the tab the app opens on: the five best matches of the last seven days (Played, by rating; the days up to yesterday)
+  // or of the next seven days (Upcoming: today and the six days after it, by predicted rating), all leagues together.
+  // Played / Upcoming buttons on top (swipe to switch); each match is a card styled like the match window
+  const HLP = [['p', 'Played'], ['u', 'Upcoming']], HLK = HLP.map((p) => p[0]);
+  const hlSub = () => { const t = todayIso(); return st.hlp === 'u' ? span(t, plusDays(t, 6)) : span(plusDays(t, -7), plusDays(t, -1)); };
+  function hlCard(m, i) {
+    const played = m.rt != null, pr = played ? null : predOf(m), ko = played ? '' : kickOf(m);
+    const link = played && m.q ? 'https://www.youtube.com/results?search_query=' + encodeURIComponent(m.q).replace(/%2B/g, '+') : '';
+    const tm = (n, after) => '<div class="mtm"><span class="crest" aria-hidden="true">' + badge(m.c, n, 30) + '</span><b>' + nm(n, after) + '</b></div>';
+    // Played: the highlights link in the corner; upcoming: nothing there, the kickoff time sits in the top line
+    const hl = !played ? '<span></span>' : link ? '<a class="hlk" href="' + esc(link) + '" target="_blank" rel="noopener" aria-label="Highlights on YouTube" title="Highlights on YouTube">' + ICON.play + '</a>'
+      : '<span class="hlk off" role="img" aria-label="No highlights link" title="No highlights available for the ' + esc(C[m.c]) + '">' + ICON.noplay + '</span>';
+    const chip = played ? '<span class="chip mrt ' + tier(m.rt) + '">' + m.rt.toFixed(1) + '</span>' : predChip(pr.v, 'mrt');
+    return '<article class="hlc' + (i === 0 ? ' first' : '') + '"><button type="button" class="hit" data-act="match" data-id="' + esc(m.id) + '" aria-haspopup="dialog" aria-label="' + esc((i + 1) + '. ' + m.h + ' vs ' + m.a + (played ? ', rating ' + m.rt.toFixed(1) : ', predicted rating ' + pr.v.toFixed(1))) + '"></button>' +
+      '<div class="hlh"><span class="hlr">' + (i + 1) + '</span><span class="mmeta">' + FLAG[m.c] + '<span>' + C[m.c] + (m.r != null ? ' · ' + RN[m.c] + ' ' + m.r : '') + ' · ' + (m.d ? short(m.d) : 'date n/a') + (played ? '' : ' · ' + (ko || 'n/a')) + '</span></span>' + hl + '</div>' +
+      '<div class="board">' + tm(m.h) + '<div class="mmid">' + chip + '</div>' + tm(m.a, 1) + '</div></article>';
+  }
+  function renderTop() {
+    const t = todayIso(), up = st.hlp === 'u';
+    const ms = up ? ORDER.flatMap((c) => openFixtures(c)).filter((m) => m.rt == null && m.d && m.d >= t && m.d <= plusDays(t, 6) && predOf(m))
+        .sort((a, b) => predOf(b).v - predOf(a).v || (a.d < b.d ? -1 : a.d > b.d ? 1 : 0)).slice(0, 5)
+      : D.filter((m) => m.rt != null && m.d >= plusDays(t, -7)).sort((a, b) => b.rt - a.rt || (a.d < b.d ? 1 : a.d > b.d ? -1 : 0)).slice(0, 5);
+    const bar = '<div class="ltabs two hlt" role="tablist" aria-label="Played or upcoming">' + indEl(HLK.indexOf(st.hlp)) + HLP.map(([k, l]) => '<button type="button" role="tab" data-act="hlp" data-id="' + k + '" aria-selected="' + (st.hlp === k) + '">' + l + '</button>').join('') + '</div>';
+    return bar + '<div class="hlist">' + (ms.length ? ms.map(hlCard).join('') : emptyCard(up ? 'No upcoming matches in the next seven days.' : 'No rated matches in the last seven days.', true)) + '</div>';
+  }
+  // The card list fills the space from its top down to the tab bar (measured from the top of the page, so scrolling doesn't change it)
+  function fitHl() {
+    const l = document.querySelector('#main .hlist'), tb = document.querySelector('.tabbar'); if (!l || !tb || !l.querySelector('.hlc')) return;
+    const top = l.getBoundingClientRect().top + window.scrollY;
+    const h = Math.max(0, window.innerHeight - tb.offsetHeight - top - 10);
+    l.style.height = h + 'px'; l.classList.toggle('tight', (h - 32) / 5 < 100);
+  }
+  window.addEventListener('resize', () => { if (view() === 'top') fitHl(); });
+
   function renderMatchweek(P) {
     const ms = P.ms.slice().sort(listSort());
     if (!ms.length) return emptyCard('No ' + (st.comp === 'all' ? '' : C[st.comp] + ' ') + 'matches in these 7 days.', true);
@@ -1308,13 +1387,13 @@ header { transform: translateZ(0); backface-visibility: hidden; }
   const graphSec = (c) => ((c === 'all' ? blockPts() : roundPts(c)).length > 1 ? '<div class="lgsec"><div class="lgh"><span class="cap3">Graph</span><span class="lgr">' + (lgOpen ? '<button type="button" class="ghost tst bxt" data-act="lgbox" aria-pressed="' + st.boxes + '" title="Show the spread of each point as a boxplot"><span class="sw" aria-hidden="true"></span>Boxplots</button>' : '') + '<button type="button" class="ghost tst" data-act="lgsec" aria-expanded="' + lgOpen + '">' + (lgOpen ? 'Hide' : 'Show') + ICON.chev + '</button></span></div><div class="lgb"' + (lgOpen ? '' : ' hidden') + '><div class="tg" data-lg="' + c + '"></div></div></div>' : '');
   // Season match lists (round under the flag, as in the Matches tab): the sort menu's order, 5 shown, "Show more" adds 5 at a time, "Show fewer" goes back to 5
   const smore = {};
-  // With "Incl. pred." on, the matches still to come (with their predicted rating) join the list: the league's own, or every league's
+  // With the "Upcoming" switch on, the matches still to come (with their predicted rating) join the list: the league's own, or every league's
   // on the All-leagues card. The graph doesn't change.
   function seasonGames(key, games, flagged) {
     const extra = st.sunpl ? (key === 'all' ? ORDER.flatMap((c) => openFixtures(c)) : openFixtures(key)).filter((m) => m.rt == null && predOf(m)) : [];
     const sk = key === 'all' && st.ssort.startsWith('r') ? 'high' : st.ssort; // round orders only on one league's card
     const ms = games.concat(extra).sort(sortBy(sk)), n = Math.min(ms.length, smore[key] || 5), cur = sortLabel(sk);
-    const head = '<div class="selh gsh"><div class="cap3 games">Matches</div><span class="lgr"><button type="button" class="ghost tst bxt" data-act="sunpl" aria-pressed="' + st.sunpl + '" title="Include the matches still to come, with their predicted rating"><span class="sw" aria-hidden="true"></span>Incl. pred.</button><button type="button" class="ghost ddb" data-act="lsortmenu" data-id="S|' + key + '" aria-haspopup="menu" aria-expanded="' + (lMenu === 'S|' + key) + '" aria-label="Sort: ' + cur + '">' + ICON_SORT + '<span>' + cur + '</span>' + ICON.chev + '</button>' + (lMenu === 'S|' + key ? sortMenu(sk, key !== 'all') : '') + '</span></div>';
+    const head = '<div class="selh gsh"><div class="cap3 games">Matches</div><span class="lgr"><button type="button" class="ghost tst bxt" data-act="sunpl" aria-pressed="' + st.sunpl + '" title="Include the matches still to come, with their predicted rating"><span class="sw" aria-hidden="true"></span>Upcoming</button><button type="button" class="ghost ddb" data-act="lsortmenu" data-id="S|' + key + '" aria-haspopup="menu" aria-expanded="' + (lMenu === 'S|' + key) + '" aria-label="Sort: ' + cur + '">' + ICON_SORT + '<span>' + cur + '</span>' + ICON.chev + '</button>' + (lMenu === 'S|' + key ? sortMenu(sk, key !== 'all') : '') + '</span></div>';
     const btns = (n < ms.length ? '<button type="button" class="ghost more" data-act="smore" data-id="' + key + '">Show more' + ICON.chev + '</button>' : '') + (n > 5 ? '<button type="button" class="ghost more less" data-act="sless" data-id="' + key + '">Show fewer' + ICON.chev + '</button>' : '');
     // Round orders: a header above each round ("Round 14 · 9 matches"), like the day headers of the date orders elsewhere
     const rcount = {}; ms.forEach((m) => { rcount[m.r] = (rcount[m.r] || 0) + 1; });
@@ -1349,7 +1428,7 @@ header { transform: translateZ(0); backface-visibility: hidden; }
     };
     const boxParts = (key, teams, games, flagged) => {
       const tabs = [['ov', 'Overview'], ['ms', 'Matches'], ['tb', 'Table']];
-      const bar = '<div class="ltabs" role="tablist" aria-label="League card">' + tabs.map(([k, l]) => '<button type="button" role="tab" data-act="ltab" data-id="' + k + '" aria-selected="' + (st.ltab === k) + '">' + l + '</button>').join('') + '</div>';
+      const bar = '<div class="ltabs" role="tablist" aria-label="League card">' + indEl(LTABS.indexOf(st.ltab)) + tabs.map(([k, l]) => '<button type="button" role="tab" data-act="ltab" data-id="' + k + '" aria-selected="' + (st.ltab === k) + '">' + l + '</button>').join('') + '</div>';
       const teamAct = (x) => 'data-act="team" data-id="' + esc(key + '|' + x.c + '|' + x.n) + '" title="' + esc(name(x.n)) + ': all matches"';
       if (st.ltab === 'tb') {
         const t = expand(tSort(ranked2(teams)), 'T|' + key, (x) => tRow(x, x.rk, flagged, teamAct(x)), true, true);
@@ -1390,7 +1469,7 @@ header { transform: translateZ(0); backface-visibility: hidden; }
   }
 
   // One ⓘ per tab, at the right end of the "All matches" / "All teams" header
-  const KEY = '<b class="ih">Key:</b><br><span class="k t1">8.5+</span> Must watch<br><span class="k t2">7+</span> Worth it<br><span class="k t3">4+</span> Average<br><span class="k tr">4−</span> Skip';
+  const KEY = '<b class="ih">Key:</b><br><span class="k t1">8.5+</span> Must watch<br><span class="k t2">7+</span> Worth it<br><span class="k t3">4+</span> Average<br><span class="k tw">3+</span> Weak<br><span class="k tr">3−</span> Skip';
   // ⓘ texts (reviewed with Lukas in the texts review doc, round 3), one block per section with a divider line between them.
   // The jump-back icon is shown as it appears in the bar (both directions).
   const JUMP = (flip) => '<span class="kj' + (flip ? ' flip' : '') + '">' + ICON.latest + '</span>';
@@ -1399,11 +1478,13 @@ header { transform: translateZ(0); backface-visibility: hidden; }
   const TAPKEY = '<b class="ih">Tapping a match:</b><br>Tap a match to open it and see a spoiler-free summary, how the rating is built, the highlights and the score if you want it.';
   const POTKEY = '<b class="ih">Predicted ratings:</b><br><span class="chip pred t2 kpred">7.2</span> A dashed box is a predicted rating for a match still to come: the league’s average so far, raised for teams whose matches have had many goals and for high stakes (top or bottom of the table, derbies), lowered otherwise. A rough guide to which matches look promising, not a promise.';
   const INFO = {
+    top: SECS('The five most watchable matches from every league – the quickest way to find something worth watching.<br><b>Played</b> – the last seven days, by rating.<br><b>Upcoming</b> – today and the next six days, by predicted rating, with the kickoff time.<br>Switch with the buttons on top or swipe. Open a match to watch the highlights without seeing the score.<br>' + RATED, KEY, POTKEY, TAPKEY,
+      'Every match of a day is in <b>Matches</b>, every league’s season in <b>Season</b>, your teams in <b>Favourites</b>.'),
     day: SECS('Every match of the selected day, one section per league. Hide tucks a league away – it stays hidden on every day until you show it again. Within each league the highest rated match comes first.<br>Tap a flag to see only that league (greyed out: no matches that day). Tap a league’s name to open its season.<br>' + RATED, KEY,
       '<b class="ih">Navigation:</b><br>The Matches tab opens on today.<br>‹ › jump to the previous or next day with matches.<br>' + JUMP(true) + ' ' + JUMP(false) + ' jumps back to today.<br>In the calendar, tap any day to see it.', TAPKEY),
     matchweek: SECS('Every match of the shown days, highest rated first – the sort button changes the order. The default is the last seven days up to yesterday, all rated; matches still to come show a predicted rating in a dashed box. Pick a league to see only its matches.<br>' + RATED, KEY,
       '<b class="ih">Navigation:</b><br>‹ › move seven days back or forward.<br>' + JUMP(true) + ' ' + JUMP(false) + ' jumps back to the last seven days.<br>Move forward to see the next seven days’ matches (from today) with their predicted ratings.<br>In the calendar, tap a day to see just that day, then a second day to see the period in between (up to 14 days).', TAPKEY),
-    best: SECS('Pick a league with the flags. Its card has three tabs (swipe to switch):<br><b>Overview</b> – the graph, the most exciting and the most boring team, the best and the worst match.<br><b>Matches</b> – all its matches; sort by rating, date or (for one league) round.<br><b>Table</b> – all its teams.', 'Teams, ranked by how watchable their matches are:<br><b>#</b> = rank in the league<br><b>M</b> = matches played<br><b>RNG</b> = range, best minus worst match rating (high = unpredictable, low = consistent)<br><b>AVG</b> = average rating of all their matches.', 'The graph shows each round’s average match rating (for all leagues: each block of seven days) – tap a point to see it, tap it again for its matches. With Boxplots on, each point also shows its spread: the box holds the middle half of the matches, the line in it is the median and the whiskers reach from the lowest to the highest rating. Postponed matches count towards their own round.', '“Incl. pred.” adds the matches still to come, with their predicted rating, to the match lists (the graph stays the same).', 'Swipe left or right to move between the leagues.')
+    best: SECS('Pick a league with the flags. Its card has three tabs (swipe to switch):<br><b>Overview</b> – the graph, the most exciting and the most boring team, the best and the worst match.<br><b>Matches</b> – all its matches; sort by rating, date or (for one league) round.<br><b>Table</b> – all its teams.', 'Teams, ranked by how watchable their matches are:<br><b>#</b> = rank in the league<br><b>M</b> = matches played<br><b>RNG</b> = range, best minus worst match rating (high = unpredictable, low = consistent)<br><b>AVG</b> = average rating of all their matches.', 'The graph shows each round’s average match rating (for all leagues: each block of seven days) – tap a point to see it, tap it again for its matches. With Boxplots on, each point also shows its spread: the box holds the middle half of the matches, the line in it is the median and the whiskers reach from the lowest to the highest rating. Postponed matches count towards their own round.', 'The “Upcoming” switch adds the matches still to come, with their predicted rating, to the match lists (the graph stays the same).', 'Swipe left or right to move between the leagues.')
   };
   // Sort menu of the match lists (Day, seven days, and each league's matches in Season). lMenu = which one is open: 'm' (Matches tab) or 'S|<card>'
   let lMenu = false; // false, 'm' or 'S|<card>'
@@ -1447,7 +1528,7 @@ header { transform: translateZ(0); backface-visibility: hidden; }
       '<div class="tph"><div><div class="tpn">' + badge(c, n, 32) + '<span>' + nm(n, 1) + '</span><span class="chip ' + atier(me.avg) + '" title="Average rating">' + me.avg.toFixed(1) + '</span></div>' +
       '<div class="tpl">' + FLAG[c] + '<span>' + C[c] + ' · #' + me.rk + ' by avg rating</span></div></div>' +
       '<button type="button" class="tpx" data-act="tclose" aria-label="Close" title="Close">✕</button></div>' +
-      '<div class="ltabs two tptabs" role="tablist" aria-label="Team">' + [['ov', 'Overview'], ['ms', 'Matches']].map(([k, l]) => '<button type="button" role="tab" data-act="ptab" data-id="' + k + '" aria-selected="' + (popTab === k) + '">' + l + '</button>').join('') + '</div>' +
+      '<div class="ltabs two tptabs" role="tablist" aria-label="Team">' + indEl(popTab === 'ms' ? 1 : 0) + [['ov', 'Overview'], ['ms', 'Matches']].map(([k, l]) => '<button type="button" role="tab" data-act="ptab" data-id="' + k + '" aria-selected="' + (popTab === k) + '">' + l + '</button>').join('') + '</div>' +
       '<div class="tpb"><div class="tpi">';
     // A match row as in the Matches tab: date and round above, the team's own side marked
     const tmr = (m) => '<div class="tmr ' + (m.h === n ? 'me-h' : 'me-a') + '"><div class="mt">' + short(m.d) + ' · ' + RN[m.c] + ' ' + m.r + '</div>' + row(m, [], null, false) + '</div>';
@@ -1510,7 +1591,7 @@ header { transform: translateZ(0); backface-visibility: hidden; }
     const np = items.filter((m) => !m.pred).length;
     if (np > 1) g += '<polyline class="gp" points="' + items.slice(0, np).map((m, i) => X(i).toFixed(1) + ',' + Y(m.v).toFixed(1)).join(' ') + '"/>';
     if (np && np < n) g += '<line class="gpd" x1="' + X(np - 1).toFixed(1) + '" y1="' + Y(items[np - 1].v).toFixed(1) + '" x2="' + X(np).toFixed(1) + '" y2="' + Y(items[np].v).toFixed(1) + '"/>';
-    const dc = (r) => (r >= 8.5 ? 'd1' : r >= 7 ? 'd2' : r >= 4 ? 'd3' : 'dr');
+    const dc = (r) => (r >= 8.5 ? 'd1' : r >= 7 ? 'd2' : r >= 4 ? 'd3' : r >= 3 ? 'dw' : 'dr');
     items.forEach((m, i) => { g += '<circle class="gd ' + (m.pred ? 'pd ' : '') + dc(m.v) + '" data-i="' + i + '" cx="' + X(i).toFixed(1) + '" cy="' + Y(m.v).toFixed(1) + '" r="4.5"/>'; if (m.id === S.sel) g += '<circle class="gring" cx="' + X(i).toFixed(1) + '" cy="' + Y(m.v).toFixed(1) + '" r="9"/>'; });
     items.forEach((m, i) => { if ((n - 1 - i) % 3) return; const x = X(i), an = n > 1 && x < 24 ? 'start' : n > 1 && x > CW - 24 ? 'end' : 'middle';
       g += '<text class="gx" x="' + x.toFixed(1) + '" y="' + (H - 6) + '" text-anchor="' + an + '">' + esc(m.xl) + '</text>'; });
@@ -1549,7 +1630,7 @@ header { transform: translateZ(0); backface-visibility: hidden; }
     plotGraph(document.querySelector('.tpop .tg'), items, TG, { act: 'gdot', ref: st.lavg, bubble: (it) => {
       const m = byId.get(it.id), home = m.h === team, opp = home ? m.a : m.h, pv = m.rt == null ? predOf(m).v : null;
       return '<span class="gbd">' + short(m.d) + ' · ' + RN[m.c] + ' ' + m.r + ' · ' + (home ? 'Home' : 'Away') + '</span>' +
-        '<span class="gbm">' + badge(m.c, opp, 20) + '<span>' + nm(opp, 1) + '</span>' + (pv != null ? predChip(pv, 'small') : '<span class="chip small ' + tier(m.rt) + '">' + m.rt.toFixed(1) + '</span>') + '</span>' + (pv != null ? '<span class="gbd">next match · predicted</span>' : '') + (st.lavg && it.ref != null ? '<span class="gbd">league average ' + RN[m.c].toLowerCase() + ' ' + m.r + ': ' + it.ref.toFixed(1) + (pv != null ? ' (predicted)' : '') + '</span>' : ''); } });
+        '<span class="gbm">' + badge(m.c, opp, 20) + '<span>' + nm(opp, 1) + '</span>' + (pv != null ? predChip(pv, 'small') : '<span class="chip small ' + tier(m.rt) + '">' + m.rt.toFixed(1) + '</span>') + '</span>' + (pv != null ? '<span class="gbd">next match · upcoming</span>' : '') + (st.lavg && it.ref != null ? '<span class="gbd">league average ' + RN[m.c].toLowerCase() + ' ' + m.r + ': ' + it.ref.toFixed(1) + (pv != null ? ' (predicted)' : '') + '</span>' : ''); } });
   }
   // Season league graph: one point per round = the average rating of its matches (by their real round, so postponed matches
   // count towards their own round). Same scale, bands and colours as the team graph.
@@ -1725,8 +1806,8 @@ header { transform: translateZ(0); backface-visibility: hidden; }
   }
 
   // ---- Options: colour schemes (stored on this device; the <head> script applies it before the page draws) ----
-  const SCHEMES = [['green', 'Green → red'], ['gold', 'Gold → steel blue'], ['teal', 'Teal → orange'], ['amber', 'Amber → magenta'], ['mono', 'Monochrome']];
-  const SCHEME_TOP = { green: '#0B1F17', gold: '#1E1A0D', teal: '#0A1E1E', amber: '#21170C', mono: '#181B1E' };
+  const SCHEMES = [['green', 'Green → red'], ['gold', 'Gold → steel blue'], ['teal', 'Teal → orange'], ['amber', 'Amber → magenta']];
+  const SCHEME_TOP = { green: '#0B1F17', gold: '#1E1A0D', teal: '#0A1E1E', amber: '#21170C' };
   const curScheme = () => { const k = document.documentElement.getAttribute('data-scheme'); return SCHEME_TOP[k] ? k : 'green'; };
   function setScheme(k) {
     if (!SCHEME_TOP[k]) return;
@@ -1736,7 +1817,7 @@ header { transform: translateZ(0); backface-visibility: hidden; }
   }
   const optHtml = () => { const cur = curScheme();
     return '<b>Options</b><div class="oh">Colours</div><div class="schs" role="group" aria-label="Colour scheme">' + SCHEMES.map(([k, l]) =>
-      '<button type="button" class="sch" data-act="scheme" data-id="' + k + '" aria-pressed="' + (k === cur) + '"><span class="sw" data-scheme="' + k + '" aria-hidden="true"><i class="t1"></i><i class="t2"></i><i class="t3"></i><i class="tr"></i></span>' + l +
+      '<button type="button" class="sch" data-act="scheme" data-id="' + k + '" aria-pressed="' + (k === cur) + '"><span class="sw" data-scheme="' + k + '" aria-hidden="true"><i class="t1"></i><i class="t2"></i><i class="t3"></i><i class="tw"></i><i class="tr"></i></span>' + l +
       '<span class="ck" aria-hidden="true">' + (k === cur ? '✓' : '') + '</span></button>').join('') + '</div>' +
       '<div class="soon">More options are coming.</div>'; };
   function renderHp() {
@@ -1859,7 +1940,7 @@ header { transform: translateZ(0); backface-visibility: hidden; }
     box.innerHTML = '<div class="mdim2" data-mclose="1"></div><div class="mwrap"><div class="mcard" role="dialog" aria-label="' + esc(name(m.h) + ' vs ' + name(m.a) + ', still to come') + '">' +
       '<button type="button" class="mx" data-act="mclose" aria-label="Close">✕</button>' +
       '<div class="mmeta">' + FLAG[m.c] + '<span>' + C[m.c] + ' · ' + RN[m.c] + ' ' + m.r + '</span></div><div class="mdate">' + (m.d ? short(m.d) : 'Date n/a') + ' · ' + (ko || 'kickoff n/a') + '</div>' +
-      '<div class="board">' + team(m.h) + '<div class="mmid">' + (pr ? predChip(pr.v, 'mrt') + '<span class="lbl">predicted</span>' : '<span class="chip vs">vs</span>') + '</div>' + team(m.a, null, 1) + '</div>' +
+      '<div class="board">' + team(m.h) + '<div class="mmid">' + (pr ? predChip(pr.v, 'mrt') + '<span class="lbl">upcoming</span>' : '<span class="chip vs">vs</span>') + '</div>' + team(m.a, null, 1) + '</div>' +
       '<div class="mbody">' + why + '</div></div></div>';
     placeMatch();
   }
@@ -1909,13 +1990,14 @@ header { transform: translateZ(0); backface-visibility: hidden; }
     // Every tab uses the same width as Matches (760px), the tab bar's buttons too
     // Update status and calendar only belong to the Matches tab (Day / Week); the other tabs show neither
     // Top bar icons: bell and calendar in the Matches tab only, the ⓘ in Matches and Season
-    const inMatches = v === 'day' || v === 'matchweek'; document.querySelector('.ticons').classList.toggle('off', !inMatches && v !== 'best');
+    const inMatches = v === 'day' || v === 'matchweek'; document.querySelector('.ticons').classList.toggle('off', !inMatches && v !== 'best' && v !== 'top');
     document.querySelectorAll('.ticons [data-act="bell"], .ticons [data-act="cal"]').forEach((b) => b.classList.toggle('off', !inMatches));
     const cal = document.querySelector('[data-act="cal"]'); cal.disabled = !inMatches || !loaded || !D.length;
     bellDot();
     const main = document.getElementById('main'), dbar = document.getElementById('dbar');
     if (!loaded) { dbar.innerHTML = pbar(' ', ' '); main.innerHTML = emptyCard(failed ? 'Ratings can’t be loaded right now. Check your connection and open the app again.' : 'Loading ratings…'); return; }
     if (v === 'fav') { renderFav(); renderPop(); renderHp(); return; }
+    if (v === 'top') { dbar.innerHTML = pbar('Highlights', hlSub()); main.innerHTML = '<div class="slide">' + (D.length ? renderTop() : emptyCard('No ratings yet. The daily update adds the previous day’s matches every morning.')) + '</div>'; fitHl(); renderPop(); renderHp(); return; }
     if (!D.length) { dbar.innerHTML = pbar(' ', ' '); main.innerHTML = emptyCard('No ratings yet. The daily update adds the previous day’s matches every morning.'); return; }
     if (st.comp !== 'all' && !comps().includes(st.comp)) st.comp = 'all';
     const P = resolve(v);
@@ -1954,6 +2036,7 @@ header { transform: translateZ(0); backface-visibility: hidden; }
       const step = act === 'prev' ? -1 : 1;
       if (v === 'day') { const P = resolve(v), to = step < 0 ? P.prev : P.next; if (to) { dayJump = Math.abs(Math.round((Date.parse(to) - Date.parse(st.day)) / 864e5)) - 1; dayFrom = st.day; st.day = to; } }
       else if (v === 'best') { const i = LTABS.indexOf(st.ltab) + step; if (LTABS[i]) { st.ltab = LTABS[i]; savePrefs(); } }
+      else if (v === 'top') { const i = HLK.indexOf(st.hlp) + step; if (HLK[i]) st.hlp = HLK[i]; }
       else if (v === 'matchweek') { const P = resolve(v); if (step < 0 ? P.canPrev : P.canNext) { const len = Math.round((dt(P.to) - dt(P.from)) / DAYMS) + 1; st.end = plusDays(P.to, len * step); if (st.from) st.from = plusDays(P.from, len * step); } if (!st.from && st.end === lastDay()) st.end = null; }
     }
   }
@@ -1971,7 +2054,7 @@ header { transform: translateZ(0); backface-visibility: hidden; }
   // league sections (#53), on a league card the part below its tab buttons (#51). Headers, pills and tab bars stay still.
   function movers() {
     const v = view(), m = document.getElementById('main');
-    const els = v === 'day' ? [m.querySelector('#favbody:not([hidden])'), m.querySelector('.dmove')] : v === 'best' ? Array.from(m.querySelectorAll('.ltc')) : [m.querySelector('.slide')];
+    const els = v === 'day' ? [m.querySelector('#favbody:not([hidden])'), m.querySelector('.dmove')] : v === 'best' ? Array.from(m.querySelectorAll('.ltc')) : v === 'top' ? [m.querySelector('.hlist')] : [m.querySelector('.slide')];
     return els.filter(Boolean);
   }
   // Day / week change: the content slides out to one side and the new one comes in from the other
@@ -2065,7 +2148,7 @@ header { transform: translateZ(0); backface-visibility: hidden; }
     // Team popup
     if (act === 'team') { openPop(id); return; }
     if (act === 'tclose') { closePop(); return; }
-    if (act === 'ptab') { if (popTab === id) return; popTab = id; popMenu = false; popList = 0; TG.sel = null; TG.scroll = null; renderPop(); const f = document.querySelector('[data-act="ptab"][data-id="' + id + '"]'); if (f) f.focus({ preventScroll: true }); const b = document.querySelector('.tpop .tpb'); if (b) { b.scrollTop = 0; anim(b, [{ opacity: 0 }, { opacity: 1 }], { duration: 180 }); } return; }
+    if (act === 'ptab') { if (popTab === id) return; indFrom = { sel: '.tpop .ltabs', from: popTab === 'ms' ? 1 : 0, to: id === 'ms' ? 1 : 0 }; popTab = id; popMenu = false; popList = 0; TG.sel = null; TG.scroll = null; renderPop(); indSettle(); const f = document.querySelector('[data-act="ptab"][data-id="' + id + '"]'); if (f) f.focus({ preventScroll: true }); const b = document.querySelector('.tpop .tpb'); if (b) { b.scrollTop = 0; anim(b, [{ opacity: 0 }, { opacity: 1 }], { duration: 180 }); } return; }
     if (act === 'tsec') {
       const isG = id === 'g', open = isG ? gOpen : lOpen, body = document.getElementById(isG ? 'tsg' : 'tsl');
       const done = () => { if (isG) { gOpen = !open; TG.sel = null; TG.scroll = null; } else { lOpen = !open; popMenu = false; } renderPop();
@@ -2186,6 +2269,12 @@ header { transform: translateZ(0); backface-visibility: hidden; }
       return;
     }
 
+    // Highlights: Week / Month / Season, the indicator slides over and the cards fade in
+    if (act === 'hlp') { if (st.hlp === id) return; indFrom = { sel: '#main .ltabs', from: HLK.indexOf(st.hlp), to: HLK.indexOf(id) }; st.hlp = id; keep(() => {}); indSettle();
+      const f = document.querySelector('#main [data-act="hlp"][data-id="' + id + '"]'); if (f) f.focus({ preventScroll: true }); fadeUp(Array.from(document.querySelectorAll('#main .hlc')), 40); return; }
+    // League card tabs: the indicator slides to the tapped tab (#52)
+    if (act === 'ltab') { if (st.ltab === id) return; indFrom = { sel: '#main .ltabs', from: LTABS.indexOf(st.ltab), to: LTABS.indexOf(id) }; keep(() => mutate(act, id, v)); indSettle();
+      const f = document.querySelector('#main [data-act="ltab"][data-id="' + id + '"]'); if (f) f.focus({ preventScroll: true }); fadeUp(Array.from(document.querySelectorAll('#main .ltc')), 0); return; }
     // League buttons, table sorting, Favourites team rows: content fades in
     keep(() => mutate(act, id, v));
     let f = null;
@@ -2232,6 +2321,10 @@ header { transform: translateZ(0); backface-visibility: hidden; }
     let sw = null;
     // kind: 'main' (day view, league card), 'pop' (team window), 'cal' (calendar)
     const partsOf = (kind) => (kind === 'pop' ? [document.querySelector('.tpop .tpi')] : kind === 'cal' ? [document.querySelector('#hpop .calp .cgi')] : movers()).filter(Boolean);
+    // The tab bar whose indicator follows the swipe (league card, team window), and the selected tab's position in it
+    const indOf = (kind) => { const sel = kind === 'pop' ? '.tpop .ltabs' : kind === 'main' && (view() === 'best' || view() === 'top') ? '#main .ltabs' : null, bar = sel && document.querySelector(sel);
+      return bar && bar.querySelector('.lind') ? { el: bar.querySelector('.lind'), w: bar.offsetWidth, i: kind === 'pop' ? (popTab === 'ms' ? 1 : 0) : view() === 'top' ? HLK.indexOf(st.hlp) : LTABS.indexOf(st.ltab) } : null; };
+    const indGo = (s, to, dur) => { if (!s.ind) return; const el = s.ind.el, cur = el.style.transform; el.style.transform = indX(to); anim(el, [{ transform: cur }, { transform: indX(to) }], { duration: dur }); };
     const reset = (els) => els.forEach((el) => { const cur = el.style.transform; el.style.transform = ''; el.style.opacity = ''; anim(el, [{ transform: cur || 'none' }, { transform: 'none' }], { duration: 200 }); });
     document.addEventListener('touchstart', (e) => {
       sw = null;
@@ -2243,7 +2336,7 @@ header { transform: translateZ(0); backface-visibility: hidden; }
       else if (view() !== 'fav' && !t.closest('header, .tabbar, .tpop, .search, input, .tgs, .hp, .mwrap, #splash')) kind = 'main';
       if (!kind) return;
       const els = partsOf(kind); if (!els.length) return;
-      sw = { kind, x: e.touches[0].clientX, y: e.touches[0].clientY, dx: 0, on: false, els };
+      sw = { kind, x: e.touches[0].clientX, y: e.touches[0].clientY, dx: 0, on: false, els, ind: indOf(kind) };
     }, { passive: true });
     document.addEventListener('touchmove', (e) => {
       if (!sw) return;
@@ -2258,20 +2351,24 @@ header { transform: translateZ(0); backface-visibility: hidden; }
       else if (sw.kind === 'cal') { const b = calBtn(dir); ok = !!b && !b.disabled; }
       // Season: between the card tabs (Overview, Matches, Table); Matches: between days
       else { const btn = document.querySelector('#dbar [data-act="' + (dir > 0 ? 'next' : 'prev') + '"]'), si = LTABS.indexOf(st.ltab) + dir;
-        ok = view() === 'best' ? si >= 0 && si < LTABS.length : !!btn && !btn.disabled; }
+        const hi = HLK.indexOf(st.hlp) + dir;
+        ok = view() === 'best' ? si >= 0 && si < LTABS.length : view() === 'top' ? hi >= 0 && hi < HLK.length : !!btn && !btn.disabled; }
       sw.dx = dx; sw.ok = ok;
       if (moving()) sw.els.forEach((el) => { el.style.transform = 'translateX(' + (ok ? dx * 0.6 : dx / 6) + 'px)'; el.style.opacity = String(Math.max(0.5, 1 - Math.abs(dx) / 600)); });
+      // The indicator moves with the finger: a swipe across three quarters of the bar carries it one whole tab; at the ends it only gives a little
+      if (sw.ind) { const f = Math.max(-1, Math.min(1, -dx / (sw.ind.w * 0.75))); sw.ind.el.style.transform = indX(sw.ind.i + (ok ? f : f / 8)); }
     }, { passive: true });
     const end = () => {
       if (!sw) return; const s = sw; sw = null; if (!s.on) return;
       if (s.ok && Math.abs(s.dx) > (s.kind === 'cal' ? 40 : 60)) {
         const x = moving() ? s.dx * 0.6 : 0, dir = s.dx < 0 ? 1 : -1;
         s.els.forEach((el) => { el.style.transform = ''; el.style.opacity = ''; });
+        if (s.ind) indGo(s, s.ind.i + dir, 150);
         if (s.kind === 'pop') popGo(dir, x); else if (s.kind === 'cal') calStep(dir, x); else go(dir > 0 ? 'next' : 'prev', x);
-      } else reset(s.els);
+      } else { reset(s.els); if (s.ind) indGo(s, s.ind.i, 200); }
     };
     document.addEventListener('touchend', end);
-    document.addEventListener('touchcancel', () => { if (sw && sw.on) reset(sw.els); sw = null; });
+    document.addEventListener('touchcancel', () => { if (sw && sw.on) { reset(sw.els); if (sw.ind) indGo(sw, sw.ind.i, 200); } sw = null; });
   })();
   window.addEventListener('hashchange', () => { infoOpen = false; lMenu = false; if (hp) { hp = null; } pop = null; if (location.hash === '#outlook' || location.hash === '#week' || location.hash === '#matchweek') history.replaceState(null, '', '#day'); render(); anim(document.querySelector('#main .slide'), [{ opacity: 0 }, { opacity: 1 }], { duration: 200 }); });
   document.addEventListener('keydown', (e) => {
