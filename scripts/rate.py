@@ -3,7 +3,9 @@
 
 Usage
   python3 scripts/rate.py new.json > rated.json   # rate match objects (list) -> same list with "rt" and "w" filled in
-  python3 scripts/rate.py --check data/matches.json  # re-rate stored matches, report how many differ (no scores printed)
+  python3 scripts/rate.py --check data/matches.json  # re-rate stored matches, report how many differ (no scores printed);
+                                                     # matches without per-team figures (x, before 23 Nov 2026) can't be
+                                                     # re-rated and are counted separately
 
 Input: match objects as stored in data/matches.json, with "c" and "x" (per-team figures: gm, xg, bc, sot, sh, rc, ps, pm,
 dis, var, pos; x.derby). Optional "rep": "few" when only a match report described the chances (and said few / dull).
@@ -197,15 +199,18 @@ def rate(m):
 def main():
     if sys.argv[1:2] == ['--check']:
         ms = json.load(open(sys.argv[2]))['matches']
-        diff, n = [], 0
+        diff, n, skipped = [], 0, 0
         for m in ms:
             if m.get('rt') is None:
+                continue
+            if not m.get('x'):
+                skipped += 1
                 continue
             n += 1
             rt, w = rate(m)
             if rt != m['rt']:
                 diff.append((m['id'], m['rt'], rt, [e[0] for e in m['w']], [e[0] for e in w]))
-        print('rated:', n, 'differ:', len(diff))
+        print('checked:', n, 'differ:', len(diff), '| not checkable (no x):', skipped)
         for d in diff[:int(sys.argv[3]) if len(sys.argv) > 3 else 0]:
             print(d)
         return
