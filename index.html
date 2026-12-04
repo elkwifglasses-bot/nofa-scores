@@ -668,9 +668,11 @@ header { transform: translateZ(0); backface-visibility: hidden; }
    with a faint grey haze fading toward the name; on the first and last row of a card the line bends round the card's corner and fades
    out along its edge. Grey, so it doesn't compete with the rating colours. Team tables: on the left, where the name is. */
 .row.crow:has(.star), .trow:has(.star) { position: relative; }
-.row.crow:has(.hn .star), .trow:has(.star) { background: linear-gradient(90deg, rgba(var(--ui-rgb), .12) 0, rgba(var(--ui-rgb), 0) 100px); }
-.row.crow:has(.an .star) { background: linear-gradient(270deg, rgba(var(--ui-rgb), .12) 0, rgba(var(--ui-rgb), 0) 100px); }
-.row.crow:has(.star)::before, .trow:has(.star)::before { content: ''; position: absolute; top: 0; bottom: 0; width: 56px; border: 0 solid var(--ui); pointer-events: none; z-index: 1; }
+/* The tint is a layer on top of the row (flag, badge, name), not behind it (4 Dec 2026) */
+.row.crow:has(.star)::after, .trow:has(.star)::after { content: ''; position: absolute; inset: 0; pointer-events: none; z-index: 2; }
+.row.crow:has(.hn .star)::after, .trow:has(.star)::after { background: linear-gradient(90deg, rgba(var(--ui-rgb), .14) 0, rgba(var(--ui-rgb), 0) 100px); }
+.row.crow:has(.an .star)::after { background: linear-gradient(270deg, rgba(var(--ui-rgb), .14) 0, rgba(var(--ui-rgb), 0) 100px); }
+.row.crow:has(.star)::before, .trow:has(.star)::before { content: ''; position: absolute; top: 0; bottom: 0; width: 56px; border: 0 solid var(--ui); pointer-events: none; z-index: 3; }
 .row.crow:has(.hn .star)::before, .trow:has(.star)::before { left: 0; border-left-width: 3px; -webkit-mask-image: linear-gradient(90deg, #000 14px, transparent 56px); mask-image: linear-gradient(90deg, #000 14px, transparent 56px); }
 .row.crow:has(.an .star)::before { right: 0; border-right-width: 3px; -webkit-mask-image: linear-gradient(270deg, #000 14px, transparent 56px); mask-image: linear-gradient(270deg, #000 14px, transparent 56px); }
 .row.crow:first-child:has(.star)::before, .trow:first-child:has(.star)::before { border-top-width: 3px; }
@@ -679,8 +681,10 @@ header { transform: translateZ(0); backface-visibility: hidden; }
 .row.crow:last-child:has(.hn .star)::before, .trow:last-child:has(.star)::before { border-bottom-left-radius: 13px; }
 .row.crow:first-child:has(.an .star)::before { border-top-right-radius: 13px; }
 .row.crow:last-child:has(.an .star)::before { border-bottom-right-radius: 13px; }
-.favwrap .row.crow:has(.star), .tpop .row.crow:has(.star), .favwrap .trow:has(.star), .tpop .trow:has(.star) { background: none; }
-.favwrap .row.crow:has(.star)::before, .tpop .row.crow:has(.star)::before, .favwrap .trow:has(.star)::before, .tpop .trow:has(.star)::before { content: none; }
+/* Favourites tab: every row is one of your teams, so no highlight there. Team and league windows do show it (4 Dec 2026);
+   there each match sits in its own block, so the line stays straight instead of bending round a corner */
+.favwrap .row.crow:has(.star)::after, .favwrap .trow:has(.star)::after, .favwrap .row.crow:has(.star)::before, .favwrap .trow:has(.star)::before { content: none; }
+.tpop .tmr .row.crow:has(.star)::before { border-top-width: 0; border-bottom-width: 0; border-radius: 0; }
 .calp .cleg i.td { width: 9px; height: 9px; border-radius: 3px; background: transparent; box-shadow: inset 0 0 0 1.5px #6A7279; }
 .bellp { padding: 14px; }
 .bellp .nh { display: flex; gap: 12px; align-items: center; }
