@@ -715,7 +715,7 @@ header { transform: translateZ(0); backface-visibility: hidden; }
 .optp button.sch[aria-pressed="true"] { background: #23282D; border-color: var(--btn-line); color: var(--fg); }
 .optp .sch .sw { display: inline-flex; gap: 3px; flex: none; }
 .optp .sch .sw i { width: 15px; height: 15px; border-radius: 4px; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .12); }
-.optp .sch .sw .g { background: var(--accent); } .optp .sch .sw .w { background: var(--tr); } .optp .sch .sw .b { background: var(--green-top); } .optp .sch .sw .u { background: var(--ui); }
+.optp .sch .sw .g { background: var(--accent); } .optp .sch .sw .w { background: var(--tr); } .optp .sch .sw .u { background: var(--ui); }
 .optp .sch .ck { margin-left: auto; width: 16px; color: var(--accent); font-weight: 700; text-align: center; }
 .search { display: flex; align-items: center; gap: 10px; background: var(--surface); border: 1px solid #3A4046; border-radius: 12px; height: 46px; padding: 0 6px 0 12px; color: var(--muted); }
 .search:focus-within { border-color: var(--accent); }
@@ -1814,7 +1814,7 @@ header { transform: translateZ(0); backface-visibility: hidden; }
   }
   const optHtml = () => { const cur = curScheme();
     return '<b>Options</b><div class="oh">Colours</div><div class="schs" role="group" aria-label="Colour scheme">' + SCHEMES.map(([k, l]) =>
-      '<button type="button" class="sch" data-act="scheme" data-id="' + k + '" aria-pressed="' + (k === cur) + '"><span class="sw" data-scheme="' + k + '" aria-hidden="true"><i class="g"></i><i class="w"></i><i class="b"></i><i class="u"></i></span>' + l +
+      '<button type="button" class="sch" data-act="scheme" data-id="' + k + '" aria-pressed="' + (k === cur) + '"><span class="sw" data-scheme="' + k + '" aria-hidden="true"><i class="g"></i><i class="w"></i><i class="u"></i></span>' + l +
       '<span class="ck" aria-hidden="true">' + (k === cur ? '✓' : '') + '</span></button>').join('') + '</div>'; };
   function renderHp() {
     const box = document.getElementById('hpop');
