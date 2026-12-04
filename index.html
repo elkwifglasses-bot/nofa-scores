@@ -235,9 +235,6 @@ button.ghost[aria-expanded="true"] .chev { transform: rotate(180deg); }
 /* Match window (#41): the prediction above the summary */
 .mpred { display: flex; align-items: center; justify-content: center; gap: 12px; margin: 6px 0 4px; }
 .mpred .chip { min-width: 44px; }
-.mpred > span:last-child { text-align: left; line-height: 1.3; }
-.mpred b { display: block; font-size: 14px; color: var(--fg); }
-.mpred i { font-style: normal; font-size: 12.5px; color: var(--muted); }
 .mpsep { height: 1px; background: var(--divider); margin: 12px 0; }
 .favteam { display: flex; flex-direction: column; gap: 10px; background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 14px 14px 14px; }
 .favteam .card { background: var(--inset); }
@@ -1903,9 +1900,9 @@ header { transform: translateZ(0); backface-visibility: hidden; }
     const tab = (k, act, ic, label, dis) => '<button type="button" class="mbtn" data-act="' + act + '" aria-pressed="' + (mMode === k) + '"' + (dis ? ' disabled title="No summary for this match"' : '') + '>' + ic + '<span>' + label + '</span></button>';
     const hlBtn = link ? '<a class="mbtn" href="' + esc(link) + '" target="_blank" rel="noopener" aria-label="Highlights on YouTube" title="Highlights on YouTube">' + ICON.play + '<span>Highlights</span></a>'
       : '<span class="mbtn off" role="img" aria-label="No highlights link" title="No highlights available for the ' + esc(C[m.c]) + '">' + ICON.noplay + '<span>Highlights</span></span>';
-    // Prediction (#41): the predicted box and how close it came (accurate within 0.5, fairly accurate up to 1.0, inaccurate beyond)
-    const pb = predBefore(m), off = pb ? Math.round(Math.abs(m.rt - pb.hv) * 10) / 10 : 0;
-    const predSec = pb ? '<div class="msh">Prediction</div><div class="mpred">' + predChip(pb.hv) + '<span><b>' + (off <= 0.5 ? 'Accurate prediction' : off <= 1 ? 'Fairly accurate' : 'Inaccurate prediction') + '</b><i>' + off.toFixed(1) + ' off</i></span></div><div class="mpsep" role="presentation"></div>' : '';
+    // Prediction (#41): just the predicted box, no verdict text next to it (4 Dec 2026)
+    const pb = predBefore(m);
+    const predSec = pb ? '<div class="msh">Prediction</div><div class="mpred">' + predChip(pb.hv) + '</div><div class="mpsep" role="presentation"></div>' : '';
     const sumBox = () => '<div class="panel msum" data-p="sum">' + predSec + '<div class="msh">Summary</div><p>' + esc(m.sum) + '</p></div>';
     box.innerHTML = '<div class="mdim2" data-mclose="1"></div><div class="mwrap"><div class="mcard" role="dialog" aria-modal="true" aria-label="' + esc(name(m.h) + ' vs ' + name(m.a)) + '">' +
       '<button type="button" class="mx" data-act="mclose" aria-label="Close">✕</button>' +
