@@ -681,10 +681,10 @@ header { transform: translateZ(0); backface-visibility: hidden; }
 .row.crow:last-child:has(.hn .star)::before, .trow:last-child:has(.star)::before { border-bottom-left-radius: 13px; }
 .row.crow:first-child:has(.an .star)::before { border-top-right-radius: 13px; }
 .row.crow:last-child:has(.an .star)::before { border-bottom-right-radius: 13px; }
-/* Favourites tab: every row is one of your teams, so no highlight there. Team and league windows do show it (4 Dec 2026);
-   there each match sits in its own block, so the line stays straight instead of bending round a corner */
-.favwrap .row.crow:has(.star)::after, .favwrap .trow:has(.star)::after, .favwrap .row.crow:has(.star)::before, .favwrap .trow:has(.star)::before { content: none; }
-.tpop .tmr .row.crow:has(.star)::before { border-top-width: 0; border-bottom-width: 0; border-radius: 0; }
+/* No highlight in the Favourites tab (every row is one of your teams) or in the team window's match lists (too much, 4 Dec 2026);
+   the league view keeps it */
+.favwrap .row.crow:has(.star)::after, .favwrap .trow:has(.star)::after, .favwrap .row.crow:has(.star)::before, .favwrap .trow:has(.star)::before,
+.tpop .tmr .row.crow:has(.star)::after, .tpop .tmr .row.crow:has(.star)::before, .tpop .trow:has(.star)::after, .tpop .trow:has(.star)::before { content: none; }
 .calp .cleg i.td { width: 9px; height: 9px; border-radius: 3px; background: transparent; box-shadow: inset 0 0 0 1.5px #6A7279; }
 .bellp { padding: 14px; }
 .bellp .nh { display: flex; gap: 12px; align-items: center; }

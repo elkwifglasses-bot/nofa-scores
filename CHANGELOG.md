@@ -12,7 +12,7 @@ This file records how the app was built: one entry per day, newest first, with t
 - **Accent colour:** every scheme has a third colour, kept apart from the rating colours, for the selected tab, the stars of your teams (also in the Favourites tab and the calendar) and the edge line on their match rows. Grey for Pitch, coral for Golden boot.
 - Options shows each scheme as three rounded boxes – good, weak and accent – next to its name; the "More options are coming" line is gone.
 - Calendar: no "Tap a day to see it" hint. Match window: no league positions under the team names.
-- Favourite highlight: the fade now lies on top of the row (flag, badge, name), and it also shows in the team and league windows.
+- Favourite highlight: the fade now lies on top of the row (flag, badge, name), and it also shows in the league view (not in the team window, where it was too much).
 
 ---
 
