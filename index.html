@@ -682,7 +682,6 @@ header { transform: translateZ(0); backface-visibility: hidden; }
 .favwrap .row.crow:has(.star), .tpop .row.crow:has(.star), .favwrap .trow:has(.star), .tpop .trow:has(.star) { background: none; }
 .favwrap .row.crow:has(.star)::before, .tpop .row.crow:has(.star)::before, .favwrap .trow:has(.star)::before, .tpop .trow:has(.star)::before { content: none; }
 .calp .cleg i.td { width: 9px; height: 9px; border-radius: 3px; background: transparent; box-shadow: inset 0 0 0 1.5px #6A7279; }
-.calp .cnote { margin-top: 8px; text-align: center; font-size: 12px; color: #C9CED3; background: #23282D; border-radius: 8px; padding: 6px; }
 .bellp { padding: 14px; }
 .bellp .nh { display: flex; gap: 12px; align-items: center; }
 .bellp .nh b { font: 600 15px var(--display); }
@@ -714,13 +713,10 @@ header { transform: translateZ(0); backface-visibility: hidden; }
 .optp button.sch { justify-content: flex-start; gap: 10px; width: 100%; min-height: 40px; padding: 0 8px; background: transparent; border-color: transparent; color: var(--fg); font: 500 13.5px var(--text); text-align: left; }
 .optp button.sch:hover { background: var(--btn-hover); }
 .optp button.sch[aria-pressed="true"] { background: #23282D; border-color: var(--btn-line); color: var(--fg); }
-/* Scheme swatch: a tiny app screen (top bar with the accent underline, then a good and a weak rating box) */
-.optp .sch .sw { position: relative; flex: none; width: 46px; height: 30px; border-radius: 7px; overflow: hidden; background: #101316; box-shadow: inset 0 0 0 1px #353B41; }
-.optp .sch .sw .bar { position: absolute; left: 0; right: 0; top: 0; height: 10px; background: var(--green-top); border-bottom: 2px solid var(--ui); }
-.optp .sch .sw .g, .optp .sch .sw .w { position: absolute; bottom: 5px; width: 15px; height: 10px; border-radius: 3px; }
-.optp .sch .sw .g { left: 6px; background: var(--accent); } .optp .sch .sw .w { right: 6px; background: var(--tr); }
+.optp .sch .sw { display: inline-flex; gap: 3px; flex: none; }
+.optp .sch .sw i { width: 15px; height: 15px; border-radius: 4px; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .12); }
+.optp .sch .sw .g { background: var(--accent); } .optp .sch .sw .w { background: var(--tr); } .optp .sch .sw .b { background: var(--green-top); } .optp .sch .sw .u { background: var(--ui); }
 .optp .sch .ck { margin-left: auto; width: 16px; color: var(--accent); font-weight: 700; text-align: center; }
-.optp .soon { margin-top: 10px; color: var(--muted); font-size: 12px; line-height: 1.45; }
 .search { display: flex; align-items: center; gap: 10px; background: var(--surface); border: 1px solid #3A4046; border-radius: 12px; height: 46px; padding: 0 6px 0 12px; color: var(--muted); }
 .search:focus-within { border-color: var(--accent); }
 .search input { flex: 1; min-width: 0; height: 100%; background: transparent; border: 0; outline: 0; color: var(--fg); font: 400 15px var(--text); }
@@ -1157,7 +1153,6 @@ header { transform: translateZ(0); backface-visibility: hidden; }
   const predOf = (m) => PRED.get(m.id);
 
   // ---- Opened match: factors per team (with the score) and the rating breakdown ----
-  const ord = (n) => n + (n % 100 >= 11 && n % 100 <= 13 ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10] || 'th');
   const mins = (a) => (a || []).map((t) => { const g = String(t).match(/^(\d+(?:\+\d+)?)\s*(p|pen|og)?$/i); return g ? g[1] + '′' + (g[2] ? (/^og$/i.test(g[2]) ? ' (og)' : ' (pen)') : '') : String(t); }).join(' · ');
   function factsBox(m) {
     const x = m.x || {}, H = x.h || {}, A = x.a || {}, g = goalsOf(m.s);
@@ -1795,7 +1790,6 @@ header { transform: translateZ(0); backface-visibility: hidden; }
     }
     h += '</div></div>';
     h += '<div class="cleg"><span><i></i>rated</span><span><i class="fx"></i>to come</span>' + '<span><i class="td"></i>today</span>' + (FAV.size ? '<span><i class="fv">★</i>your teams</span>' : '') + '</div>';
-    h += '<div class="cnote">' + 'Tap a day to see it' + '</div>';
     return h;
   }
   // Calendar (#56): a tap shows that day behind the calendar, which stays open (a tap outside it or Escape closes it)
@@ -1820,9 +1814,8 @@ header { transform: translateZ(0); backface-visibility: hidden; }
   }
   const optHtml = () => { const cur = curScheme();
     return '<b>Options</b><div class="oh">Colours</div><div class="schs" role="group" aria-label="Colour scheme">' + SCHEMES.map(([k, l]) =>
-      '<button type="button" class="sch" data-act="scheme" data-id="' + k + '" aria-pressed="' + (k === cur) + '"><span class="sw" data-scheme="' + k + '" aria-hidden="true"><i class="bar"></i><i class="g"></i><i class="w"></i></span>' + l +
-      '<span class="ck" aria-hidden="true">' + (k === cur ? '✓' : '') + '</span></button>').join('') + '</div>' +
-      '<div class="soon">More options are coming.</div>'; };
+      '<button type="button" class="sch" data-act="scheme" data-id="' + k + '" aria-pressed="' + (k === cur) + '"><span class="sw" data-scheme="' + k + '" aria-hidden="true"><i class="g"></i><i class="w"></i><i class="b"></i><i class="u"></i></span>' + l +
+      '<span class="ck" aria-hidden="true">' + (k === cur ? '✓' : '') + '</span></button>').join('') + '</div>'; };
   function renderHp() {
     const box = document.getElementById('hpop');
     document.querySelectorAll('[data-act="bell"],[data-act="hinfo"],[data-act="cal"],[data-act="options"]').forEach((b) => b.setAttribute('aria-expanded', String(hp === (b.dataset.act === 'options' ? 'opt' : b.dataset.act))));
@@ -1905,7 +1898,7 @@ header { transform: translateZ(0); backface-visibility: hidden; }
     if (m.rt == null) { renderPredMatch(box, m); return; }
     const x = m.x || {}, link = m.q ? 'https://www.youtube.com/results?search_query=' + encodeURIComponent(m.q).replace(/%2B/g, '+') : '', mScore = mMode === 'score';
     // Tapping a team (name or letter circle) opens its team window
-    const team = (n, t, after) => '<button type="button" class="mtm" data-act="mteam" data-id="' + esc('m|' + m.c + '|' + n) + '" aria-label="' + esc(name(n)) + ': all matches" title="' + esc(name(n)) + ': all matches"><span class="crest" aria-hidden="true">' + badge(m.c, n, 46) + '</span><b>' + nm(n, after) + '</b>' + (t && t.pos ? '<i>' + ord(t.pos) + '</i>' : '') + '</button>';
+    const team = (n, t, after) => '<button type="button" class="mtm" data-act="mteam" data-id="' + esc('m|' + m.c + '|' + n) + '" aria-label="' + esc(name(n)) + ': all matches" title="' + esc(name(n)) + ': all matches"><span class="crest" aria-hidden="true">' + badge(m.c, n, 46) + '</span><b>' + nm(n, after) + '</b>' + '</button>';
     const mid = mScore
       ? '<span class="chip mscore" title="Score">' + esc(String(m.s).replace(/\s*[–-]\s*/, '–')) + '</span><span class="lbl">score</span>'
       : '<span class="chip mrt ' + tier(m.rt) + '">' + m.rt.toFixed(1) + '</span><span class="lbl">rating</span>';
