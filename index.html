@@ -5,10 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>nofa scores</title>
 <meta name="description" content="Spoiler-free watchability ratings for football matches.">
-<meta name="theme-color" content="#0B1F17">
+<meta name="theme-color" content="#262A2F">
 <script>
   // Colour scheme chosen in Options (stored on this device); applied before the page draws so nothing flashes
-  try { var sc = localStorage.getItem('nofa-scheme'), tc = { gold: '#0E1326', teal: '#1B1236', amber: '#0A2228' };
+  try { var sc = localStorage.getItem('nofa-scheme'), tc = { gold: '#0E1326', aurora: '#0E2A2E', kickoff: '#1C1E44', dawn: '#2A1A2A', forest: '#0E2418' };
     if (tc[sc]) { document.documentElement.setAttribute('data-scheme', sc); document.querySelector('meta[name="theme-color"]').setAttribute('content', tc[sc]); } } catch (e) {}
 </script>
 <link rel="manifest" href="manifest.webmanifest">
@@ -36,17 +36,27 @@
   color-scheme: dark;
 }
 /* Colour schemes (Options → Colours): background, cards and greys stay; every coloured element reads these values.
-   Any element with data-scheme gets that scheme's values (the Options previews use this); the page uses <html data-scheme>. */
+   Any element with data-scheme gets that scheme's values (the Options previews use this); the page uses <html data-scheme>.
+   --accent = the "good" end and the logo, --tr / --tw = the weak end, --green-top = the top section, --ui = the third colour for
+   the selected tab and favourites (4 Dec 2026). */
+/* Pitch: classic green → red on a mid-grey top section, grey for tab and favourites */
 :root, [data-scheme="green"] { --accent: #4ADE9B; --accent-ink: #06281A; --accent-rgb: 74, 222, 155; --t2: #1D4B37; --t2-ink: #D3F7E6; --t2-line: #3FA478; --t2-soft: #8FD9B6; --t2-text: #7FCBA5; --t2-pred-bg: rgba(29, 75, 55, 0.35); --t2-pred-line: #2F7A57;
-  --tr: #F0606A; --tr-ink: #2B0709; --tr-bd: #F0606A; --tr-ring: transparent; --tr-text: #F0606A; --tw: #4F2227; --tw-ink: #FBDADD; --tw-line: #A8434C; --tw-soft: #F2A3A9; --green-top: #0B1F17; --top-line: #12301F; --top-sep: #1D4231; --top-sub: #8FB5A2; }
-/* Gold → periwinkle on navy (3 Dec 2026): warm gold for the good end, a soft periwinkle blue for the poor end, and a deep navy top section */
+  --tr: #F0606A; --tr-ink: #2B0709; --tr-bd: #F0606A; --tr-ring: transparent; --tr-text: #F0606A; --tw: #4F2227; --tw-ink: #FBDADD; --tw-line: #A8434C; --tw-soft: #F2A3A9; --green-top: #262A2F; --top-line: #31363C; --top-sep: #3E444B; --top-sub: #AEB6BE; --ui: #C3CAD1; --ui-rgb: 195, 202, 209; }
+/* Golden boot: gold → periwinkle on navy, coral for tab and favourites */
 [data-scheme="gold"] { --accent: #FFC94D; --accent-ink: #2B1F00; --accent-rgb: 255, 201, 77; --t2: #4D3B10; --t2-ink: #FFEBB8; --t2-line: #C29A33; --t2-soft: #EBC56A; --t2-text: #E8C26A; --t2-pred-bg: rgba(77, 59, 16, 0.35); --t2-pred-line: #8C6B1F;
-  --tr: #8EA2FF; --tr-ink: #0B1240; --tr-bd: #8EA2FF; --tr-ring: transparent; --tr-text: #8EA2FF; --tw: #262C5A; --tw-ink: #DCE1FF; --tw-line: #5B68D1; --tw-soft: #B3BDFF; --green-top: #0E1326; --top-line: #19203A; --top-sep: #252E50; --top-sub: #9DA6C8; }
-/* Teal on a deep blue-violet top section, amber on deep petrol (3 Dec 2026): a bright logo on a deep, cool header; green keeps its own */
-[data-scheme="teal"] { --accent: #3DD6C6; --accent-ink: #042825; --accent-rgb: 61, 214, 198; --t2: #17474A; --t2-ink: #CDF5F0; --t2-line: #36B3A8; --t2-soft: #8FE3DA; --t2-text: #7FD3CA; --t2-pred-bg: rgba(23, 71, 74, 0.35); --t2-pred-line: #2A7F78;
-  --tr: #FF9A4D; --tr-ink: #2E1503; --tr-bd: #FF9A4D; --tr-ring: transparent; --tr-text: #FF9A4D; --tw: #4F2E14; --tw-ink: #FFE2CB; --tw-line: #C06A2A; --tw-soft: #FFC08F; --green-top: #1B1236; --top-line: #2A1C50; --top-sep: #362462; --top-sub: #AC9ED0; }
-[data-scheme="amber"] { --accent: #FFB347; --accent-ink: #2E1A02; --accent-rgb: 255, 179, 71; --t2: #4E3417; --t2-ink: #FBE2C2; --t2-line: #C77D2E; --t2-soft: #F0BE7E; --t2-text: #E8B57A; --t2-pred-bg: rgba(78, 52, 23, 0.35); --t2-pred-line: #8F5B22;
-  --tr: #E0569B; --tr-ink: #2E0718; --tr-bd: #E0569B; --tr-ring: transparent; --tr-text: #E0569B; --tw: #4E1D36; --tw-ink: #FADBEA; --tw-line: #B03E77; --tw-soft: #EE9CC4; --green-top: #0A2228; --top-line: #12343C; --top-sep: #18414B; --top-sub: #8FB2B9; }
+  --tr: #8EA2FF; --tr-ink: #0B1240; --tr-bd: #8EA2FF; --tr-ring: transparent; --tr-text: #8EA2FF; --tw: #262C5A; --tw-ink: #DCE1FF; --tw-line: #5B68D1; --tw-soft: #B3BDFF; --green-top: #0E1326; --top-line: #19203A; --top-sep: #252E50; --top-sub: #9DA6C8; --ui: #FF7F6E; --ui-rgb: 255, 127, 110; }
+/* Floodlights (Arctic aurora): mint → electric blue on deep teal, pale mint for tab and favourites */
+[data-scheme="aurora"] { --accent: #5CF2B0; --accent-ink: #0E241A; --accent-rgb: 92, 242, 176; --t2: #285444; --t2-ink: #D6FCEB; --t2-line: #46B083; --t2-soft: #95F7CC; --t2-text: #85F5C4; --t2-pred-bg: rgba(40, 84, 68, 0.35); --t2-pred-line: #388465;
+  --tr: #4A72FF; --tr-ink: #0B1126; --tr-bd: #4A72FF; --tr-ring: transparent; --tr-text: #4A72FF; --tw: #24325F; --tw-ink: #D2DCFF; --tw-line: #3A57BA; --tw-soft: #89A3FF; --green-top: #0E2A2E; --top-line: #1C373B; --top-sep: #2B4447; --top-sub: #9FAAAB; --ui: #A8F5D8; --ui-rgb: 168, 245, 216; }
+/* Kick-off (Beginnings): candy pink → blue on dusk indigo, lilac for tab and favourites */
+[data-scheme="kickoff"] { --accent: #FFA8D8; --accent-ink: #261920; --accent-rgb: 255, 168, 216; --t2: #56404F; --t2-ink: #FFE9F5; --t2-line: #B87C9F; --t2-soft: #FFC6E6; --t2-text: #FFBEE2; --t2-pred-bg: rgba(86, 64, 79, 0.35); --t2-pred-line: #8A6079;
+  --tr: #2E8BFF; --tr-ink: #071526; --tr-bd: #2E8BFF; --tr-ring: transparent; --tr-text: #2E8BFF; --tw: #1C3A5F; --tw-ink: #CBE2FF; --tw-line: #2668BA; --tw-soft: #77B4FF; --green-top: #1C1E44; --top-line: #2A2C4F; --top-sep: #37395A; --top-sub: #A4A5B4; --ui: #E3A8FF; --ui-rgb: 227, 168, 255; }
+/* Sunday league (Valley dawn): amber → sky blue on dusky plum, soft pink for tab and favourites */
+[data-scheme="dawn"] { --accent: #FFB84D; --accent-ink: #261C0C; --accent-rgb: 255, 184, 77; --t2: #564428; --t2-ink: #FFEDD2; --t2-line: #B8883E; --t2-soft: #FFD18B; --t2-text: #FFCA7A; --t2-pred-bg: rgba(86, 68, 40, 0.35); --t2-pred-line: #8A6834;
+  --tr: #4FC3F7; --tr-ink: #0C1D25; --tr-bd: #4FC3F7; --tr-ring: transparent; --tr-text: #4FC3F7; --tw: #264B5C; --tw-ink: #D3F0FD; --tw-line: #3D8FB5; --tw-soft: #8DD8FA; --green-top: #2A1A2A; --top-line: #372837; --top-sep: #443544; --top-sub: #AAA3AA; --ui: #FFC0C8; --ui-rgb: 255, 192, 200; }
+/* Grassroots (Forest adventure): lime → blue on deep forest, cyan for tab and favourites */
+[data-scheme="forest"] { --accent: #7CFF2E; --accent-ink: #132607; --accent-rgb: 124, 255, 46; --t2: #315820; --t2-ink: #DEFFCB; --t2-line: #5DB928; --t2-soft: #AAFF77; --t2-text: #9DFF62; --t2-pred-bg: rgba(49, 88, 32, 0.35); --t2-pred-line: #488B24;
+  --tr: #2A72FF; --tr-ink: #061126; --tr-bd: #2A72FF; --tr-ring: transparent; --tr-text: #2A72FF; --tw: #1B325F; --tw-ink: #CADCFF; --tw-line: #2357BA; --tw-soft: #75A3FF; --green-top: #0E2418; --top-line: #1C3126; --top-sep: #2B3E34; --top-sub: #9FA7A3; --ui: #1FCFFF; --ui-rgb: 31, 207, 255; }
 * { box-sizing: border-box; -webkit-tap-highlight-color: rgba(var(--accent-rgb), .16); }
 html, body { overscroll-behavior-x: none; }
 body { margin: 0; background: var(--bg); color: var(--fg); font: 15px/1.5 var(--text); }
@@ -405,7 +415,7 @@ a.hl:hover { color: var(--fg); }
 .ttab .thead .tsort .arr { font-size: 7px; line-height: 1; }
 .ttab .thead .tsort.c .arr { position: absolute; right: -1px; top: 50%; transform: translateY(-50%); }
 
-.star { color: inherit; }
+.star { color: var(--ui); }
 /* Match popup: scoreboard card between the top section and the tab bar; its bottom edge stays put and it grows upward to fit */
 .mdim2 { position: fixed; inset: 0; z-index: 44; background: rgba(0, 0, 0, .62); -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); touch-action: none; }
 .mwrap { position: fixed; z-index: 45; left: 0; right: 0; display: flex; align-items: flex-end; justify-content: center; padding: 0 max(18px, env(safe-area-inset-left, 0px)); pointer-events: none; }
@@ -597,7 +607,7 @@ header { transform: translateZ(0); backface-visibility: hidden; }
 .tabbar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 22; display: grid; grid-template-columns: repeat(5, 1fr); padding-inline: max(0px, calc((100vw - 760px) / 2)); background: #0C0E10; border-top: 1px solid var(--divider); padding-bottom: env(safe-area-inset-bottom, 0px); }
 .tabbar > a, .tabbar > button { height: 62px; min-height: 62px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; color: #7B838A; text-decoration: none; font: 500 11.5px var(--text); background: transparent; border: 0; border-radius: 0; padding: 0; }
 .tabbar svg { width: 22px; height: 22px; }
-.tabbar [aria-current="page"] { color: var(--accent); font-weight: 600; }
+.tabbar [aria-current="page"] { color: var(--ui); font-weight: 600; }
 /* Hover only with a real pointer: on a phone a tapped tab keeps :hover, which used to turn the selected tab white */
 @media (hover: hover) { .tabbar > *:not([aria-current="page"]):hover { color: var(--fg); } }
 /* Pop-overs of the top section and the tab bar (same look as the ⓘ bubble) */
@@ -649,18 +659,18 @@ header { transform: translateZ(0); backface-visibility: hidden; }
 .calp .cleg { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; font-size: 11.5px; color: var(--muted); margin-top: 8px; }
 .calp .cleg i { display: inline-block; width: 6px; height: 6px; border-radius: 50%; margin-right: 5px; vertical-align: 1px; background: var(--accent); }
 .calp .cleg i.fx { background: transparent; box-shadow: inset 0 0 0 1px var(--accent); }
-.calp .cleg i.fv { width: auto; height: auto; border-radius: 0; background: none; color: var(--accent); font-style: normal; font-size: 11px; line-height: 1; vertical-align: 0; margin-right: 4px; }
+.calp .cleg i.fv { width: auto; height: auto; border-radius: 0; background: none; color: var(--ui); font-style: normal; font-size: 11px; line-height: 1; vertical-align: 0; margin-right: 4px; }
 /* Days your teams play: a ★ in the scheme colour under the day number, in place of the dot (dark on the selected day) */
-.calp .c.fav::after { content: '★'; position: absolute; bottom: 1px; left: 0; right: 0; width: auto; height: auto; margin: 0; border-radius: 0; background: none !important; box-shadow: none !important; font-size: 10px; line-height: 1; color: var(--accent); }
+.calp .c.fav::after { content: '★'; position: absolute; bottom: 1px; left: 0; right: 0; width: auto; height: auto; margin: 0; border-radius: 0; background: none !important; box-shadow: none !important; font-size: 10px; line-height: 1; color: var(--ui); }
 .calp .c.fav.sel::after { color: var(--accent-ink); }
 .calp .c.fav:disabled::after { opacity: .35; }
 /* Favourite matches in a list (not in the Favourites tab or the team window, where every row is one): a grey line on your team's side
    with a faint grey haze fading toward the name; on the first and last row of a card the line bends round the card's corner and fades
    out along its edge. Grey, so it doesn't compete with the rating colours. Team tables: on the left, where the name is. */
 .row.crow:has(.star), .trow:has(.star) { position: relative; }
-.row.crow:has(.hn .star), .trow:has(.star) { background: linear-gradient(90deg, rgba(255, 255, 255, .07) 0, rgba(255, 255, 255, 0) 100px); }
-.row.crow:has(.an .star) { background: linear-gradient(270deg, rgba(255, 255, 255, .07) 0, rgba(255, 255, 255, 0) 100px); }
-.row.crow:has(.star)::before, .trow:has(.star)::before { content: ''; position: absolute; top: 0; bottom: 0; width: 56px; border: 0 solid #8A939B; pointer-events: none; z-index: 1; }
+.row.crow:has(.hn .star), .trow:has(.star) { background: linear-gradient(90deg, rgba(var(--ui-rgb), .12) 0, rgba(var(--ui-rgb), 0) 100px); }
+.row.crow:has(.an .star) { background: linear-gradient(270deg, rgba(var(--ui-rgb), .12) 0, rgba(var(--ui-rgb), 0) 100px); }
+.row.crow:has(.star)::before, .trow:has(.star)::before { content: ''; position: absolute; top: 0; bottom: 0; width: 56px; border: 0 solid var(--ui); pointer-events: none; z-index: 1; }
 .row.crow:has(.hn .star)::before, .trow:has(.star)::before { left: 0; border-left-width: 3px; -webkit-mask-image: linear-gradient(90deg, #000 14px, transparent 56px); mask-image: linear-gradient(90deg, #000 14px, transparent 56px); }
 .row.crow:has(.an .star)::before { right: 0; border-right-width: 3px; -webkit-mask-image: linear-gradient(270deg, #000 14px, transparent 56px); mask-image: linear-gradient(270deg, #000 14px, transparent 56px); }
 .row.crow:first-child:has(.star)::before, .trow:first-child:has(.star)::before { border-top-width: 3px; }
@@ -672,7 +682,6 @@ header { transform: translateZ(0); backface-visibility: hidden; }
 .favwrap .row.crow:has(.star), .tpop .row.crow:has(.star), .favwrap .trow:has(.star), .tpop .trow:has(.star) { background: none; }
 .favwrap .row.crow:has(.star)::before, .tpop .row.crow:has(.star)::before, .favwrap .trow:has(.star)::before, .tpop .trow:has(.star)::before { content: none; }
 .calp .cleg i.td { width: 9px; height: 9px; border-radius: 3px; background: transparent; box-shadow: inset 0 0 0 1.5px #6A7279; }
-.calp .cnote { margin-top: 8px; text-align: center; font-size: 12px; color: #C9CED3; background: #23282D; border-radius: 8px; padding: 6px; }
 .bellp { padding: 14px; }
 .bellp .nh { display: flex; gap: 12px; align-items: center; }
 .bellp .nh b { font: 600 15px var(--display); }
@@ -705,10 +714,9 @@ header { transform: translateZ(0); backface-visibility: hidden; }
 .optp button.sch:hover { background: var(--btn-hover); }
 .optp button.sch[aria-pressed="true"] { background: #23282D; border-color: var(--btn-line); color: var(--fg); }
 .optp .sch .sw { display: inline-flex; gap: 3px; flex: none; }
-.optp .sch .sw i { width: 15px; height: 15px; border-radius: 4px; }
-.optp .sch .sw i.t3 { box-shadow: inset 0 0 0 1px #3A4046; }
+.optp .sch .sw i { width: 15px; height: 15px; border-radius: 4px; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .12); }
+.optp .sch .sw .g { background: var(--accent); } .optp .sch .sw .w { background: var(--tr); } .optp .sch .sw .u { background: var(--ui); }
 .optp .sch .ck { margin-left: auto; width: 16px; color: var(--accent); font-weight: 700; text-align: center; }
-.optp .soon { margin-top: 10px; color: var(--muted); font-size: 12px; line-height: 1.45; }
 .search { display: flex; align-items: center; gap: 10px; background: var(--surface); border: 1px solid #3A4046; border-radius: 12px; height: 46px; padding: 0 6px 0 12px; color: var(--muted); }
 .search:focus-within { border-color: var(--accent); }
 .search input { flex: 1; min-width: 0; height: 100%; background: transparent; border: 0; outline: 0; color: var(--fg); font: 400 15px var(--text); }
@@ -720,7 +728,7 @@ header { transform: translateZ(0); backface-visibility: hidden; }
 .frow .fl2 { margin-left: auto; font-size: 12px; color: var(--muted); white-space: nowrap; }
 .frow .flag { width: 16px; height: 11px; border-radius: 2px; }
 .fstar { width: 44px; height: 44px; min-height: 44px; padding: 0; border: 0; background: transparent; font-size: 20px; color: #5F676E; }
-.fstar[aria-pressed="true"] { color: #F5C451; background: transparent; }
+.fstar[aria-pressed="true"] { color: var(--ui); background: transparent; }
 .fstar:hover { background: rgba(255, 255, 255, .05); }
 .favwrap { display: flex; flex-direction: column; gap: var(--gap-block); }
 .fsec { display: flex; flex-direction: column; gap: var(--gap-inner); }
@@ -1145,7 +1153,6 @@ header { transform: translateZ(0); backface-visibility: hidden; }
   const predOf = (m) => PRED.get(m.id);
 
   // ---- Opened match: factors per team (with the score) and the rating breakdown ----
-  const ord = (n) => n + (n % 100 >= 11 && n % 100 <= 13 ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10] || 'th');
   const mins = (a) => (a || []).map((t) => { const g = String(t).match(/^(\d+(?:\+\d+)?)\s*(p|pen|og)?$/i); return g ? g[1] + '′' + (g[2] ? (/^og$/i.test(g[2]) ? ' (og)' : ' (pen)') : '') : String(t); }).join(' · ');
   function factsBox(m) {
     const x = m.x || {}, H = x.h || {}, A = x.a || {}, g = goalsOf(m.s);
@@ -1783,7 +1790,6 @@ header { transform: translateZ(0); backface-visibility: hidden; }
     }
     h += '</div></div>';
     h += '<div class="cleg"><span><i></i>rated</span><span><i class="fx"></i>to come</span>' + '<span><i class="td"></i>today</span>' + (FAV.size ? '<span><i class="fv">★</i>your teams</span>' : '') + '</div>';
-    h += '<div class="cnote">' + 'Tap a day to see it' + '</div>';
     return h;
   }
   // Calendar (#56): a tap shows that day behind the calendar, which stays open (a tap outside it or Escape closes it)
@@ -1797,8 +1803,8 @@ header { transform: translateZ(0); backface-visibility: hidden; }
   }
 
   // ---- Options: colour schemes (stored on this device; the <head> script applies it before the page draws) ----
-  const SCHEMES = [['green', 'Green → red'], ['gold', 'Gold → periwinkle'], ['teal', 'Teal → orange'], ['amber', 'Amber → magenta']];
-  const SCHEME_TOP = { green: '#0B1F17', gold: '#0E1326', teal: '#1B1236', amber: '#0A2228' };
+  const SCHEMES = [['green', 'Pitch'], ['gold', 'Golden boot'], ['aurora', 'Floodlights'], ['kickoff', 'Kick-off'], ['dawn', 'Sunday league'], ['forest', 'Grassroots']];
+  const SCHEME_TOP = { green: '#262A2F', gold: '#0E1326', aurora: '#0E2A2E', kickoff: '#1C1E44', dawn: '#2A1A2A', forest: '#0E2418' };
   const curScheme = () => { const k = document.documentElement.getAttribute('data-scheme'); return SCHEME_TOP[k] ? k : 'green'; };
   function setScheme(k) {
     if (!SCHEME_TOP[k]) return;
@@ -1808,9 +1814,8 @@ header { transform: translateZ(0); backface-visibility: hidden; }
   }
   const optHtml = () => { const cur = curScheme();
     return '<b>Options</b><div class="oh">Colours</div><div class="schs" role="group" aria-label="Colour scheme">' + SCHEMES.map(([k, l]) =>
-      '<button type="button" class="sch" data-act="scheme" data-id="' + k + '" aria-pressed="' + (k === cur) + '"><span class="sw" data-scheme="' + k + '" aria-hidden="true"><i class="t1"></i><i class="t2"></i><i class="t3"></i><i class="tw"></i><i class="tr"></i></span>' + l +
-      '<span class="ck" aria-hidden="true">' + (k === cur ? '✓' : '') + '</span></button>').join('') + '</div>' +
-      '<div class="soon">More options are coming.</div>'; };
+      '<button type="button" class="sch" data-act="scheme" data-id="' + k + '" aria-pressed="' + (k === cur) + '"><span class="sw" data-scheme="' + k + '" aria-hidden="true"><i class="g"></i><i class="w"></i><i class="u"></i></span>' + l +
+      '<span class="ck" aria-hidden="true">' + (k === cur ? '✓' : '') + '</span></button>').join('') + '</div>'; };
   function renderHp() {
     const box = document.getElementById('hpop');
     document.querySelectorAll('[data-act="bell"],[data-act="hinfo"],[data-act="cal"],[data-act="options"]').forEach((b) => b.setAttribute('aria-expanded', String(hp === (b.dataset.act === 'options' ? 'opt' : b.dataset.act))));
@@ -1893,7 +1898,7 @@ header { transform: translateZ(0); backface-visibility: hidden; }
     if (m.rt == null) { renderPredMatch(box, m); return; }
     const x = m.x || {}, link = m.q ? 'https://www.youtube.com/results?search_query=' + encodeURIComponent(m.q).replace(/%2B/g, '+') : '', mScore = mMode === 'score';
     // Tapping a team (name or letter circle) opens its team window
-    const team = (n, t, after) => '<button type="button" class="mtm" data-act="mteam" data-id="' + esc('m|' + m.c + '|' + n) + '" aria-label="' + esc(name(n)) + ': all matches" title="' + esc(name(n)) + ': all matches"><span class="crest" aria-hidden="true">' + badge(m.c, n, 46) + '</span><b>' + nm(n, after) + '</b>' + (t && t.pos ? '<i>' + ord(t.pos) + '</i>' : '') + '</button>';
+    const team = (n, t, after) => '<button type="button" class="mtm" data-act="mteam" data-id="' + esc('m|' + m.c + '|' + n) + '" aria-label="' + esc(name(n)) + ': all matches" title="' + esc(name(n)) + ': all matches"><span class="crest" aria-hidden="true">' + badge(m.c, n, 46) + '</span><b>' + nm(n, after) + '</b>' + '</button>';
     const mid = mScore
       ? '<span class="chip mscore" title="Score">' + esc(String(m.s).replace(/\s*[–-]\s*/, '–')) + '</span><span class="lbl">score</span>'
       : '<span class="chip mrt ' + tier(m.rt) + '">' + m.rt.toFixed(1) + '</span><span class="lbl">rating</span>';
