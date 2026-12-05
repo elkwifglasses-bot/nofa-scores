@@ -14,6 +14,7 @@ This file records how the app was built: one entry per day, newest first, with t
 - Calendar: no "Tap a day to see it" hint. Match window: no league positions under the team names.
 - Favourite highlight: the fade now lies on top of the row (flag, badge, name), and it also shows in the team and league windows.
 - Team window: the date and round above each match are centred, and the favourite highlight reaches up so the match sits in its middle. Overview headers read "Most and least exciting team" and "Most and least exciting match".
+- League view (Season → Matches): centred headers above the matches, by sort order – the day ("Sat 5 Dec · 7 matches"), the round ("Round 14 · 10 matches") or the band from the Key ("Must watch", "Worth it", "Average", "Weak", "Skip"; upcoming matches get "… · upcoming").
 
 ---
 

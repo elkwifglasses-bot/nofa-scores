@@ -528,6 +528,10 @@ button, a, .calp .c { touch-action: manipulation; }
 .dayh { padding: 10px 14px 4px; font-size: 12px; font-weight: 600; color: var(--muted); border-top: 1px solid var(--divider); }
 .card > .dayh:first-child { border-top: 0; }
 .dayh + .row { border-top: 0; }
+/* League view: the group headers sit centred above their matches, like the date line in the team window */
+.grows .dayh { text-align: center; font-weight: 500; font-size: 11.5px; padding: 12px 14px 0; }
+.grows .dayh + .row.crow .line { padding-top: 6px; }
+.grows .dayh + .row.crow:has(.star)::before, .grows .dayh + .row.crow:has(.star)::after { top: -9.5px; }
 .favhead .hacts { display: flex; align-items: center; gap: 2px; }
 .favhead.sect .ddb { margin-right: 2px; white-space: nowrap; }
 .selh .ddb, .favhead.sect .ddb { min-height: 32px; height: 32px; padding: 0 10px; gap: 7px; font-size: 12px; border-radius: 9px; }
@@ -1406,10 +1410,14 @@ header { transform: translateZ(0); backface-visibility: hidden; }
     const ms = games.concat(extra).sort(sortBy(sk)), n = Math.min(ms.length, smore[key] || 5), cur = sortLabel(sk);
     const head = '<div class="selh gsh"><div class="cap3 games">Matches</div><span class="lgr"><button type="button" class="ghost tst bxt" data-act="sunpl" aria-pressed="' + st.sunpl + '" title="Include the matches still to come, with their predicted rating"><span class="sw" aria-hidden="true"></span>Upcoming</button><button type="button" class="ghost ddb" data-act="lsortmenu" data-id="S|' + key + '" aria-haspopup="menu" aria-expanded="' + (lMenu === 'S|' + key) + '" aria-label="Sort: ' + cur + '">' + ICON_SORT + '<span>' + cur + '</span>' + ICON.chev + '</button>' + (lMenu === 'S|' + key ? sortMenu(sk, key !== 'all') : '') + '</span></div>';
     const btns = (n < ms.length ? '<button type="button" class="ghost more" data-act="smore" data-id="' + key + '">Show more' + ICON.chev + '</button>' : '') + (n > 5 ? '<button type="button" class="ghost more less" data-act="sless" data-id="' + key + '">Show fewer' + ICON.chev + '</button>' : '');
-    // Round orders: a header above each round ("Round 14 · 9 matches"), like the day headers of the date orders elsewhere
-    const rcount = {}; ms.forEach((m) => { rcount[m.r] = (rcount[m.r] || 0) + 1; });
-    let lastR = null;
-    const rowsH = ms.slice(0, n).map((m) => { let h = ''; if (sk.startsWith('r') && m.r !== lastR) { lastR = m.r; h = '<div class="dayh">Round ' + m.r + ' · ' + cnt({ length: rcount[m.r] }) + '</div>'; } return h + row(m, [], null, flagged, true); }).join('');
+    // A centred header above each group, by what the list is sorted on (5 Dec 2026): the day for the date orders ("Sat 5 Dec · 9 matches"),
+    // the round for the round orders ("Round 14 · 9 matches"), the band from the Key for the rating orders ("Must watch · 3 matches";
+    // the matches still to come, with their predicted rating, come after the rated ones and get their own "… · upcoming" headers)
+    const band = (m) => { const v = valOf(m); if (v == null) return 'Not rated'; const b = v >= 8.5 ? 'Must watch' : v >= 7 ? 'Worth it' : v >= 4.5 ? 'Average' : v >= 3 ? 'Weak' : 'Skip'; return m.rt == null ? b + ' · upcoming' : b; };
+    const grp = sk.startsWith('r') ? (m) => 'Round ' + m.r : (sk === 'new' || sk === 'old') ? (m) => short(m.d) : band;
+    const gcount = {}; ms.forEach((m) => { const g = grp(m); gcount[g] = (gcount[g] || 0) + 1; });
+    let lastG = null;
+    const rowsH = ms.slice(0, n).map((m) => { let h = ''; const g = grp(m); if (g !== lastG) { lastG = g; h = '<div class="dayh">' + g + ' · ' + cnt({ length: gcount[g] }) + '</div>'; } return h + row(m, [], null, flagged, true); }).join('');
     return head + '<div class="rows grows" data-k="' + key + '">' + rowsH + (btns ? '<div class="smb">' + btns + '</div>' : '') + '</div>';
   }
 
