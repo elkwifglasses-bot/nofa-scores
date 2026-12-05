@@ -42,9 +42,9 @@
 /* Pitch: classic green → red on a mid-grey top section, grey for tab and favourites */
 :root, [data-scheme="green"] { --accent: #4ADE9B; --accent-ink: #06281A; --accent-rgb: 74, 222, 155; --t2: #1D4B37; --t2-ink: #D3F7E6; --t2-line: #3FA478; --t2-soft: #8FD9B6; --t2-text: #7FCBA5; --t2-pred-bg: rgba(29, 75, 55, 0.35); --t2-pred-line: #2F7A57;
   --tr: #F0606A; --tr-ink: #2B0709; --tr-bd: #F0606A; --tr-ring: transparent; --tr-text: #F0606A; --tw: #4F2227; --tw-ink: #FBDADD; --tw-line: #A8434C; --tw-soft: #F2A3A9; --green-top: #262A2F; --top-line: #31363C; --top-sep: #3E444B; --top-sub: #AEB6BE; --ui: #C3CAD1; --ui-rgb: 195, 202, 209; }
-/* Golden boot: gold → periwinkle on navy, coral for tab and favourites */
+/* Golden boot: gold → periwinkle on navy, cream for tab and favourites */
 [data-scheme="gold"] { --accent: #FFC94D; --accent-ink: #2B1F00; --accent-rgb: 255, 201, 77; --t2: #4D3B10; --t2-ink: #FFEBB8; --t2-line: #C29A33; --t2-soft: #EBC56A; --t2-text: #E8C26A; --t2-pred-bg: rgba(77, 59, 16, 0.35); --t2-pred-line: #8C6B1F;
-  --tr: #8EA2FF; --tr-ink: #0B1240; --tr-bd: #8EA2FF; --tr-ring: transparent; --tr-text: #8EA2FF; --tw: #262C5A; --tw-ink: #DCE1FF; --tw-line: #5B68D1; --tw-soft: #B3BDFF; --green-top: #0E1326; --top-line: #19203A; --top-sep: #252E50; --top-sub: #9DA6C8; --ui: #FF7F6E; --ui-rgb: 255, 127, 110; }
+  --tr: #8EA2FF; --tr-ink: #0B1240; --tr-bd: #8EA2FF; --tr-ring: transparent; --tr-text: #8EA2FF; --tw: #262C5A; --tw-ink: #DCE1FF; --tw-line: #5B68D1; --tw-soft: #B3BDFF; --green-top: #0E1326; --top-line: #19203A; --top-sep: #252E50; --top-sub: #9DA6C8; --ui: #EDE3CF; --ui-rgb: 237, 227, 207; }
 /* Floodlights (Arctic aurora): mint → electric blue on deep teal, pale mint for tab and favourites */
 [data-scheme="aurora"] { --accent: #5CF2B0; --accent-ink: #0E241A; --accent-rgb: 92, 242, 176; --t2: #285444; --t2-ink: #D6FCEB; --t2-line: #46B083; --t2-soft: #95F7CC; --t2-text: #85F5C4; --t2-pred-bg: rgba(40, 84, 68, 0.35); --t2-pred-line: #388465;
   --tr: #4A72FF; --tr-ink: #0B1126; --tr-bd: #4A72FF; --tr-ring: transparent; --tr-text: #4A72FF; --tw: #24325F; --tw-ink: #D2DCFF; --tw-line: #3A57BA; --tw-soft: #89A3FF; --green-top: #0E2A2E; --top-line: #1C373B; --top-sep: #2B4447; --top-sub: #9FAAAB; --ui: #A8F5D8; --ui-rgb: 168, 245, 216; }
@@ -548,7 +548,7 @@ button, a, .calp .c { touch-action: manipulation; }
 .tpop .tplist { border-top: 1px solid var(--divider); }
 .tpop .tmr { border-top: 1px solid var(--divider); }
 .tpop .tmr:first-child { border-top: 0; }
-.tpop .tmr .mt { font-size: 11.5px; color: var(--muted); padding: 10px 12px 0; }
+.tpop .tmr .mt { font-size: 11.5px; color: var(--muted); padding: 10px 12px 0; text-align: center; }
 .tpop .tmr .row { border-top: 0; }
 .tpop .tmr .crow .line { padding-top: 6px; }
 .tpop .tmr.me-h .an, .tpop .tmr.me-a .hn { color: #B9C0C6; font-weight: 500; }
@@ -685,6 +685,8 @@ header { transform: translateZ(0); backface-visibility: hidden; }
    there each match sits in its own block, so the line stays straight instead of bending round a corner */
 .favwrap .row.crow:has(.star)::after, .favwrap .trow:has(.star)::after, .favwrap .row.crow:has(.star)::before, .favwrap .trow:has(.star)::before { content: none; }
 .tpop .tmr .row.crow:has(.star)::before { border-top-width: 0; border-bottom-width: 0; border-radius: 0; }
+/* The row has 6px above its content and 15.5px below, so the highlight reaches 9.5px up into the date line: the match then sits in its middle */
+.tpop .tmr .row.crow:has(.star)::before, .tpop .tmr .row.crow:has(.star)::after { top: -9.5px; }
 .calp .cleg i.td { width: 9px; height: 9px; border-radius: 3px; background: transparent; box-shadow: inset 0 0 0 1.5px #6A7279; }
 .bellp { padding: 14px; }
 .bellp .nh { display: flex; gap: 12px; align-items: center; }
@@ -1449,9 +1451,9 @@ header { transform: translateZ(0); backface-visibility: hidden; }
       const sub = (t) => '<div class="cap3 games ovh">' + t + '</div>';
       return [bar, graphSec(key) +
         // One header each for the teams and the matches: the most exciting first, the most boring below it
-        (best ? '<div class="ovs">' + sub(worstT && worstT !== best ? 'Most exciting and most boring team' : 'Most exciting team') + '<div class="rows ttab">' + tHead() + tRow(best, best.rk, flagged, teamAct(best)) +
+        (best ? '<div class="ovs">' + sub(worstT && worstT !== best ? 'Most and least exciting team' : 'Most exciting team') + '<div class="rows ttab">' + tHead() + tRow(best, best.rk, flagged, teamAct(best)) +
           (worstT && worstT !== best ? tRow(worstT, worstT.rk, flagged, teamAct(worstT)) : '') + '</div></div>' : '') +
-        (gb ? '<div class="ovs">' + sub(gw && gw !== gb ? 'Most exciting and most boring match' : 'Most exciting match') + '<div class="rows">' + row(gb, [], null, flagged, true) +
+        (gb ? '<div class="ovs">' + sub(gw && gw !== gb ? 'Most and least exciting match' : 'Most exciting match') + '<div class="rows">' + row(gb, [], null, flagged, true) +
           (gw && gw !== gb ? row(gw, [], null, flagged, true) : '') + '</div></div>' : '')];
     };
     // Ties: older game first, so among equally rated games the most recent sits lowest
@@ -1488,7 +1490,7 @@ header { transform: translateZ(0); backface-visibility: hidden; }
       'Every match of a day is in <b>Matches</b>, every league’s season in <b>Season</b>, your teams in <b>Favourites</b>.'),
     day: SECS('Every match of the selected day, one section per league. Hide tucks a league away – it stays hidden on every day until you show it again. Within each league the highest rated match comes first.<br>Tap a flag to see only that league (greyed out: no matches that day). Tap a league’s name to open its season.<br>' + RATED, KEY,
       '<b class="ih">Navigation:</b><br>The Matches tab opens on today.<br>‹ › jump to the previous or next day with matches.<br>' + JUMP(true) + ' ' + JUMP(false) + ' jumps back to today.<br>In the calendar, tap any day to see it.', TAPKEY),
-    best: SECS('Pick a league with the flags. Its card has three tabs (swipe to switch):<br><b>Overview</b> – the graph, the most exciting and the most boring team, the best and the worst match.<br><b>Matches</b> – all its matches; sort by rating, date or (for one league) round.<br><b>Table</b> – all its teams.', 'Teams, ranked by how watchable their matches are:<br><b>#</b> = rank in the league<br><b>M</b> = matches played<br><b>RNG</b> = range, best minus worst match rating (high = unpredictable, low = consistent)<br><b>AVG</b> = average rating of all their matches.', 'The graph shows each round’s average match rating (for all leagues: each block of seven days) – tap a point to see it, tap it again for its matches. With Boxplots on, each point also shows its spread: the box holds the middle half of the matches, the line in it is the median and the whiskers reach from the lowest to the highest rating. Postponed matches count towards their own round.', 'The “Upcoming” switch adds the matches still to come, with their predicted rating, to the match lists (the graph stays the same).', 'Swipe left or right to move between the leagues.')
+    best: SECS('Pick a league with the flags. Its card has three tabs (swipe to switch):<br><b>Overview</b> – the graph, the most and least exciting team and match.<br><b>Matches</b> – all its matches; sort by rating, date or (for one league) round.<br><b>Table</b> – all its teams.', 'Teams, ranked by how watchable their matches are:<br><b>#</b> = rank in the league<br><b>M</b> = matches played<br><b>RNG</b> = range, best minus worst match rating (high = unpredictable, low = consistent)<br><b>AVG</b> = average rating of all their matches.', 'The graph shows each round’s average match rating (for all leagues: each block of seven days) – tap a point to see it, tap it again for its matches. With Boxplots on, each point also shows its spread: the box holds the middle half of the matches, the line in it is the median and the whiskers reach from the lowest to the highest rating. Postponed matches count towards their own round.', 'The “Upcoming” switch adds the matches still to come, with their predicted rating, to the match lists (the graph stays the same).', 'Swipe left or right to move between the leagues.')
   };
   // Sort menu of the match lists (Day, seven days, and each league's matches in Season). lMenu = which one is open: 'm' (Matches tab) or 'S|<card>'
   let lMenu = false; // false, 'm' or 'S|<card>'
@@ -1537,7 +1539,7 @@ header { transform: translateZ(0); backface-visibility: hidden; }
       const head = '<div class="trow thead"><span></span>' + TCOL.map(([k, lab]) => '<span class="tsort' + (k === 'n' ? '' : ' c') + '">' + lab + '</span>').join('') + '</div>';
       h += '<section class="tsec"><div class="tsh tshg"><h2 class="label">Graph</h2><span class="lgr"><button type="button" class="ghost tst bxt" data-act="tlavg" aria-pressed="' + st.lavg + '" title="Show the league’s average rating per round"><span class="sw" aria-hidden="true"></span>League avg</button></span></div>' +
         '<div id="tsg" class="tpg"><div class="tg"></div></div></section>' +
-        (mb ? '<section class="tsec"><div class="tsh"><h2 class="label">' + (two ? 'Most exciting and most boring match' : 'Most exciting match') + '</h2></div><div class="tplist tbox">' + tmr(mb) + (two ? tmr(mw) : '') + '</div></section>' : '') +
+        (mb ? '<section class="tsec"><div class="tsh"><h2 class="label">' + (two ? 'Most and least exciting match' : 'Most exciting match') + '</h2></div><div class="tplist tbox">' + tmr(mb) + (two ? tmr(mw) : '') + '</div></section>' : '') +
         '<section class="tsec"><div class="tsh"><h2 class="label">Table</h2></div><div class="rows ttab tnear">' + head +
         near.map((x) => (x.n === n ? tRow(x, x.rk, false).replace('class="trow"', 'class="trow tme" aria-current="true"') : tRow(x, x.rk, false, 'data-act="team" data-id="' + esc('t|' + c + '|' + x.n) + '" title="' + esc(name(x.n)) + '"'))).join('') + '</div></section>';
       box.innerHTML = h + '</div></div></div>';
