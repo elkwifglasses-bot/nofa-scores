@@ -9,7 +9,7 @@ This file records how the app was built: one entry per day, newest first, with t
 ## 4 December 2026 – colour schemes
 
 - **Six colour schemes** in Options, with football names: **Pitch** (green → red, the default, now on a mid-grey top bar), **Golden boot** (gold → periwinkle on navy), **Floodlights** (mint → electric blue), **Kick-off** (candy pink → blue), **Sunday league** (amber → sky blue) and **Grassroots** (lime → blue). Teal and amber are gone; a phone that had one of them falls back to Pitch.
-- **Accent colour:** every scheme has a third colour, kept apart from the rating colours, for the selected tab, the stars of your teams (also in the Favourites tab and the calendar) and the edge line on their match rows. Grey for Pitch, coral for Golden boot.
+- **Accent colour:** every scheme has a third colour, kept apart from the rating colours, for the selected tab, the stars of your teams (also in the Favourites tab and the calendar) and the edge line on their match rows. Grey for Pitch, cream for Golden boot (coral at first, too strong).
 - Options shows each scheme as three rounded boxes – good, weak and accent – next to its name; the "More options are coming" line is gone.
 - Calendar: no "Tap a day to see it" hint. Match window: no league positions under the team names.
 - Favourite highlight: the fade now lies on top of the row (flag, badge, name), and it also shows in the team and league windows.
