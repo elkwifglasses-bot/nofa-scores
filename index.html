@@ -548,7 +548,7 @@ button, a, .calp .c { touch-action: manipulation; }
 .tpop .tplist { border-top: 1px solid var(--divider); }
 .tpop .tmr { border-top: 1px solid var(--divider); }
 .tpop .tmr:first-child { border-top: 0; }
-.tpop .tmr .mt { font-size: 11.5px; color: var(--muted); padding: 10px 12px 0; }
+.tpop .tmr .mt { font-size: 11.5px; color: var(--muted); padding: 10px 12px 0; text-align: center; }
 .tpop .tmr .row { border-top: 0; }
 .tpop .tmr .crow .line { padding-top: 6px; }
 .tpop .tmr.me-h .an, .tpop .tmr.me-a .hn { color: #B9C0C6; font-weight: 500; }
@@ -685,6 +685,8 @@ header { transform: translateZ(0); backface-visibility: hidden; }
    there each match sits in its own block, so the line stays straight instead of bending round a corner */
 .favwrap .row.crow:has(.star)::after, .favwrap .trow:has(.star)::after, .favwrap .row.crow:has(.star)::before, .favwrap .trow:has(.star)::before { content: none; }
 .tpop .tmr .row.crow:has(.star)::before { border-top-width: 0; border-bottom-width: 0; border-radius: 0; }
+/* The row has 6px above its content and 15.5px below, so the highlight reaches 9.5px up into the date line: the match then sits in its middle */
+.tpop .tmr .row.crow:has(.star)::before, .tpop .tmr .row.crow:has(.star)::after { top: -9.5px; }
 .calp .cleg i.td { width: 9px; height: 9px; border-radius: 3px; background: transparent; box-shadow: inset 0 0 0 1.5px #6A7279; }
 .bellp { padding: 14px; }
 .bellp .nh { display: flex; gap: 12px; align-items: center; }
