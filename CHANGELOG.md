@@ -6,6 +6,12 @@ This file records how the app was built: one entry per day, newest first, with t
 
 ---
 
+## 6 December 2026
+
+- The selected league pill gets an outline in the scheme's accent colour, so it's easy to see which league is on.
+
+---
+
 ## 4 December 2026 – colour schemes
 
 - **Six colour schemes** in Options, with football names: **Pitch** (green → red, the default, now on a mid-grey top bar), **Golden boot** (gold → periwinkle on navy), **Floodlights** (mint → electric blue), **Kick-off** (candy pink → blue), **Sunday league** (amber → sky blue) and **Grassroots** (lime → blue). Teal and amber are gone; a phone that had one of them falls back to Pitch.

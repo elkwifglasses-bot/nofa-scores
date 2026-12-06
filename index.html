@@ -192,7 +192,7 @@ button.ghost[aria-expanded="true"] .chev { transform: rotate(180deg); }
 .lsec .lgo > svg:first-child { width: 18px; height: 12px; border-radius: 2px; flex: none; }
 .lsec .lgo > svg:last-child { width: 13px; height: 13px; transform: rotate(-90deg); color: var(--muted); margin-left: -3px; } /* › : opens the league in the Season tab (#37) */
 /* Day view pills (#46): leagues without matches that day are greyed out */
-.pills button[aria-pressed="true"] { background: #2B3136; color: var(--fg); border-color: #2B3136; } /* selected states are grey, in every scheme */
+.pills button[aria-pressed="true"] { background: #2B3136; color: var(--fg); border-color: var(--ui); box-shadow: inset 0 0 0 1px var(--ui); } /* selected pill: grey fill with an accent outline, so the chosen league stands out (6 Dec 2026) */
 .pills button.nomt { opacity: .32; filter: grayscale(1); }
 /* Top bar: bell and calendar only in the Matches tab, the ⓘ in Matches and Season */
 .ticons .ti.off { display: none; }
