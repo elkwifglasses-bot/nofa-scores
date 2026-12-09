@@ -844,6 +844,13 @@ header { transform: translateZ(0); backface-visibility: hidden; }
 .crow .chip, .crow .line > .chip { width: 45px; min-width: 45px; height: 30px; border-radius: 9px; }
 .mmid .chip.mscore { font-size: 20px; }
 .tpop .tpn .chip { width: 48px; min-width: 48px; height: 32px; border-radius: 9px; font-size: 17.5px; }
+.tpop .cllink { display: inline-flex; align-items: center; gap: 6px; margin: 8px 0 0 44px; padding: 4px 6px 4px 9px; border-radius: 8px; border: 1px solid var(--line); background: transparent; color: var(--fg); font: inherit; font-size: 12.5px; cursor: pointer; }
+.tpop .cllink .flag { width: 16px; height: 11px; border-radius: 2px; }
+.tpop .cllink svg:last-child { width: 14px; height: 14px; color: var(--muted); }
+.frow .fl2 .cltag { display: inline-flex; margin-left: 2px; }
+.frow .fl2 .cltag .flag { width: 16px; height: 11px; border-radius: 2px; }
+.mleg { display: inline-flex; align-items: center; gap: 3px; margin-left: 8px; padding: 2px 4px 2px 8px; border-radius: 7px; border: 1px solid var(--line); background: transparent; color: var(--muted); font: inherit; font-size: 12px; cursor: pointer; }
+.mleg svg { width: 13px; height: 13px; }
 </style>
 </head>
 <body>
@@ -893,9 +900,17 @@ header { transform: translateZ(0); backface-visibility: hidden; }
 
 <script>
 (() => {
-  const C = { sl: 'Super League', pl: 'Premier League', ll: 'La Liga', sa: 'Serie A', bl: 'Bundesliga', l1: 'Ligue 1' };
-  const RN = { sl: 'Round', pl: 'Round', ll: 'Round', sa: 'Round', bl: 'Round', l1: 'Round' };
-  const ORDER = ['sl', 'pl', 'll', 'sa', 'bl', 'l1'];
+  const C = { cl: 'Champions League', sl: 'Super League', pl: 'Premier League', ll: 'La Liga', sa: 'Serie A', bl: 'Bundesliga', l1: 'Ligue 1' };
+  const RN = { cl: 'Matchday', sl: 'Round', pl: 'Round', ll: 'Round', sa: 'Round', bl: 'Round', l1: 'Round' };
+  const ORDER = ['sl', 'pl', 'll', 'sa', 'bl', 'l1', 'cl'];
+  // Champions League (#72–#76): its pill comes last everywhere; in the day view its section comes first on its matchdays
+  const DAYORDER = ['cl'].concat(ORDER.filter((c) => c !== 'cl'));
+  // Rounds: CL league phase MD1–MD8; knockouts stored as rounds 9–17 (play-offs, round of 16, quarter- and semi-finals over two legs, final)
+  const KO = { 9: ['PO', 'Play-offs', 1], 10: ['PO', 'Play-offs', 2], 11: ['R16', 'Round of 16', 1], 12: ['R16', 'Round of 16', 2], 13: ['QF', 'Quarter-finals', 1], 14: ['QF', 'Quarter-finals', 2], 15: ['SF', 'Semi-finals', 1], 16: ['SF', 'Semi-finals', 2], 17: ['F', 'Final', 0] };
+  const LEG = ['', '1st leg', '2nd leg'];
+  // rname: 'Round 12', 'Matchday 3', 'Round of 16 · 2nd leg'; rshort: 'R12', 'MD3', 'R16·2'
+  const rname = (c, r) => (c === 'cl' && KO[r] ? KO[r][1] + (KO[r][2] ? ' · ' + LEG[KO[r][2]] : '') : RN[c] + ' ' + r);
+  const rshort = (c, r) => (c === 'cl' && KO[r] ? KO[r][0] + (KO[r][2] ? '·' + KO[r][2] : '') : (c === 'cl' ? 'MD' : 'R') + r);
   // Favourite teams: chosen in the Favourites tab, stored on this phone (Liverpool and FC Basel until changed)
   const FAV = new Set(['Liverpool', 'FC Basel']);
   try { const f = JSON.parse(localStorage.getItem('nofa-fav') || 'null'); if (Array.isArray(f)) { FAV.clear(); f.forEach((n) => typeof n === 'string' && FAV.add(n)); } } catch (e) {}
@@ -907,6 +922,7 @@ header { transform: translateZ(0); backface-visibility: hidden; }
     ll: svgf('<rect width="30" height="20" fill="#AA151B"/><rect y="5" width="30" height="10" fill="#F1BF00"/>', 'Spain'),
     sa: svgf('<rect width="10" height="20" fill="#009246"/><rect x="10" width="10" height="20" fill="#fff"/><rect x="20" width="10" height="20" fill="#CE2B37"/>', 'Italy'),
     bl: svgf('<rect width="30" height="6.67" fill="#000"/><rect y="6.67" width="30" height="6.67" fill="#DD0000"/><rect y="13.33" width="30" height="6.67" fill="#FFCE00"/>', 'Germany'),
+    cl: svgf('<rect width="30" height="20" rx="2" fill="#1B2A5C"/><path d="M10.5 4h9v4.2a4.5 4.5 0 0 1-9 0z" fill="#D9DEE6"/><path d="M10.6 5.2H8.4v1.6a2.6 2.6 0 0 0 2.6 2.4M19.4 5.2h2.2v1.6a2.6 2.6 0 0 1-2.6 2.4" fill="none" stroke="#D9DEE6" stroke-width="1.1"/><rect x="14.2" y="12.5" width="1.6" height="2.4" fill="#D9DEE6"/><rect x="11.5" y="14.8" width="7" height="1.8" rx=".6" fill="#D9DEE6"/>', 'Champions League'),
     l1: svgf('<rect width="10" height="20" fill="#0055A4"/><rect x="10" width="10" height="20" fill="#fff"/><rect x="20" width="10" height="20" fill="#EF4135"/>', 'France'),
   };
   // Greyed-out flags (rows when one league is selected): same shapes, greys instead of colours, so they don't draw the eye
@@ -917,11 +933,13 @@ header { transform: translateZ(0); backface-visibility: hidden; }
     ll: svgf('<rect width="30" height="20" fill="' + G.red + '"/><rect y="5" width="30" height="10" fill="' + G.gold + '"/>', 'Spain'),
     sa: svgf('<rect width="10" height="20" fill="' + G.green + '"/><rect x="10" width="10" height="20" fill="' + G.white + '"/><rect x="20" width="10" height="20" fill="' + G.red + '"/>', 'Italy'),
     bl: svgf('<rect width="30" height="6.67" fill="' + G.black + '"/><rect y="6.67" width="30" height="6.67" fill="' + G.red + '"/><rect y="13.33" width="30" height="6.67" fill="' + G.gold + '"/>', 'Germany'),
+    cl: svgf('<rect width="30" height="20" rx="2" fill="#2C3136"/><path d="M10.5 4h9v4.2a4.5 4.5 0 0 1-9 0z" fill="#7B838A"/><path d="M10.6 5.2H8.4v1.6a2.6 2.6 0 0 0 2.6 2.4M19.4 5.2h2.2v1.6a2.6 2.6 0 0 1-2.6 2.4" fill="none" stroke="#7B838A" stroke-width="1.1"/><rect x="14.2" y="12.5" width="1.6" height="2.4" fill="#7B838A"/><rect x="11.5" y="14.8" width="7" height="1.8" rx=".6" fill="#7B838A"/>', 'Champions League'),
     l1: svgf('<rect width="10" height="20" fill="' + G.blue + '"/><rect x="10" width="10" height="20" fill="' + G.white + '"/><rect x="20" width="10" height="20" fill="' + G.red + '"/>', 'France'),
   };
   // Club badges: our own geometric greyscale designs, not club crests. The outline family loosely follows the outline of the
   // real crest (C round, S shield, O oval, Q square, D diamond); the pattern is spread within a league so neighbours differ.
   const BDEF = {
+    cl: 'AEK Athens:AEK:C,Bodo/Glimt:BOD:S,Club Brugge:CLB:S,Fenerbahce:FB:C,Feyenoord:FEY:C,Galatasaray:GS:S,LASK:LASK:S,PSV:PSV:C,Porto:FCP:S,Sabah:SAB:C,Shakhtar:SHA:O,Slavia Praha:SKS:C,Slovan Bratislava:SLO:C,Sporting CP:SCP:S,Viking:VIK:Q',
     pl: 'Arsenal:ARS:S,Aston Villa:AVL:S,Bournemouth:BOU:C,Brentford:BRE:C,Brighton:BHA:C,Chelsea:CHE:C,Coventry:COV:S,Crystal Palace:CRY:S,Everton:EVE:S,Fulham:FUL:S,Hull:HUL:S,Ipswich:IPS:S,Leeds:LEE:S,Liverpool:LIV:S,Man City:MCI:C,Man United:MUN:S,Newcastle:NEW:C,Nott\'m Forest:NFO:S,Sunderland:SUN:S,Tottenham:TOT:Q',
     ll: 'Alaves:ALA:S,Athletic Club:ATH:S,Atletico Madrid:ATM:S,Barcelona:BAR:S,Betis:BET:S,Celta Vigo:CEL:S,Deportivo La Coruna:DEP:C,Elche:ELC:S,Espanyol:ESP:C,Getafe:GET:S,Levante:LEV:S,Malaga:MAL:S,Osasuna:OSA:S,Racing Santander:RAC:S,Rayo Vallecano:RAY:S,Real Madrid:RMA:C,Real Sociedad:RSO:C,Sevilla:SEV:S,Valencia:VAL:C,Villarreal:VIL:S',
     sa: 'Atalanta:ATA:C,Bologna:BOL:S,Cagliari:CAG:O,Como:COM:S,Fiorentina:FIO:S,Frosinone:FRO:S,Genoa:GEN:S,Inter:INT:C,Juventus:JUV:Q,Lazio:LAZ:S,Lecce:LEC:S,Milan:MIL:O,Monza:MON:C,Napoli:NAP:C,Parma:PAR:S,Roma:ROM:S,Sassuolo:SAS:S,Torino:TOR:O,Udinese:UDI:S,Venezia:VEN:S',
@@ -964,7 +982,7 @@ header { transform: translateZ(0); backface-visibility: hidden; }
   let buid = 0;
   // badge(league, team, size): unknown teams get a plain round badge with their first letters
   const badge = (c, n, sz) => {
-    const s = BSPEC[c + '|' + n] || { o: 'C', p: 0, base: BG[1], acc: BG[2], code: String(n).replace(/^(FC|AC|AS|SC|RC|CA)\s+/i, '').replace(/[<>&"']/g, '').slice(0, 3).toUpperCase() };
+    const s = BSPEC[c + '|' + n] || (c === 'cl' && ORDER.map((x) => BSPEC[x + '|' + n]).find(Boolean)) || { o: 'C', p: 0, base: BG[1], acc: BG[2], code: String(n).replace(/^(FC|AC|AS|SC|RC|CA)\s+/i, '').replace(/[<>&"']/g, '').slice(0, 3).toUpperCase() };
     const shp = BOUT[s.o], id = 'bq' + (buid++), t = s.code, ring = s.o === 'C2';
     const code = '<rect x="' + (20 - (t.length * 3.1 + 4)) + '" y="13.8" width="' + (t.length * 6.2 + 8) + '" height="12.4" rx="3.5" fill="#101315" opacity=".78"/><text x="20" y="20" dy=".36em" text-anchor="middle" font-size="' + (t.length > 3 ? 7.6 : 9.4) + '" fill="#ECEEF0">' + t + '</text>';
     return '<svg class="bdg" width="' + sz + '" height="' + sz + '" viewBox="0 0 40 40" aria-hidden="true"><defs><clipPath id="' + id + '">' + shp + '</clipPath></defs>' +
@@ -983,8 +1001,8 @@ header { transform: translateZ(0); backface-visibility: hidden; }
   const plusDays = (s, n) => iso(new Date(dt(s).getTime() + n * DAYMS));
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   // Shorter club names, so a game fits on one line on a phone
-  const SHORT = { 'Racing Santander': 'Racing', 'Atletico Madrid': 'Atlético', 'Werder Bremen': 'Bremen', 'Hamburger SV': 'Hamburg', 'RB Leipzig': 'Leipzig', 'Deportivo La Coruna': 'Deportivo', 'Rayo Vallecano': 'Rayo', 'Athletic Club': 'Athletic', "Nott'm Forest": 'Forest', 'Crystal Palace': 'Palace', 'Union Berlin': 'Union', 'Real Sociedad': 'Sociedad', 'Aston Villa': 'Villa', 'Grasshoppers': 'GC' };
-  const FIX = { 'Koln': 'Köln', 'FC Zurich': 'FC Zürich', 'Atletico Madrid': 'Atlético Madrid', 'Malaga': 'Málaga', 'Alaves': 'Alavés', 'Deportivo La Coruna': 'Deportivo La Coruña', 'Cadiz': 'Cádiz', 'Leganes': 'Leganés' };
+  const SHORT = { 'Slovan Bratislava': 'Slovan', 'Slavia Praha': 'Slavia', 'Sporting CP': 'Sporting', 'Racing Santander': 'Racing', 'Atletico Madrid': 'Atlético', 'Werder Bremen': 'Bremen', 'Hamburger SV': 'Hamburg', 'RB Leipzig': 'Leipzig', 'Deportivo La Coruna': 'Deportivo', 'Rayo Vallecano': 'Rayo', 'Athletic Club': 'Athletic', "Nott'm Forest": 'Forest', 'Crystal Palace': 'Palace', 'Union Berlin': 'Union', 'Real Sociedad': 'Sociedad', 'Aston Villa': 'Villa', 'Grasshoppers': 'GC' };
+  const FIX = { 'Fenerbahce': 'Fenerbahçe', 'Bodo/Glimt': 'Bodø/Glimt', 'Koln': 'Köln', 'FC Zurich': 'FC Zürich', 'Atletico Madrid': 'Atlético Madrid', 'Malaga': 'Málaga', 'Alaves': 'Alavés', 'Deportivo La Coruna': 'Deportivo La Coruña', 'Cadiz': 'Cádiz', 'Leganes': 'Leganés' };
   // Favourites get a ★ on the outer side: before the name for the home team, after it for the away team and in tables
   const name = (n, after) => { const t = SHORT[n] || FIX[n] || n; return FAV.has(n) ? (after ? t + ' ★' : '★ ' + t) : t; };
   const nm = (n, after) => esc(name(n, after)).replace('★', '<span class="star" aria-label="favourite">★</span>');
@@ -1007,7 +1025,7 @@ header { transform: translateZ(0); backface-visibility: hidden; }
     const parts = Array.from(counts, ([k, n]) => (n > 1 ? k + ' ×' + n : k)).join(', ').replace(/top\/bottom (\d+), both top\/bottom (\d+)/, 'top/bottom $1 & $2');
     return (WHY_NAME[m[1]] || m[1]) + ' (' + parts + ')';
   };
-  const RS = { sl: 'R', pl: 'MW', ll: 'MD', sa: 'MD', bl: 'MD', l1: 'MD' };
+  const RS = { cl: 'MD', sl: 'R', pl: 'MW', ll: 'MD', sa: 'MD', bl: 'MD', l1: 'MD' };
   const dm = (s) => { const d = dt(s); return d.getUTCDate() + ' ' + MON[d.getUTCMonth()]; };
   const span = (a, b) => { const x = dt(a), y = dt(b); return x.getUTCMonth() === y.getUTCMonth() ? x.getUTCDate() + '–' + dm(b) : dm(a) + ' – ' + dm(b); };
   const wd = (s) => DAYS[dt(s).getUTCDay()];
@@ -1080,7 +1098,7 @@ header { transform: translateZ(0); backface-visibility: hidden; }
   // reach the good and weak colours, not only grey. Shown in 0.5 steps (hv); sorting uses the exact value (v).
   const PSTRETCH = 5, PW_GOALS = 0.37, PW_STAKES = 0.9, STAKES_AVG = 0.15; // a typical match's stakes (about 0.15–0.17 in every league with the zones below)
   // Stakes zones per league, as in scripts/rate.py: (team in top/bottom k, both teams in top/bottom kk)
-  const STAKES_ZONES = { sl: [2, 3], bl: [3, 4], l1: [3, 4], pl: [3, 5], ll: [3, 5], sa: [3, 5] };
+  const STAKES_ZONES = { cl: [8, 8], sl: [2, 3], bl: [3, 4], l1: [3, 4], pl: [3, 5], ll: [3, 5], sa: [3, 5] };
   const PMAX = 9.5; // highest prediction shown (3 Dec 2026)
   // Derbies the prediction knows without having seen the pair play this season (team names as in the data). A pair flagged as derby by
   // the daily task counts too.
@@ -1128,6 +1146,12 @@ header { transform: translateZ(0); backface-visibility: hidden; }
         if ((ph <= kk && pa <= kk) || (ph > n - kk && pa > n - kk)) { st += 0.4; parts.push((ph <= kk ? 'both in top ' : 'both in bottom ') + kk); }
         if (derby.has([f.h, f.a].sort().join('|'))) { st += 0.4; parts.push('derby'); }
         st = Math.min(st, 0.6);
+        // Champions League second legs (#73): the first leg is known before kickoff, so a tie within one goal adds stakes and a tie
+        // decided by three or more takes them away
+        if (c === 'cl' && KO[f.r] && KO[f.r][2] === 2) {
+          const l1 = ms.find((m) => m.r === f.r - 1 && m.h === f.a && m.a === f.h), g1 = l1 && goalsOf(l1.s);
+          if (g1) { const mg = Math.abs(g1[0] - g1[1]); if (mg <= 1) { st += 0.3; parts.push('tie still open'); } else if (mg >= 3) { st -= 0.3; parts.push('tie one-sided'); } }
+        }
         const gH = gpm(f.h), gA = gpm(f.a), gPts = PSTRETCH * PW_GOALS * ((gH + gA) / 2 - lgG), sPts = PSTRETCH * PW_STAKES * (st - STAKES_AVG);
         const v = Math.round(Math.max(1, Math.min(PMAX, lgR + gPts + sPts)) * 10) / 10;
         out.set(f.id, { id: f.id, c, r: f.r, d: f.d, h: f.h, a: f.a, v, hv: Math.floor(v * 2 + 0.5 + 1e-9) / 2, lgR, gH, gA, lgG, ph, pa, parts, gPts, sPts });
@@ -1237,7 +1261,7 @@ header { transform: translateZ(0); backface-visibility: hidden; }
     const hit = played || pr ? '<button type="button" class="hit" data-act="match" data-id="' + esc(id) + '" aria-haspopup="dialog" aria-label="' + label + '"></button>' : '';
     // Same centred row everywhere; in ranked lists (Season) the position sits in front of the flag
     let h = '<div class="row crow' + (pos != null ? ' haspos' : '') + (!played ? ' wide-r' : '') + '"><div class="line">' + hit +
-        '<span class="side l' + (withFlag ? '' : ' dim') + '">' + (rnd && m.r != null ? '<span class="fr">' + (withFlag ? FLAG : FLAGG)[m.c] + '<span class="rr">R' + m.r + '</span></span>' : (withFlag ? FLAG : FLAGG)[m.c]) + (pos != null ? '<span class="pos">' + pos + '</span>' : '') + '</span>' +
+        '<span class="side l' + (withFlag ? '' : ' dim') + '">' + (rnd && m.r != null ? '<span class="fr">' + (withFlag ? FLAG : FLAGG)[m.c] + '<span class="rr">' + rshort(m.c, m.r) + '</span></span>' : (withFlag ? FLAG : FLAGG)[m.c]) + (pos != null ? '<span class="pos">' + pos + '</span>' : '') + '</span>' +
         '<span class="hn"><span class="tx">' + nm(m.h) + '</span>' + badge(m.c, m.h, 20) + '</span>' + chip + '<span class="an">' + badge(m.c, m.a, 20) + '<span class="tx">' + nm(m.a, 1) + '</span></span><span class="side r">' + hl + '</span></div>';
     return h + '</div>';
   }
@@ -1266,7 +1290,7 @@ header { transform: translateZ(0); backface-visibility: hidden; }
   const matchDays = () => Array.from(new Set(D.filter(inComp).map((m) => m.d).concat(ORDER.flatMap((c) => openFixtures(c)).filter(inComp).map((m) => m.d)))).filter(Boolean).sort();
   // Last ‹ › step: how many empty days it skipped (for the dates rolling past in the date bar) and where it came from
   let dayJump = 0, dayFrom = null;
-  const roundOf = (m) => RN[m.c] + ' ' + m.r;
+  const roundOf = (m) => rname(m.c, m.r);
   const allDays = () => Array.from(new Set(D.map((m) => m.d))).sort();
   const inComp = (m) => st.comp === 'all' || m.c === st.comp;
   const comps = () => ORDER.filter((c) => D.some((m) => m.c === c));
@@ -1349,7 +1373,7 @@ header { transform: translateZ(0); backface-visibility: hidden; }
   function renderDay(P) {
     const shown = st.comp === 'all' ? P.ms : P.ms.filter((m) => m.c === st.comp);
     if (!shown.length) return emptyCard('No ' + (st.comp === 'all' ? '' : C[st.comp] + ' ') + 'matches on this day.', true);
-    return '<div class="lsecs">' + ORDER.filter((c) => shown.some((m) => m.c === c)).map((c) => {
+    return '<div class="lsecs">' + DAYORDER.filter((c) => shown.some((m) => m.c === c)).map((c) => {
       const ms = P.ms.filter((m) => m.c === c).sort(sortBy('high')), hid = st.lHidden.includes(c);
       return '<section class="fav lsec"><div class="favhead"><h2 class="label"><a href="#season" class="lgo" data-act="lgo" data-id="' + c + '" title="' + esc(C[c]) + ': season">' + FLAG[c] + C[c] + ICON.chev + '</a> <span class="favsub">' + cnt(ms) + '</span></h2>' +
         '<button type="button" class="ghost" data-act="lsec" data-id="' + c + '" aria-expanded="' + !hid + '" aria-label="' + (hid ? 'Show ' : 'Hide ') + esc(C[c]) + '">' + (hid ? 'Show' : 'Hide') + ICON.chev + '</button></div>' +
@@ -1371,7 +1395,7 @@ header { transform: translateZ(0); backface-visibility: hidden; }
       : '<span class="hlk off" role="img" aria-label="No highlights link" title="No highlights available for the ' + esc(C[m.c]) + '">' + ICON.noplay + '</span>';
     const chip = played ? '<span class="chip mrt ' + tier(m.rt) + '">' + m.rt.toFixed(1) + '</span>' : predChip(pr.hv, 'mrt');
     return '<article class="hlc' + (i === 0 ? ' first' : '') + '"><button type="button" class="hit" data-act="match" data-id="' + esc(m.id) + '" aria-haspopup="dialog" aria-label="' + esc((i + 1) + '. ' + m.h + ' vs ' + m.a + (played ? ', rating ' + m.rt.toFixed(1) : ', predicted rating ' + pr.hv.toFixed(1))) + '"></button>' +
-      '<div class="hlh"><span class="hlr">' + (i + 1) + '</span><span class="mmeta">' + FLAG[m.c] + '<span>' + C[m.c] + (m.r != null ? ' · ' + RN[m.c] + ' ' + m.r : '') + ' · ' + (m.d ? short(m.d) : 'date n/a') + (played ? '' : ' · ' + (ko || 'n/a')) + '</span></span>' + hl + '</div>' +
+      '<div class="hlh"><span class="hlr">' + (i + 1) + '</span><span class="mmeta">' + FLAG[m.c] + '<span>' + C[m.c] + (m.r != null ? ' · ' + rname(m.c, m.r) : '') + ' · ' + (m.d ? short(m.d) : 'date n/a') + (played ? '' : ' · ' + (ko || 'n/a')) + '</span></span>' + hl + '</div>' +
       '<div class="board">' + tm(m.h) + '<div class="mmid">' + chip + '</div>' + tm(m.a, 1) + '</div></article>';
   }
   function renderTop() {
@@ -1482,7 +1506,7 @@ header { transform: translateZ(0); backface-visibility: hidden; }
     }
     leagues.forEach((c) => {
       const ms = rated.filter((m) => m.c === c);
-      h += '<section class="card league"><h3>' + label(c) + lavg(ms) + '</h3>' + box(c, teamTable(ms), ranked(ms), false, (m) => [short(m.d), roundOf(m)], (m) => RS[m.c] + m.r) + '</section>';
+      h += '<section class="card league"><h3>' + label(c) + lavg(ms) + '</h3>' + box(c, teamTable(ms), ranked(ms), false, (m) => [short(m.d), roundOf(m)], (m) => rshort(m.c, m.r)) + '</section>';
     });
     return h + '</div>';
   }
@@ -1522,6 +1546,13 @@ header { transform: translateZ(0); backface-visibility: hidden; }
   const RSORTS = [['rasc', 'Round ascending'], ['rdesc', 'Round descending']]; // one league's Matches tab only: rounds don't line up across leagues
   const sortLabel = (k) => (SORTS.concat(RSORTS).find((x) => x[0] === k) || SORTS[0])[1];
   const ICON_SORT = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4v16M3.5 16.5L7 20l3.5-3.5"/><path d="M17 20V4M13.5 7.5L17 4l3.5 3.5"/></svg>';
+  // Champions League is its own team window (#76); a club that also plays in the other competition gets a link across
+  function otherComp(c, n) {
+    const has = (k) => D.some((m) => m.c === k && m.rt != null && (m.h === n || m.a === n));
+    const oc = c === 'cl' ? ORDER.find((k) => k !== 'cl' && has(k)) : (has('cl') ? 'cl' : null);
+    if (!oc) return '';
+    return '<button type="button" class="cllink" data-act="team" data-id="' + esc('t|' + oc + '|' + n) + '" aria-label="' + esc(name(n) + ' in the ' + C[oc]) + '">' + FLAG[oc] + '<span>' + C[oc] + '</span>' + ICON.next + '</button>';
+  }
   function renderPop() {
     const box = document.getElementById('tpop'), old = box.querySelector('.tpb');
     if (old) popList = old.scrollTop;
@@ -1539,12 +1570,12 @@ header { transform: translateZ(0); backface-visibility: hidden; }
     const cur = SORTS.find((x) => x[0] === popSort)[1];
     let h = '<div class="tdim" data-close="1"></div><div class="tpop" role="dialog" aria-modal="true" aria-label="' + esc(name(n)) + '">' +
       '<div class="tph"><div><div class="tpn">' + badge(c, n, 32) + '<span>' + nm(n, 1) + '</span><span class="chip ' + atier(me.avg) + '" title="Average rating">' + me.avg.toFixed(1) + '</span></div>' +
-      '<div class="tpl">' + FLAG[c] + '<span>' + C[c] + ' · #' + me.rk + ' by avg rating</span></div></div>' +
+      '<div class="tpl">' + FLAG[c] + '<span>' + C[c] + ' · #' + me.rk + ' by avg rating</span></div>' + otherComp(c, n) + '</div>' +
       '<button type="button" class="tpx" data-act="tclose" aria-label="Close" title="Close">✕</button></div>' +
       '<div class="ltabs two tptabs" role="tablist" aria-label="Team">' + indEl(popTab === 'ms' ? 1 : 0) + [['ov', 'Overview'], ['ms', 'Matches']].map(([k, l]) => '<button type="button" role="tab" data-act="ptab" data-id="' + k + '" aria-selected="' + (popTab === k) + '">' + l + '</button>').join('') + '</div>' +
       '<div class="tpb"><div class="tpi">';
     // A match row as in the Matches tab: date and round above, the team's own side marked
-    const tmr = (m) => '<div class="tmr ' + (m.h === n ? 'me-h' : 'me-a') + '"><div class="mt">' + short(m.d) + ' · ' + RN[m.c] + ' ' + m.r + '</div>' + row(m, [], null, false) + '</div>';
+    const tmr = (m) => '<div class="tmr ' + (m.h === n ? 'me-h' : 'me-a') + '"><div class="mt">' + short(m.d) + ' · ' + rname(m.c, m.r) + '</div>' + row(m, [], null, false) + '</div>';
     if (popTab === 'ov') {
       // Overview (#55): the graph, then the most exciting and the most boring match (#54), then the table around the team (one above
       // and one below; at the top or bottom two below / above)
@@ -1571,7 +1602,7 @@ header { transform: translateZ(0); backface-visibility: hidden; }
       if (!dated) ms.forEach((m) => { const g = bandOf(m); gcount[g] = (gcount[g] || 0) + 1; });
       let lastG = null;
       ms.forEach((m) => {
-        const g = dated ? short(m.d) + ' · ' + RN[m.c] + ' ' + m.r : bandOf(m);
+        const g = dated ? short(m.d) + ' · ' + rname(m.c, m.r) : bandOf(m);
         if (g !== lastG) { lastG = g; h += '<div class="tgh">' + g + (dated ? '' : ' · ' + cnt({ length: gcount[g] })) + '</div>'; }
         h += '<div class="tmr nm ' + (m.h === n ? 'me-h' : 'me-a') + '">' + row(m, [], null, false) + '</div>';
       });
@@ -1651,7 +1682,7 @@ header { transform: translateZ(0); backface-visibility: hidden; }
     if (st.lavg) items.forEach((it) => { it.ref = refOf(byId.get(it.id)); });
     plotGraph(document.querySelector('.tpop .tg'), items, TG, { act: 'gdot', ref: st.lavg, bubble: (it) => {
       const m = byId.get(it.id), home = m.h === team, opp = home ? m.a : m.h, pv = m.rt == null ? predOf(m).hv : null;
-      return '<span class="gbd">' + short(m.d) + ' · ' + RN[m.c] + ' ' + m.r + ' · ' + (home ? 'Home' : 'Away') + '</span>' +
+      return '<span class="gbd">' + short(m.d) + ' · ' + rname(m.c, m.r) + ' · ' + (home ? 'Home' : 'Away') + '</span>' +
         '<span class="gbm">' + badge(m.c, opp, 20) + '<span>' + nm(opp, 1) + '</span>' + (pv != null ? predChip(pv, 'small') : '<span class="chip small ' + tier(m.rt) + '">' + m.rt.toFixed(1) + '</span>') + '</span>' + (pv != null ? '<span class="gbd">next match · upcoming</span>' : '') + (st.lavg && it.ref != null ? '<span class="gbd">league average ' + RN[m.c].toLowerCase() + ' ' + m.r + ': ' + it.ref.toFixed(1) + (pv != null ? ' (predicted)' : '') + '</span>' : ''); } });
   }
   // Season league graph: one point per round = the average rating of its matches (by their real round, so postponed matches
@@ -1704,8 +1735,8 @@ header { transform: translateZ(0); backface-visibility: hidden; }
       return;
     }
     const pts = roundPts(c).concat(nextRoundPt(c));
-    plotGraph(document.querySelector('.lgb .tg[data-lg="' + c + '"]'), pts.map((p) => ({ ...p, xl: RS[c] + p.r, aria: RN[c] + ' ' + p.r + ': average ' + p.v.toFixed(2) + ', ' + p.n + (p.n === 1 ? ' match' : ' matches') })), lgS(c), { act: 'lgdot', boxes: st.boxes, bubble: (p) =>
-      '<span class="gbd">' + RN[c] + ' ' + p.r + ' · ' + (p.from === p.to ? dm(p.from) : span(p.from, p.to)) + '</span>' +
+    plotGraph(document.querySelector('.lgb .tg[data-lg="' + c + '"]'), pts.map((p) => ({ ...p, xl: rshort(c, p.r), aria: rname(c, p.r) + ': average ' + p.v.toFixed(2) + ', ' + p.n + (p.n === 1 ? ' match' : ' matches') })), lgS(c), { act: 'lgdot', boxes: st.boxes, bubble: (p) =>
+      '<span class="gbd">' + rname(c, p.r) + ' · ' + (p.from === p.to ? dm(p.from) : span(p.from, p.to)) + '</span>' +
       (p.pred ? '<span class="gbm"><span>' + p.n + (p.n === 1 ? ' match' : ' matches') + '</span>' + predChip(Math.round(p.v * 10) / 10, 'small') + '</span><span class="gbd">average predicted rating</span>'
         : '<span class="gbm"><span>' + p.n + (p.n === 1 ? ' match' : ' matches') + '</span><span class="chip small ' + tier(p.v) + '" title="Average rating">' + p.v.toFixed(2) + '</span></span>' + spreadLine(p)) });
   }
@@ -1723,7 +1754,7 @@ header { transform: translateZ(0); backface-visibility: hidden; }
     const cmp = { new: (a, b) => (a.d < b.d ? 1 : a.d > b.d ? -1 : val(b) - val(a)), old: (a, b) => (a.d < b.d ? -1 : a.d > b.d ? 1 : val(b) - val(a)), high: (a, b) => val(b) - val(a) || (a.d < b.d ? -1 : 1), low: (a, b) => val(a) - val(b) || (a.d < b.d ? -1 : 1) }[popSort];
     const ms = all.slice().sort(cmp), ds = all.map((m) => m.d).sort(), avg = all.reduce((x, m) => x + val(m), 0) / all.length;
     const cur = SORTS.find((x) => x[0] === popSort)[1];
-    const title = blk ? span(rs, plusDays(rs, 6)) : RN[c] + ' ' + r;
+    const title = blk ? span(rs, plusDays(rs, 6)) : rname(c, r);
     let h = '<div class="tdim" data-close="1"></div><div class="tpop" role="dialog" aria-modal="true" aria-label="' + esc(blk ? 'All leagues, ' + title : C[c] + ', ' + title) + '">' +
       '<div class="tph"><div><div class="tpn"><span>' + title + '</span>' + (fut ? predChip(Math.round(avg * 10) / 10) : '<span class="chip ' + tier(avg) + '" title="Average rating">' + avg.toFixed(2) + '</span>') + '</div>' +
       '<div class="tpl">' + (blk ? '<span>All leagues' + (fut ? ' · predicted' : '') + '</span>' : FLAG[c] + '<span>' + C[c] + ' · ' + (ds[0] === ds[ds.length - 1] ? dm(ds[0]) : span(ds[0], ds[ds.length - 1])) + (fut ? ' · predicted' : '') + '</span>') + '</div></div>' +
@@ -1732,7 +1763,7 @@ header { transform: translateZ(0); backface-visibility: hidden; }
       '<button type="button" class="ddb" data-act="tsortmenu" aria-haspopup="menu" aria-expanded="' + popMenu + '" aria-label="Sort: ' + cur + '">' + ICON_SORT + '<span>' + cur + '</span>' + ICON.chev + '</button>' +
       (popMenu ? '<div class="mdim"></div><div class="menu" role="menu">' + SORTS.map(([k, l]) => '<button type="button" role="menuitemradio" aria-checked="' + (k === popSort) + '" data-act="tsortby" data-id="' + k + '"><span class="ck">' + (k === popSort ? '✓' : '') + '</span>' + l + '</button>').join('') + '</div>' : '') +
       '</div></div></div><div id="tsl" class="tplist">';
-    ms.forEach((m) => { h += '<div class="tmr"><div class="mt">' + short(m.d) + (blk ? ' · ' + C[m.c] + ' · ' + RN[m.c] + ' ' + m.r : '') + '</div>' + row(m, [], null, blk) + '</div>'; });
+    ms.forEach((m) => { h += '<div class="tmr"><div class="mt">' + short(m.d) + (blk ? ' · ' + C[m.c] + ' · ' + rname(m.c, m.r) : '') + '</div>' + row(m, [], null, blk) + '</div>'; });
     box.innerHTML = h + '</div></section></div></div>';
     placePop();
     const body = box.querySelector('.tpb'); if (body) body.scrollTop = popList;
@@ -1764,7 +1795,7 @@ header { transform: translateZ(0); backface-visibility: hidden; }
 
   // ---- Pop-overs of the top section (calendar, last update) and of the tab bar (Options) ----
   let hp = null, RUNS = [], logOpen = false, calMonth = null;
-  const CODE = { sl: 'SUI', pl: 'ENG', ll: 'ESP', sa: 'ITA', bl: 'GER', l1: 'FRA' };
+  const CODE = { cl: 'UCL', sl: 'SUI', pl: 'ENG', ll: 'ESP', sa: 'ITA', bl: 'GER', l1: 'FRA' };
   const pad2 = (n) => String(n).padStart(2, '0');
   const localIso = (d) => d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate());
   const hm = (t) => { const d = new Date(t); return isNaN(d) ? '' : pad2(d.getHours()) + ':' + pad2(d.getMinutes()); };
@@ -1885,15 +1916,16 @@ header { transform: translateZ(0); backface-visibility: hidden; }
 
   // ---- Favourites tab: search all teams of the six leagues, narrow by league, tap the star to add or remove ----
   let favQ = '', favComp = 'all';
+  const inCL = (n) => D.some((m) => m.c === 'cl' && (m.h === n || m.a === n)) || ((FX.cl || {}).matches || []).some((f) => f.h === n || f.a === n);
   const plain = (n) => SHORT[n] || FIX[n] || n;
   const fold = (t) => String(t).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
-  function teamsAll() { const t = new Map(); D.forEach((m) => { t.set(m.h, m.c); t.set(m.a, m.c); }); Object.values(FX).forEach((fx) => (fx.matches || []).forEach((f) => { if (!t.has(f.h)) t.set(f.h, fx.c); if (!t.has(f.a)) t.set(f.a, fx.c); })); return t; }
+  function teamsAll() { const t = new Map(); const put = (n, c) => { if (!t.has(n) || t.get(n) === 'cl') t.set(n, c); }; D.forEach((m) => { put(m.h, m.c); put(m.a, m.c); }); Object.values(FX).forEach((fx) => (fx.matches || []).forEach((f) => { if (!t.has(f.h) || t.get(f.h) === 'cl') t.set(f.h, fx.c === 'cl' && t.has(f.h) ? t.get(f.h) : fx.c); if (!t.has(f.a) || t.get(f.a) === 'cl') t.set(f.a, fx.c === 'cl' && t.has(f.a) ? t.get(f.a) : fx.c); })); return t; }
   const byLeagueName = (T) => (a, b) => ORDER.indexOf(T.get(a)) - ORDER.indexOf(T.get(b)) || fold(plain(a)).localeCompare(fold(plain(b)));
-  const frow = (n, T) => '<div class="frow">' + badge(T.get(n), n, 22) + '<span class="fn">' + esc(plain(n)) + '</span><span class="fl2">' + FLAG[T.get(n)] + C[T.get(n)] + '</span>' +
+  const frow = (n, T) => '<div class="frow">' + badge(T.get(n), n, 22) + '<span class="fn">' + esc(plain(n)) + '</span><span class="fl2">' + FLAG[T.get(n)] + C[T.get(n)] + (T.get(n) !== 'cl' && inCL(n) ? '<span class="cltag" title="Also in the Champions League">' + FLAG.cl + '</span>' : '') + '</span>' +
     '<button type="button" class="fstar" data-act="favstar" data-id="' + esc(n) + '" aria-pressed="' + FAV.has(n) + '" aria-label="' + (FAV.has(n) ? 'Remove ' : 'Add ') + esc(plain(n)) + (FAV.has(n) ? ' from' : ' to') + ' favourites">' + (FAV.has(n) ? '★' : '☆') + '</button></div>';
   const fsec = (title, rows, empty, key) => '<section class="fsec"' + (key ? ' data-sec="' + key + '"' : '') + '><h2 class="label">' + title + '</h2>' + (rows.length ? card(rows) : '<div class="card"><div class="empty small">' + empty + '</div></div>') + '</section>';
   function favLists() {
-    const T = teamsAll(), q = fold(favQ.trim()), inC = (n) => favComp === 'all' || T.get(n) === favComp;
+    const T = teamsAll(), q = fold(favQ.trim()), inC = (n) => favComp === 'all' || T.get(n) === favComp || (favComp === 'cl' && inCL(n));
     const mine = Array.from(FAV).filter((n) => T.has(n)).sort(byLeagueName(T));
     let h = '';
     if (q) { const res = Array.from(T.keys()).filter((n) => inC(n) && (fold(n).includes(q) || fold(plain(n)).includes(q))).sort(byLeagueName(T));
@@ -1923,6 +1955,12 @@ header { transform: translateZ(0); backface-visibility: hidden; }
     o.style.top = (document.getElementById('top').getBoundingClientRect().bottom + 8) + 'px';
     o.style.bottom = (window.innerHeight - (tb ? tb.getBoundingClientRect().top : window.innerHeight) + 8) + 'px';
   }
+  // The other leg of a Champions League knockout tie (played or to come): a small link, no aggregate (#73)
+  function legLink(m) {
+    if (m.c !== 'cl' || !KO[m.r] || !KO[m.r][2]) return '';
+    const r2 = KO[m.r][2] === 1 ? m.r + 1 : m.r - 1, o = D.concat(openFixtures('cl')).find((x) => x.c === 'cl' && x.r === r2 && x.h === m.a && x.a === m.h);
+    return o ? '<button type="button" class="mleg" data-act="mleg" data-id="' + esc(o.id) + '">' + LEG[KO[r2][2]] + ' · ' + (o.d ? short(o.d) : 'date n/a') + ICON.next + '</button>' : '';
+  }
   function renderMatch() {
     const box = document.getElementById('mpop'), old = box.querySelector('.mbody'), keepTop = old ? old.scrollTop : 0;
     const m = mpop && (D.find((x) => x.id === mpop) || ORDER.flatMap((c) => openFixtures(c)).find((x) => x.id === mpop));
@@ -1943,7 +1981,7 @@ header { transform: translateZ(0); backface-visibility: hidden; }
     const sumBox = () => '<div class="panel msum" data-p="sum">' + predSec + '<div class="msh">Summary</div><p>' + esc(m.sum) + '</p></div>';
     box.innerHTML = '<div class="mdim2" data-mclose="1"></div><div class="mwrap"><div class="mcard" role="dialog" aria-modal="true" aria-label="' + esc(name(m.h) + ' vs ' + name(m.a)) + '">' +
       '<button type="button" class="mx" data-act="mclose" aria-label="Close">✕</button>' +
-      '<div class="mmeta">' + FLAG[m.c] + '<span>' + C[m.c] + ' · ' + RN[m.c] + ' ' + m.r + '</span></div><div class="mdate">' + short(m.d) + '</div>' +
+      '<div class="mmeta">' + FLAG[m.c] + '<span>' + C[m.c] + ' · ' + rname(m.c, m.r) + '</span>' + legLink(m) + '</div><div class="mdate">' + short(m.d) + '</div>' +
       '<div class="board">' + team(m.h, x.h) + '<div class="mmid">' + mid + '</div>' + team(m.a, x.a, 1) + '</div>' +
       '<div class="mbody">' + (mMode === 'sum' && m.sum ? sumBox() : mMode === 'why' ? whyBox(m) : mScore ? factsBox(m) : '') + '</div>' +
       // Buttons at the bottom: Show score on its own at the far left (a divider sets it apart), then Summary, Breakdown, Highlights
@@ -1964,7 +2002,7 @@ header { transform: translateZ(0); backface-visibility: hidden; }
       line('Stakes', pr.parts.length ? pr.parts.join(' · ') : 'no top, bottom or derby stakes', sign(pr.sPts), pr.sPts < 0 ? 'pneg' : pr.sPts >= 0.5 ? 'pmid' : 'pgrey') + '</div>' : '';
     box.innerHTML = '<div class="mdim2" data-mclose="1"></div><div class="mwrap"><div class="mcard" role="dialog" aria-modal="true" aria-label="' + esc(name(m.h) + ' vs ' + name(m.a) + ', still to come') + '">' +
       '<button type="button" class="mx" data-act="mclose" aria-label="Close">✕</button>' +
-      '<div class="mmeta">' + FLAG[m.c] + '<span>' + C[m.c] + ' · ' + RN[m.c] + ' ' + m.r + '</span></div><div class="mdate">' + (m.d ? short(m.d) : 'Date n/a') + ' · ' + (ko || 'kickoff n/a') + '</div>' +
+      '<div class="mmeta">' + FLAG[m.c] + '<span>' + C[m.c] + ' · ' + rname(m.c, m.r) + '</span>' + legLink(m) + '</div><div class="mdate">' + (m.d ? short(m.d) : 'Date n/a') + ' · ' + (ko || 'kickoff n/a') + '</div>' +
       '<div class="board">' + team(m.h) + '<div class="mmid">' + (pr ? predChip(pr.hv, 'mrt') + '<span class="lbl">upcoming</span>' : '<span class="chip vs">vs</span>') + '</div>' + team(m.a, null, 1) + '</div>' +
       '<div class="mbody">' + why + '</div></div></div>';
     placeMatch();
@@ -2122,7 +2160,7 @@ header { transform: translateZ(0); backface-visibility: hidden; }
   document.addEventListener('click', (e) => {
     // Match popup: a tap outside only closes it
     if (mpop && !e.target.closest('#mpop .mcard')) { e.preventDefault(); closeMatch(); return; }
-    if (mpop) { const mb = e.target.closest('button[data-act]'); if (mb) { const a = mb.dataset.act; if (a === 'mclose') { closeMatch(); return; } if (a === 'mscore' || a === 'mwhy' || a === 'msum') { toggleMatch(a); return; } if (a === 'mteam') { const tid = mb.dataset.id; mpop = null; renderMatch(); openPop(tid); return; } } }
+    if (mpop) { const mb = e.target.closest('button[data-act]'); if (mb) { const a = mb.dataset.act; if (a === 'mclose') { closeMatch(); return; } if (a === 'mscore' || a === 'mwhy' || a === 'msum') { toggleMatch(a); return; } if (a === 'mleg') { mpop = mb.dataset.id; mMode = null; renderMatch(); return; } if (a === 'mteam') { const tid = mb.dataset.id; mpop = null; renderMatch(); openPop(tid); return; } } }
     // An open pop-over (calendar, last update, Options) closes when you tap anywhere outside it
     if (hp && !e.target.closest('#hpop .hpop')) { e.preventDefault(); closeHp(); return; }
     if (pop && e.target.closest('[data-close]')) { e.preventDefault(); closePop(); return; }

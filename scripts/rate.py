@@ -8,15 +8,15 @@ Usage
                                                      # re-rated and are counted separately
 
 Input: match objects as stored in data/matches.json, with "c" and "x" (per-team figures: gm, xg, bc, sot, sh, rc, ps, pm,
-dis, var, pos; x.derby). Optional "rep": "few" when only a match report described the chances (and said few / dull).
+dis, var, pos; x.derby; x.so true for a Champions League match decided on penalties). Optional "rep": "few" when only a match report described the chances (and said few / dull).
 A match with no goal minutes for either team and no chance figures at all is left not rated (rt null, w []).
 Bands in the app: 8.5+ must-watch, 7.0-8.4 good, 4.5-6.9 medium, 3.0-4.4 weak, below 3.0 skip.
 """
 import json, math, sys
 
-LEAGUE_SIZE = {'sl': 12, 'pl': 20, 'll': 20, 'sa': 20, 'bl': 18, 'l1': 18}
+LEAGUE_SIZE = {'cl': 36, 'sl': 12, 'pl': 20, 'll': 20, 'sa': 20, 'bl': 18, 'l1': 18}
 # Stakes zones per league (3 Dec 2026): (team in top/bottom k, both teams in top/bottom kk)
-STAKES_ZONES = {'sl': (2, 3), 'bl': (3, 4), 'l1': (3, 4), 'pl': (3, 5), 'll': (3, 5), 'sa': (3, 5)}
+STAKES_ZONES = {'cl': (8, 8), 'sl': (2, 3), 'bl': (3, 4), 'l1': (3, 4), 'pl': (3, 5), 'll': (3, 5), 'sa': (3, 5)}
 
 
 def minute(s):
@@ -156,6 +156,10 @@ def rate(m):
             whats.append('%d %s' % (n, one if n == 1 else many))
     if dr:
         add('Drama (%s)' % ', '.join(names), dr, ' · '.join(whats))
+    # Champions League knockouts (#72): extra time counts like normal time (goal minutes past 90 are late goals);
+    # a penalty shootout (x.so true) adds drama on top, outside the drama cap
+    if x.get('so'):
+        add('Penalty shootout', 0.6, 'decided on penalties')
 
     # 9 stakes
     size = LEAGUE_SIZE.get(m.get('c'), 20)
@@ -186,11 +190,21 @@ def rate(m):
     final = r1(final)
     if T > 7.0:
         w.append(['High-score cap', sign(final - r1(T)), 'total %.1f above 7' % T])
-    # 11 dullness (#60): goalless -0.6, combined xG under 1.0 -0.5, decided early (no late goals and not close) -0.4;
+    # 11 dullness (#60): goalless -0.6, few chances (combined xG under 1.0, or the fallbacks below) -0.5, decided early (no late goals and not close) -0.4;
     # at most -1.2, taken off the final rating (0.7x above 7, where the high-score cap compresses the scale)
     dl, dw = 0.0, []
     if nh + na == 0: dl -= 0.6; dw.append('goalless')
-    if h.get('xg') is not None and a.get('xg') is not None and h['xg'] + a['xg'] < 1.0: dl -= 0.5; dw.append('xG under 1.0')
+    # few chances (#60): xG under 1.0; without xG the first figure both teams have (9 Dec 2026): no big chances, fewer than 3 shots
+    # on target, fewer than 12 shots (set from the stored matches: as strict as xG under 1.0)
+    have = lambda k: h.get(k) is not None and a.get(k) is not None
+    if have('xg'):
+        if h['xg'] + a['xg'] < 1.0: dl -= 0.5; dw.append('xG under 1.0')
+    elif have('bc'):
+        if h['bc'] + a['bc'] == 0: dl -= 0.5; dw.append('no big chances')
+    elif have('sot'):
+        if h['sot'] + a['sot'] < 3: dl -= 0.5; dw.append('under 3 on target')
+    elif have('sh'):
+        if h['sh'] + a['sh'] < 12: dl -= 0.5; dw.append('under 12 shots')
     if late_n == 0 and cl == 0: dl -= 0.4; dw.append('decided early')
     dl = max(dl, -1.2)
     if dl:

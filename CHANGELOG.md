@@ -1,8 +1,22 @@
 # nofa scores – changelog
 
-nofa scores is a spoiler-free watchability rating for football matches (Swiss Super League, Premier League, La Liga, Serie A, Bundesliga, Ligue 1). It's an installable web app published from this repository with GitHub Pages. A daily scheduled task rates the previous day's matches and writes them to `data/`.
+nofa scores is a spoiler-free watchability rating for football matches (Swiss Super League, Premier League, La Liga, Serie A, Bundesliga, Ligue 1, and from December 2026 the Champions League). It's an installable web app published from this repository with GitHub Pages. A daily scheduled task rates the previous day's matches and writes them to `data/`.
 
 This file records how the app was built: one entry per day, newest first, with the pull request (#) or issue that holds the details. The daily data commits ("Ratings …", "Run log …") aren't listed individually. Nothing here gives away a result.
+
+---
+
+## 9 December 2026 – Champions League (#72–#77)
+
+- **The Champions League joins the app.** Its pill comes last in every pill row (Matches, Season, Favourites); in the day view its section comes first on matchdays. A plain cup icon stands in for a flag.
+- **Matchdays 1–6 backfilled** (99 matches, rated with the usual model): goals, penalties and red cards from UEFA's match data, shots and shots on target from UEFA's full-time reports (one match with Fotmob xG instead). Positions are the league-phase table before each matchday. Highlight searches look for SRF Sport.
+- **Rounds:** MD1–MD8 for the league phase; knockout labels PO·1, R16·2, QF·1, SF·2, F (stored as rounds 9–17).
+- **Season tab:** a Champions League card with its graph, the 36-team table and its matches, like the other leagues.
+- **Team window:** the Champions League is its own window – a club's Champions League matches don't show in its domestic window, and averages and ranks stay per competition. Clubs in both get a button under the name to jump between the two.
+- **Favourites:** clubs keep their domestic league, with a small cup icon if they also play in the Champions League; the Champions League pill lists every club in it. 15 new badges for clubs from outside the six leagues.
+- **Predictions:** from the Champions League's own average (none before its second matchday). Second legs take the first leg into account (a tie within one goal adds stakes, a tie decided by three or more takes them away).
+- **Two-legged ties:** the match window links to the other leg, without an aggregate.
+- **Rating model:** extra time counts like normal time; a penalty shootout adds 0.6. The dullness penalty's few-chances part (−0.5, xG under 1.0) now also works without xG: no big chances, else fewer than 3 shots on target, else fewer than 12 shots – as strict as the xG rule on the stored matches.
 
 ---
 
