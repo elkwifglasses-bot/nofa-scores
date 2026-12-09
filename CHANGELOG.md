@@ -10,6 +10,8 @@ This file records how the app was built: one entry per day, newest first, with t
 
 - **Date bar:** when moving between days (swipe or ‹ ›), the date flies out to one side and the new one in from the other, inside the bar's middle cell; with reduced motion it just fades.
 - **Skipping empty days:** the date bar spins through the skipped dates (fast, then slowing; at most ten) until the next match day flies in and settles.
+- **Season tab icon:** a line chart instead of the trophy, which now only stands for the Champions League.
+- **All leagues card:** a CL switch left of the average takes Champions League matches and teams in or out of the whole card (average, graph and its 7-day windows, team and match picks, Matches, Table); on by default, remembered.
 - **Team window (later the same day):** the competition under the club's name is a dropdown for clubs in two competitions (e.g. La Liga / Champions League) – it replaces the separate button. The "#x by avg rating" line is gone from every team window.
 - **The Champions League joins the app.** Its pill comes last in every pill row (Matches, Season, Favourites); in the day view its section comes first on matchdays. A plain cup icon stands in for a flag.
 - **Matchdays 1–6 backfilled** (99 matches, rated with the usual model): goals, penalties and red cards from UEFA's match data, shots and shots on target from UEFA's full-time reports (one match with Fotmob xG instead). Positions are the league-phase table before each matchday. Highlight searches look for SRF Sport.
