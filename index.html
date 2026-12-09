@@ -844,9 +844,12 @@ header { transform: translateZ(0); backface-visibility: hidden; }
 .crow .chip, .crow .line > .chip { width: 45px; min-width: 45px; height: 30px; border-radius: 9px; }
 .mmid .chip.mscore { font-size: 20px; }
 .tpop .tpn .chip { width: 48px; min-width: 48px; height: 32px; border-radius: 9px; font-size: 17.5px; }
-.tpop .cllink { display: inline-flex; align-items: center; gap: 6px; margin: 8px 0 0 44px; padding: 4px 6px 4px 9px; border-radius: 8px; border: 1px solid var(--line); background: transparent; color: var(--fg); font: inherit; font-size: 12.5px; cursor: pointer; }
-.tpop .cllink .flag { width: 16px; height: 11px; border-radius: 2px; }
-.tpop .cllink svg:last-child { width: 14px; height: 14px; color: var(--muted); }
+.tpop .tcdd { position: relative; }
+.tpop .tcdd .ddb { min-height: 28px; height: 28px; padding: 0 8px; margin-left: -8px; gap: 6px; font-size: 12.5px; color: var(--fg); white-space: nowrap; }
+.tpop .tpl:has(.tcdd) { flex-wrap: wrap; row-gap: 4px; }
+.tpop .tpl:has(.tcdd) > span { white-space: nowrap; }
+.tpop .tcdd .menu { left: 0; right: auto; width: auto; min-width: 210px; transform-origin: 0 0; }
+.tpop .tcdd .menu .flag { width: 16px; height: 11px; border-radius: 2px; }
 .frow .fl2 .cltag { display: inline-flex; margin-left: 2px; }
 .frow .fl2 .cltag .flag { width: 16px; height: 11px; border-radius: 2px; }
 .mleg { display: inline-flex; align-items: center; gap: 3px; margin-left: 8px; padding: 2px 4px 2px 8px; border-radius: 7px; border: 1px solid var(--line); background: transparent; color: var(--muted); font: inherit; font-size: 12px; cursor: pointer; }
@@ -1546,12 +1549,18 @@ header { transform: translateZ(0); backface-visibility: hidden; }
   const RSORTS = [['rasc', 'Round ascending'], ['rdesc', 'Round descending']]; // one league's Matches tab only: rounds don't line up across leagues
   const sortLabel = (k) => (SORTS.concat(RSORTS).find((x) => x[0] === k) || SORTS[0])[1];
   const ICON_SORT = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4v16M3.5 16.5L7 20l3.5-3.5"/><path d="M17 20V4M13.5 7.5L17 4l3.5 3.5"/></svg>';
-  // Champions League is its own team window (#76); a club that also plays in the other competition gets a link across
+  // Champions League is its own team window (#76). A club in two competitions gets a dropdown on the competition name
+  // in the header to switch between its windows
   function otherComp(c, n) {
     const has = (k) => D.some((m) => m.c === k && m.rt != null && (m.h === n || m.a === n));
-    const oc = c === 'cl' ? ORDER.find((k) => k !== 'cl' && has(k)) : (has('cl') ? 'cl' : null);
-    if (!oc) return '';
-    return '<button type="button" class="cllink" data-act="team" data-id="' + esc('t|' + oc + '|' + n) + '" aria-label="' + esc(name(n) + ' in the ' + C[oc]) + '">' + FLAG[oc] + '<span>' + C[oc] + '</span>' + ICON.next + '</button>';
+    return c === 'cl' ? ORDER.find((k) => k !== 'cl' && has(k)) || null : (has('cl') ? 'cl' : null);
+  }
+  function compSel(c, n) {
+    const oc = otherComp(c, n);
+    if (!oc) return FLAG[c];
+    const opts = ORDER.filter((k) => k === c || k === oc), open = popMenu === 'comp';
+    return '<div class="dd tcdd"><button type="button" class="ddb" data-act="tcompmenu" aria-haspopup="menu" aria-expanded="' + open + '" aria-label="Competition: ' + esc(C[c]) + '">' + FLAG[c] + '<span>' + C[c] + '</span>' + ICON.chev + '</button>' +
+      (open ? '<div class="mdim"></div><div class="menu" role="menu">' + opts.map((k) => '<button type="button" role="menuitemradio" aria-checked="' + (k === c) + '" data-act="tcomp" data-id="' + esc('t|' + k + '|' + n) + '"><span class="ck">' + (k === c ? '✓' : '') + '</span>' + FLAG[k] + '<span>' + C[k] + '</span></button>').join('') + '</div>' : '') + '</div>';
   }
   function renderPop() {
     const box = document.getElementById('tpop'), old = box.querySelector('.tpb');
@@ -1570,7 +1579,7 @@ header { transform: translateZ(0); backface-visibility: hidden; }
     const cur = SORTS.find((x) => x[0] === popSort)[1];
     let h = '<div class="tdim" data-close="1"></div><div class="tpop" role="dialog" aria-modal="true" aria-label="' + esc(name(n)) + '">' +
       '<div class="tph"><div><div class="tpn">' + badge(c, n, 32) + '<span>' + nm(n, 1) + '</span><span class="chip ' + atier(me.avg) + '" title="Average rating">' + me.avg.toFixed(1) + '</span></div>' +
-      '<div class="tpl">' + FLAG[c] + '<span>' + C[c] + ' · #' + me.rk + ' by avg rating</span></div>' + otherComp(c, n) + '</div>' +
+      '<div class="tpl">' + compSel(c, n) + (otherComp(c, n) ? '' : '<span>' + C[c] + '</span>') + '</div></div>' +
       '<button type="button" class="tpx" data-act="tclose" aria-label="Close" title="Close">✕</button></div>' +
       '<div class="ltabs two tptabs" role="tablist" aria-label="Team">' + indEl(popTab === 'ms' ? 1 : 0) + [['ov', 'Overview'], ['ms', 'Matches']].map(([k, l]) => '<button type="button" role="tab" data-act="ptab" data-id="' + k + '" aria-selected="' + (popTab === k) + '">' + l + '</button>').join('') + '</div>' +
       '<div class="tpb"><div class="tpi">';
@@ -1593,8 +1602,8 @@ header { transform: translateZ(0); backface-visibility: hidden; }
       box.innerHTML = h + '</div></div></div>';
     } else {
       h += '<section class="tsec"><div class="tsh"><h2 class="label">Matches <span class="favsub">' + ms.length + '</span></h2><div class="tshr"><div class="dd">' +
-        '<button type="button" class="ddb" data-act="tsortmenu" aria-haspopup="menu" aria-expanded="' + popMenu + '" aria-label="Sort: ' + cur + '">' + ICON_SORT + '<span>' + cur + '</span>' + ICON.chev + '</button>' +
-        (popMenu ? '<div class="mdim"></div><div class="menu" role="menu">' + SORTS.map(([k, l]) => '<button type="button" role="menuitemradio" aria-checked="' + (k === popSort) + '" data-act="tsortby" data-id="' + k + '"><span class="ck">' + (k === popSort ? '✓' : '') + '</span>' + l + '</button>').join('') + '</div>' : '') +
+        '<button type="button" class="ddb" data-act="tsortmenu" aria-haspopup="menu" aria-expanded="' + (popMenu === true) + '" aria-label="Sort: ' + cur + '">' + ICON_SORT + '<span>' + cur + '</span>' + ICON.chev + '</button>' +
+        (popMenu === true ? '<div class="mdim"></div><div class="menu" role="menu">' + SORTS.map(([k, l]) => '<button type="button" role="menuitemradio" aria-checked="' + (k === popSort) + '" data-act="tsortby" data-id="' + k + '"><span class="ck">' + (k === popSort ? '✓' : '') + '</span>' + l + '</button>').join('') + '</div>' : '') +
         '</div></div></div><div id="tsl" class="tplist">';
       // Grouped like the league view (5 Dec 2026): date orders get the day and round above each match ("Sat 5 Dec · Round 14"),
       // rating orders a header per band from the Key ("Worth it · 4 matches", "… · upcoming" for the predictions)
@@ -1760,8 +1769,8 @@ header { transform: translateZ(0); backface-visibility: hidden; }
       '<div class="tpl">' + (blk ? '<span>All leagues' + (fut ? ' · predicted' : '') + '</span>' : FLAG[c] + '<span>' + C[c] + ' · ' + (ds[0] === ds[ds.length - 1] ? dm(ds[0]) : span(ds[0], ds[ds.length - 1])) + (fut ? ' · predicted' : '') + '</span>') + '</div></div>' +
       '<button type="button" class="tpx" data-act="tclose" aria-label="Close" title="Close">✕</button></div>' +
       '<div class="tpb"><section class="tsec"><div class="tsh"><h2 class="label">Matches <span class="favsub">' + ms.length + '</span></h2><div class="tshr"><div class="dd">' +
-      '<button type="button" class="ddb" data-act="tsortmenu" aria-haspopup="menu" aria-expanded="' + popMenu + '" aria-label="Sort: ' + cur + '">' + ICON_SORT + '<span>' + cur + '</span>' + ICON.chev + '</button>' +
-      (popMenu ? '<div class="mdim"></div><div class="menu" role="menu">' + SORTS.map(([k, l]) => '<button type="button" role="menuitemradio" aria-checked="' + (k === popSort) + '" data-act="tsortby" data-id="' + k + '"><span class="ck">' + (k === popSort ? '✓' : '') + '</span>' + l + '</button>').join('') + '</div>' : '') +
+      '<button type="button" class="ddb" data-act="tsortmenu" aria-haspopup="menu" aria-expanded="' + (popMenu === true) + '" aria-label="Sort: ' + cur + '">' + ICON_SORT + '<span>' + cur + '</span>' + ICON.chev + '</button>' +
+      (popMenu === true ? '<div class="mdim"></div><div class="menu" role="menu">' + SORTS.map(([k, l]) => '<button type="button" role="menuitemradio" aria-checked="' + (k === popSort) + '" data-act="tsortby" data-id="' + k + '"><span class="ck">' + (k === popSort ? '✓' : '') + '</span>' + l + '</button>').join('') + '</div>' : '') +
       '</div></div></div><div id="tsl" class="tplist">';
     ms.forEach((m) => { h += '<div class="tmr"><div class="mt">' + short(m.d) + (blk ? ' · ' + C[m.c] + ' · ' + rname(m.c, m.r) : '') + '</div>' + row(m, [], null, blk) + '</div>'; });
     box.innerHTML = h + '</div></section></div></div>';
@@ -2225,6 +2234,12 @@ header { transform: translateZ(0); backface-visibility: hidden; }
     if (act === 'lgdot') { const S = lgS(id.split('|')[0]); if (S.sel === id) { openPop((id.startsWith('all|') ? 'days|' : 'round|') + id); return; } S.sel = id; leagueGraph(id.split('|')[0]); return; }
     if (act === 'lgsec') { const body = document.querySelector('.lgb'); const done = () => { lgOpen = !lgOpen; Object.values(LG).forEach((x) => { x.sel = null; }); keep(() => {}); if (lgOpen) document.querySelectorAll('.lgb').forEach((el) => grow(el, 280)); };
       if (lgOpen) shrink(Array.from(document.querySelectorAll('.lgb')), done); else done(); return; }
+    if (act === 'tcompmenu') {
+      if (popMenu !== 'comp') { popMenu = 'comp'; renderPop(); anim(document.querySelector('.tpop .mdim'), [{ opacity: 0 }, { opacity: 1 }], { duration: 170 }); anim(document.querySelector('.tpop .menu'), [{ opacity: 0, transform: 'scale(.94)' }, { opacity: 1, transform: 'none' }], { duration: 170 }); }
+      else after(anim(document.querySelector('.tpop .menu'), [{ opacity: 1 }, { opacity: 0 }], { duration: 110, fill: 'forwards' }), () => { popMenu = false; renderPop(); });
+      return;
+    }
+    if (act === 'tcomp') { if (id === pop) { popMenu = false; renderPop(); } else openPop(id); return; }
     if (act === 'tsortmenu') {
       if (!popMenu) { popMenu = true; renderPop(); anim(document.querySelector('.tpop .mdim'), [{ opacity: 0 }, { opacity: 1 }], { duration: 170 }); anim(document.querySelector('.tpop .menu'), [{ opacity: 0, transform: 'scale(.94)' }, { opacity: 1, transform: 'none' }], { duration: 170 }); }
       else after(anim(document.querySelector('.tpop .menu'), [{ opacity: 1 }, { opacity: 0 }], { duration: 110, fill: 'forwards' }), () => { popMenu = false; renderPop(); });

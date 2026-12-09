@@ -8,6 +8,7 @@ This file records how the app was built: one entry per day, newest first, with t
 
 ## 9 December 2026 – Champions League (#72–#77)
 
+- **Team window (later the same day):** the competition under the club's name is a dropdown for clubs in two competitions (e.g. La Liga / Champions League) – it replaces the separate button. The "#x by avg rating" line is gone from every team window.
 - **The Champions League joins the app.** Its pill comes last in every pill row (Matches, Season, Favourites); in the day view its section comes first on matchdays. A plain cup icon stands in for a flag.
 - **Matchdays 1–6 backfilled** (99 matches, rated with the usual model): goals, penalties and red cards from UEFA's match data, shots and shots on target from UEFA's full-time reports (one match with Fotmob xG instead). Positions are the league-phase table before each matchday. Highlight searches look for SRF Sport.
 - **Rounds:** MD1–MD8 for the league phase; knockout labels PO·1, R16·2, QF·1, SF·2, F (stored as rounds 9–17).
