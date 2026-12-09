@@ -606,7 +606,7 @@ html.popopen { overflow: hidden; }
 #dbar .sq { width: 36px; height: 36px; min-height: 36px; border: 0; background: transparent; color: var(--fg); border-radius: 9px; }
 #dbar .sq:hover { background: rgba(255, 255, 255, .06); }
 #dbar .sq:disabled { opacity: .3; }
-#dbar .pt { flex-direction: row; align-items: baseline; justify-content: center; gap: 6px; white-space: nowrap; line-height: 1.2; }
+#dbar .pt { overflow: hidden; flex-direction: row; align-items: baseline; justify-content: center; gap: 6px; white-space: nowrap; line-height: 1.2; }
 #dbar .pt h1 { font: 600 13.5px var(--text); flex: none; }
 #dbar .pt .pdot { color: var(--top-sub); font-size: 12px; flex: none; margin: 0 -2px; }
 #dbar .pt .sub { font-size: 12px; color: var(--top-sub); flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
@@ -2143,7 +2143,7 @@ header { transform: translateZ(0); backface-visibility: hidden; }
       mutate(act, null, v); render(); window.scrollTo(0, y0); busy = false;
       const ins = movers().map((el) => anim(el, [{ transform: 'translateX(' + dir * 56 + 'px)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 260 }));
       after(ins[0] || null, () => { mainEl.style.minHeight = ''; });
-      anim(document.querySelector('#dbar .pt'), [{ opacity: 0 }, { opacity: 1 }], { duration: 260 });
+      dateFly(dir, 'in');
       if (v === 'day' && dayJump > 0 && act !== 'latest') rollDates(dayFrom, st.day);
       dayJump = 0;
       const f = document.querySelector('#dbar [data-act="' + (act === 'latest' ? (dir > 0 ? 'prev' : 'next') : act) + '"]'); if (f && !f.disabled && !from) f.focus({ preventScroll: true });
@@ -2151,10 +2151,21 @@ header { transform: translateZ(0); backface-visibility: hidden; }
     if (!moving() || !olds.length) return fin();
     busy = true;
     const x0 = from || 0;
+    dateFly(dir, 'out');
     const outs = olds.map((el) => anim(el, [{ transform: 'translateX(' + x0 + 'px)', opacity: from ? Math.max(0.5, 1 - Math.abs(x0) / 400) : 1 }, { transform: 'translateX(' + (x0 - dir * 56) + 'px)', opacity: 0 }], { duration: 150, fill: 'forwards' }));
     after(outs[0], fin);
   }
 
+  // The date in the date bar flies out to one side and the new one in from the other, inside the bar's middle cell
+  function dateFly(dir, way) {
+    const pt = document.querySelector('#dbar .pt'); if (!pt) return;
+    if (!moving()) { if (way === 'in') anim(pt, [{ opacity: 0 }, { opacity: 1 }], { duration: 200 }); return; }
+    const w = Math.round(pt.offsetWidth * 0.6), kids = Array.from(pt.children);
+    kids.forEach((el) => anim(el, way === 'out'
+      ? [{ transform: 'none', opacity: 1 }, { transform: 'translateX(' + (-dir * w) + 'px)', opacity: 0 }]
+      : [{ transform: 'translateX(' + (dir * w) + 'px)', opacity: 0 }, { transform: 'none', opacity: 1 }],
+      way === 'out' ? { duration: 150, easing: 'cubic-bezier(.4, 0, 1, 1)', fill: 'forwards' } : { duration: 260, easing: 'cubic-bezier(.2, .8, .2, 1)' }));
+  }
   // Skipped empty days (#34): the skipped dates roll past in the date bar (at most six, ~60 ms each), then the new day settles
   function rollDates(from, to) {
     const h = document.querySelector('#dbar .pt h1'); if (!h || !moving()) return;
