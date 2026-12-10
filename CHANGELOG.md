@@ -6,6 +6,13 @@ This file records how the app was built: one entry per day, newest first, with t
 
 ---
 
+## 10 December 2026
+
+- **Scroll fades:** when a tab's list is longer than the screen, its top edge (under the header or fixed top part) and bottom edge (above the tab bar) fade into the background, and only while there is more to scroll in that direction.
+- **Rating:** "decided early" (the -0.4 in the dullness deduction) now needs the eventual winner to have led by 2+ at half time, not just no late goals; 20 stored matches re-rated.
+
+---
+
 ## 9 December 2026 – Champions League (#72–#77)
 
 - **Date bar:** when moving between days (swipe or ‹ ›), the date flies out to one side and the new one in from the other, inside the bar's middle cell; with reduced motion it just fades.
