@@ -132,6 +132,9 @@ def rate(m):
     add('Comeback', best, what)
 
     margin = abs(sh_ - sa_)
+    # score at half time (goals up to 45+ stoppage), for the 'decided early' dullness rule
+    ht_h = sum(1 for (mn, ex), t in gl if mn <= 45 and t == 'h')
+    ht_a = sum(1 for (mn, ex), t in gl if mn <= 45 and t == 'a')
     cl, cw = 0.0, []
     if margin <= 1: cl += 0.5; cw.append('margin 0–1')
     if at75 <= 1: cl += 0.2; cw.append('close at 75′')
@@ -190,7 +193,7 @@ def rate(m):
     final = r1(final)
     if T > 7.0:
         w.append(['High-score cap', sign(final - r1(T)), 'total %.1f above 7' % T])
-    # 11 dullness (#60): goalless -0.6, few chances (combined xG under 1.0, or the fallbacks below) -0.5, decided early (no late goals and not close) -0.4;
+    # 11 dullness (#60): goalless -0.6, few chances (combined xG under 1.0, or the fallbacks below) -0.5, decided early (no late goals, not close, and the eventual winner already led by 2+ at half time) -0.4;
     # at most -1.2, taken off the final rating (0.7x above 7, where the high-score cap compresses the scale)
     dl, dw = 0.0, []
     if nh + na == 0: dl -= 0.6; dw.append('goalless')
@@ -205,7 +208,8 @@ def rate(m):
         if h['sot'] + a['sot'] < 3: dl -= 0.5; dw.append('under 3 on target')
     elif have('sh'):
         if h['sh'] + a['sh'] < 12: dl -= 0.5; dw.append('under 12 shots')
-    if late_n == 0 and cl == 0: dl -= 0.4; dw.append('decided early')
+    ht_decided = (sh_ > sa_ and ht_h - ht_a >= 2) or (sa_ > sh_ and ht_a - ht_h >= 2)
+    if late_n == 0 and cl == 0 and ht_decided: dl -= 0.4; dw.append('decided early')
     dl = max(dl, -1.2)
     if dl:
         nf = r1(final + dl * (0.7 if final > 7 else 1))
