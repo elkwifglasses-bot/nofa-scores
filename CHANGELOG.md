@@ -9,6 +9,7 @@ This file records how the app was built: one entry per day, newest first, with t
 ## 14 December 2026
 
 - **Boxing Day colour scheme:** berry red → frost blue on a deep pine top bar, gold for the selected tab and favourites. It comes on by itself from 24 to 26 December and is only offered in Options on those days. Picking another scheme then is remembered for the rest of that year's holidays and doesn't change the usual choice; from the 27th the usual scheme is back.
+- **Boxing Day extras:** while the scheme is on, the logo wears a Santa hat (top bar and start screen) and light snow falls over the app (not with reduced motion); both go with the scheme.
 
 ---
 
