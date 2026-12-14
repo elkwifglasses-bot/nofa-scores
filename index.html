@@ -8,7 +8,11 @@
 <meta name="theme-color" content="#262A2F">
 <script>
   // Colour scheme chosen in Options (stored on this device); applied before the page draws so nothing flashes
-  try { var sc = localStorage.getItem('nofa-scheme'), tc = { gold: '#0E1326', aurora: '#0E2A2E', kickoff: '#1C1E44', dawn: '#2A1A2A', forest: '#0E2418' };
+  // From 24 to 26 December the Boxing Day scheme comes on by itself, unless another scheme was picked in Options during those days this year
+  try { var sc = localStorage.getItem('nofa-scheme'), tc = { gold: '#0E1326', aurora: '#0E2A2E', kickoff: '#1C1E44', dawn: '#2A1A2A', forest: '#0E2418', xmas: '#10291D' },
+      xd = new Date(), xm = xd.getMonth() === 11 && xd.getDate() >= 24 && xd.getDate() <= 26;
+    if (sc === 'xmas' && !xm) sc = null;
+    if (xm && localStorage.getItem('nofa-xmas-off') !== String(xd.getFullYear())) sc = 'xmas';
     if (tc[sc]) { document.documentElement.setAttribute('data-scheme', sc); document.querySelector('meta[name="theme-color"]').setAttribute('content', tc[sc]); } } catch (e) {}
 </script>
 <link rel="manifest" href="manifest.webmanifest">
@@ -57,6 +61,9 @@
 /* Grassroots (Forest adventure): lime → blue on deep forest, cyan for tab and favourites */
 [data-scheme="forest"] { --accent: #7CFF2E; --accent-ink: #132607; --accent-rgb: 124, 255, 46; --t2: #315820; --t2-ink: #DEFFCB; --t2-line: #5DB928; --t2-soft: #AAFF77; --t2-text: #9DFF62; --t2-pred-bg: rgba(49, 88, 32, 0.35); --t2-pred-line: #488B24;
   --tr: #2A72FF; --tr-ink: #061126; --tr-bd: #2A72FF; --tr-ring: transparent; --tr-text: #2A72FF; --tw: #1B325F; --tw-ink: #CADCFF; --tw-line: #2357BA; --tw-soft: #75A3FF; --green-top: #0E2418; --top-line: #1C3126; --top-sep: #2B3E34; --top-sub: #9FA7A3; --ui: #1FCFFF; --ui-rgb: 31, 207, 255; }
+/* Boxing Day (24–26 December only, comes on by itself): berry red → frost blue on deep pine, gold for tab and favourites */
+[data-scheme="xmas"] { --accent: #FF6B7A; --accent-ink: #2A0A0E; --accent-rgb: 255, 107, 122; --t2: #5A2229; --t2-ink: #FFDDE1; --t2-line: #C24A58; --t2-soft: #FFA3AD; --t2-text: #FF97A2; --t2-pred-bg: rgba(90, 34, 41, 0.35); --t2-pred-line: #8E3843;
+  --tr: #9CC3FF; --tr-ink: #0C1A2E; --tr-bd: #9CC3FF; --tr-ring: transparent; --tr-text: #9CC3FF; --tw: #27395A; --tw-ink: #DCE8FF; --tw-line: #4F74B8; --tw-soft: #C2DAFF; --green-top: #10291D; --top-line: #1D3529; --top-sep: #2C4437; --top-sub: #A0ADA6; --ui: #F2CF7A; --ui-rgb: 242, 207, 122; }
 * { box-sizing: border-box; -webkit-tap-highlight-color: rgba(var(--accent-rgb), .16); }
 html, body { overscroll-behavior-x: none; }
 body { margin: 0; background: var(--bg); color: var(--fg); font: 15px/1.5 var(--text); }
@@ -1908,17 +1915,25 @@ header { transform: translateZ(0); backface-visibility: hidden; }
   }
 
   // ---- Options: colour schemes (stored on this device; the <head> script applies it before the page draws) ----
-  const SCHEMES = [['green', 'Pitch'], ['gold', 'Golden boot'], ['aurora', 'Floodlights'], ['kickoff', 'Kick-off'], ['dawn', 'Sunday league'], ['forest', 'Grassroots']];
-  const SCHEME_TOP = { green: '#262A2F', gold: '#0E1326', aurora: '#0E2A2E', kickoff: '#1C1E44', dawn: '#2A1A2A', forest: '#0E2418' };
+  // Boxing Day: only offered from 24 to 26 December, when it also comes on by itself. Picking another scheme then is remembered
+  // for this year (nofa-xmas-off) and doesn't overwrite the usual choice; after the 26th the usual scheme is back.
+  const xmasNow = () => { const d = new Date(); return d.getMonth() === 11 && d.getDate() >= 24 && d.getDate() <= 26; };
+  const SCHEMES_BASE = [['green', 'Pitch'], ['gold', 'Golden boot'], ['aurora', 'Floodlights'], ['kickoff', 'Kick-off'], ['dawn', 'Sunday league'], ['forest', 'Grassroots']];
+  const schemes = () => xmasNow() ? [['xmas', 'Boxing Day']].concat(SCHEMES_BASE) : SCHEMES_BASE;
+  const SCHEME_TOP = { green: '#262A2F', gold: '#0E1326', aurora: '#0E2A2E', kickoff: '#1C1E44', dawn: '#2A1A2A', forest: '#0E2418', xmas: '#10291D' };
   const curScheme = () => { const k = document.documentElement.getAttribute('data-scheme'); return SCHEME_TOP[k] ? k : 'green'; };
   function setScheme(k) {
-    if (!SCHEME_TOP[k]) return;
+    if (!SCHEME_TOP[k] || (k === 'xmas' && !xmasNow())) return;
     if (k === 'green') document.documentElement.removeAttribute('data-scheme'); else document.documentElement.setAttribute('data-scheme', k);
     const mt = document.querySelector('meta[name="theme-color"]'); if (mt) mt.setAttribute('content', SCHEME_TOP[k]);
-    try { if (k === 'green') localStorage.removeItem('nofa-scheme'); else localStorage.setItem('nofa-scheme', k); } catch (e) {}
+    try {
+      if (xmasNow()) { if (k === 'xmas') localStorage.removeItem('nofa-xmas-off'); else localStorage.setItem('nofa-xmas-off', String(new Date().getFullYear())); }
+      if (k === 'xmas') return;
+      if (k === 'green') localStorage.removeItem('nofa-scheme'); else localStorage.setItem('nofa-scheme', k);
+    } catch (e) {}
   }
   const optHtml = () => { const cur = curScheme();
-    return '<b>Options</b><div class="oh">Colours</div><div class="schs" role="group" aria-label="Colour scheme">' + SCHEMES.map(([k, l]) =>
+    return '<b>Options</b><div class="oh">Colours</div><div class="schs" role="group" aria-label="Colour scheme">' + schemes().map(([k, l]) =>
       '<button type="button" class="sch" data-act="scheme" data-id="' + k + '" aria-pressed="' + (k === cur) + '"><span class="sw" data-scheme="' + k + '" aria-hidden="true"><i class="g"></i><i class="w"></i><i class="u"></i></span>' + l +
       '<span class="ck" aria-hidden="true">' + (k === cur ? '✓' : '') + '</span></button>').join('') + '</div>'; };
   function renderHp() {
