@@ -879,9 +879,10 @@ html[data-scheme="xmas"] .xhat { display: inline; }
 html[data-scheme="xmas"] #snow { display: block; }
 #snow i { position: absolute; top: -10px; border-radius: 50%; background: #fff; animation: snow-fall linear infinite; }
 @keyframes snow-fall { from { transform: translate3d(0, 0, 0); } to { transform: translate3d(var(--dx), calc(100vh + 20px), 0); } }
-/* Icicles along the bottom edge of the top bar, and a layer of snow lying on the tab bar (Boxing Day only, purely decorative) */
-html[data-scheme="xmas"] header::after { content: ""; position: absolute; left: 0; right: 0; top: 100%; height: 18px; margin-top: -1px; pointer-events: none; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='18' viewBox='0 0 96 18'%3E%3Cg fill='%23D6EBFF' fill-opacity='.92'%3E%3Cpath d='M2 0h7l-3.2 11z'/%3E%3Cpath d='M13 0h5l-2.4 6.5z'/%3E%3Cpath d='M22 0h9l-4.3 16z'/%3E%3Cpath d='M35 0h5l-2.6 8z'/%3E%3Cpath d='M44 0h7l-3.4 12.5z'/%3E%3Cpath d='M56 0h4l-2 5z'/%3E%3Cpath d='M64 0h8l-3.8 14z'/%3E%3Cpath d='M76 0h5l-2.5 7.5z'/%3E%3Cpath d='M85 0h8l-4 17z'/%3E%3C/g%3E%3Cg fill='%23fff' fill-opacity='.55'%3E%3Cpath d='M3.5 0h1.5l-.9 6z'/%3E%3Cpath d='M24 0h2l-1 9z'/%3E%3Cpath d='M45.5 0h1.5l-.8 7z'/%3E%3Cpath d='M66 0h1.8l-1 8z'/%3E%3Cpath d='M87 0h1.8l-1 9.5z'/%3E%3C/g%3E%3Crect width='96' height='1.5' fill='%23EAF4FF' fill-opacity='.6'/%3E%3C/svg%3E") repeat-x 0 0 / 96px 18px; }
-#snowcap { display: none; position: fixed; left: 0; right: 0; bottom: calc(62px + env(safe-area-inset-bottom, 0px)); height: 14px; z-index: 22; pointer-events: none; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='14' viewBox='0 0 120 14'%3E%3Cpath d='M0 14V9C6 5 12 4.5 18 6.5C24 8 28 3 36 3C44 3 47 7.5 54 7C61 6.5 64 2 72 2.5C80 3 83 8 90 7.5C97 7 101 4 108 4.5C114 5 117 7 120 9V14Z' fill='%23F2F6FA'/%3E%3Cpath d='M0 9C6 5 12 4.5 18 6.5C24 8 28 3 36 3C44 3 47 7.5 54 7C61 6.5 64 2 72 2.5C80 3 83 8 90 7.5C97 7 101 4 108 4.5C114 5 117 7 120 9' fill='none' stroke='%23fff' stroke-width='1'/%3E%3Cpath d='M0 12.5H120V14H0Z' fill='%23C9D6E2'/%3E%3C/svg%3E") repeat-x 0 100% / 120px 14px; }
+/* Icicles hanging from a ledge of snow that overlaps the bottom of the top bar, and a drift of snow lying over the top of the tab bar
+   (Boxing Day only, purely decorative; both drawn at random on each start, see the script) */
+html[data-scheme="xmas"] header::after { content: ""; position: absolute; left: 0; right: 0; top: calc(100% - 7px); height: 30px; pointer-events: none; background: var(--ice) repeat-x 0 0 / 1600px 30px; }
+#snowcap { display: none; position: fixed; left: 0; right: 0; bottom: calc(54px + env(safe-area-inset-bottom, 0px)); height: 22px; z-index: 23; pointer-events: none; background: var(--snowcap) repeat-x 0 100% / 1600px 22px; }
 html[data-scheme="xmas"] #snowcap { display: block; }
 @media (prefers-reduced-motion: reduce) { html[data-scheme="xmas"] #snow { display: none; } }
 </style>
@@ -1930,6 +1931,25 @@ html[data-scheme="xmas"] #snowcap { display: block; }
   }
 
   // ---- Options: colour schemes (stored on this device; the <head> script applies it before the page draws) ----
+  // Boxing Day: icicles (random widths, lengths and gaps, some in clusters) under a lumpy snow ledge, and a lumpy snow drift for the tab bar;
+  // drawn once per start, 1600 px wide so the pattern doesn't visibly repeat on a phone
+  (function () { const r = (a, b) => a + Math.random() * (b - a), W = 1600, f = (n) => n.toFixed(1);
+    // lumps: a row of rounded bumps between y0 and y1, bulging by `dir` (-1 up for the drift, +1 down for the ledge), closed along y = base
+    const lumps = (y0, y1, base, dir) => { let x = 0, d = 'M0 ' + base + 'V' + f(r(y0, y1));
+      while (x < W) { const w = r(16, 46), nx = Math.min(W, x + w), y = r(y0, y1); d += 'Q' + f(x + w / 2) + ' ' + f(y + dir * r(3, 8)) + ' ' + f(nx) + ' ' + f(y); x = nx; }
+      return d + 'V' + base + 'Z'; };
+    let ice = '', hl = '', x = r(0, 6);
+    while (x < W) { const w = r(3, 9), l = Math.random() < .2 ? r(16, 22) : r(4, 14), t = 6;
+      ice += '<path d="M' + f(x) + ' ' + t + 'h' + f(w) + 'l' + f(-w / 2 + r(-.6, .6)) + ' ' + f(l) + 'z"/>';
+      if (l > 9) hl += '<path d="M' + f(x + w * .2) + ' ' + t + 'h' + f(w * .25) + 'l' + f(-w * .12) + ' ' + f(l * .55) + 'z"/>';
+      x += w + (Math.random() < .3 ? r(0, 2) : r(3, 16)); }
+    const svgI = '<svg xmlns="http://www.w3.org/2000/svg" width="' + W + '" height="30"><g fill="#D6EBFF" fill-opacity=".9">' + ice + '</g><g fill="#fff" fill-opacity=".55">' + hl + '</g>' +
+      '<path d="' + lumps(4, 6.5, 0, 1) + '" fill="#F2F6FA"/></svg>';
+    // drips: snow hanging a little over the tab bar's front edge (its top edge is at y = 14) at random places
+    const drips = () => { let d = '', x = r(0, 40); while (x < W) { const w = r(8, 34); d += 'M' + f(x) + ' 15Q' + f(x + w / 2) + ' ' + f(15 + r(4, 11)) + ' ' + f(x + w) + ' 15Z'; x += w + r(20, 90); } return d; };
+    const svgC = '<svg xmlns="http://www.w3.org/2000/svg" width="' + W + '" height="22"><path d="' + lumps(5, 9, 16, -1) + '" fill="#F2F6FA"/><path d="' + drips() + '" fill="#F2F6FA"/></svg>';
+    const url = (x) => 'url("data:image/svg+xml,' + encodeURIComponent(x) + '")';
+    document.documentElement.style.setProperty('--ice', url(svgI)); document.documentElement.style.setProperty('--snowcap', url(svgC)); })();
   // Boxing Day snow: 36 flakes with their own size, speed, drift and start point; drawn once, the CSS hides them with other schemes
   (function () { const box = document.getElementById('snow'); if (!box) return; let h = '';
     for (let i = 0; i < 36; i++) { const sz = 2 + Math.random() * 3.5, dur = 9 + Math.random() * 12;

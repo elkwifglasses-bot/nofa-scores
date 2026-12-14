@@ -10,7 +10,7 @@ This file records how the app was built: one entry per day, newest first, with t
 
 - **Boxing Day colour scheme:** berry red → frost blue on a deep pine top bar, gold for the selected tab and favourites. It comes on by itself from 24 to 26 December and is only offered in Options on those days. Picking another scheme then is remembered for the rest of that year's holidays and doesn't change the usual choice; from the 27th the usual scheme is back.
 - **Boxing Day extras:** while the scheme is on, the logo wears a Santa hat (top bar and start screen) and light snow falls over the app (not with reduced motion); both go with the scheme.
-- **Boxing Day decorations:** icicles hang from the bottom edge of the top bar and a layer of snow lies on top of the tab bar.
+- **Boxing Day decorations:** icicles of random widths, lengths and spacing hang from a ledge of snow over the bottom edge of the top bar, and a drift of snow lies over the top edge of the tab bar, hanging over it here and there; both are drawn afresh at random on every start.
 
 ---
 
