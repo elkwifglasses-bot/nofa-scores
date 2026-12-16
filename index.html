@@ -1653,7 +1653,7 @@ html[data-scheme="xmas"] #snowcap { display: block; }
       h += '<section class="tsec"><div class="tsh tshg"><h2 class="label">Match ratings</h2><span class="lgr"><button type="button" class="ghost tst bxt" data-act="tlavg" aria-pressed="' + st.lavg + '" title="Show the league’s average rating per round"><span class="sw" aria-hidden="true"></span>League avg</button></span></div>' +
         '<div id="tsg" class="tpg"><div class="tg"></div></div></section>' +
         (mb ? '<section class="tsec"><div class="tsh"><h2 class="label">' + (two ? 'Most and least exciting match' : 'Most exciting match') + '</h2></div><div class="tplist tbox">' + tmr(mb) + (two ? tmr(mw) : '') + '</div></section>' : '') +
-        '<section class="tsec"><div class="tsh"><h2 class="label">Table</h2></div><div class="rows ttab tnear">' + head +
+        '<section class="tsec"><div class="tsh"><h2 class="label">Teams</h2></div><div class="rows ttab tnear">' + head +
         near.map((x) => (x.n === n ? tRow(x, x.rk, false).replace('class="trow"', 'class="trow tme" aria-current="true"') : tRow(x, x.rk, false, 'data-act="team" data-id="' + esc('t|' + c + '|' + x.n) + '" title="' + esc(name(x.n)) + '"'))).join('') + '</div></section>';
       box.innerHTML = h + '</div></div></div>';
     } else {
