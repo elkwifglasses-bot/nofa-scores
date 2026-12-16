@@ -1491,7 +1491,7 @@ html[data-scheme="xmas"] #snowcap { display: block; }
 
 
   // Graph section on top of a Season card (the All-leagues card too), collapsible like the team window's graph
-  const graphSec = (c) => ((c === 'all' ? blockPts() : roundPts(c)).length > 1 ? '<div class="lgsec"><div class="lgh"><span class="cap3">Graph</span><span class="lgr">' + (lgOpen ? '<button type="button" class="ghost tst bxt" data-act="lgbox" aria-pressed="' + st.boxes + '" title="Show the spread of each point as a boxplot"><span class="sw" aria-hidden="true"></span>Boxplots</button>' : '') + '<button type="button" class="ghost tst" data-act="lgsec" aria-expanded="' + lgOpen + '">' + (lgOpen ? 'Hide' : 'Show') + ICON.chev + '</button></span></div><div class="lgb"' + (lgOpen ? '' : ' hidden') + '><div class="tg" data-lg="' + c + '"></div></div></div>' : '');
+  const graphSec = (c) => ((c === 'all' ? blockPts() : roundPts(c)).length > 1 ? '<div class="lgsec"><div class="lgh"><span class="cap3">Match ratings</span><span class="lgr">' + (lgOpen ? '<button type="button" class="ghost tst bxt" data-act="lgbox" aria-pressed="' + st.boxes + '" title="Show the spread of each point as a boxplot"><span class="sw" aria-hidden="true"></span>Boxplots</button>' : '') + '<button type="button" class="ghost tst" data-act="lgsec" aria-expanded="' + lgOpen + '">' + (lgOpen ? 'Hide' : 'Show') + ICON.chev + '</button></span></div><div class="lgb"' + (lgOpen ? '' : ' hidden') + '><div class="tg" data-lg="' + c + '"></div></div></div>' : '');
   // Season match lists (round under the flag, as in the Matches tab): the sort menu's order, 5 shown, "Show more" adds 5 at a time, "Show fewer" goes back to 5
   const smore = {};
   // With the "Upcoming" switch on, the matches still to come (with their predicted rating) join the list: the league's own, or every league's
@@ -1531,13 +1531,13 @@ html[data-scheme="xmas"] #snowcap { display: block; }
       return { html: body + (withBtn && n > 5 ? toggle(key, open, word, full ? (open ? 'Show fewer' : 'Show all ' + n + ' teams') : '') : ''), cls: n >= 100 ? ' rk3' : '' };
     };
     // League card in three tabs (#48): Overview (boxplot graph, best and worst team, best and worst match), Matches (all, with the
-    // sort menu – round orders on one league's card), Table (the team table)
+    // sort menu – round orders on one league's card), Teams (the team table)
     const box = (key, teams, games, flagged) => {
       const [bar, body] = boxParts(key, teams, games, flagged);
       return bar + '<div class="ltc">' + body + '</div>';
     };
     const boxParts = (key, teams, games, flagged) => {
-      const tabs = [['ov', 'Overview'], ['ms', 'Matches'], ['tb', 'Table']];
+      const tabs = [['ov', 'Overview'], ['ms', 'Matches'], ['tb', 'Teams']];
       const bar = '<div class="ltabs" role="tablist" aria-label="League card">' + indEl(LTABS.indexOf(st.ltab)) + tabs.map(([k, l]) => '<button type="button" role="tab" data-act="ltab" data-id="' + k + '" aria-selected="' + (st.ltab === k) + '">' + l + '</button>').join('') + '</div>';
       const teamAct = (x) => 'data-act="team" data-id="' + esc(key + '|' + x.c + '|' + x.n) + '" title="' + esc(name(x.n)) + ': all matches"';
       if (st.ltab === 'tb') {
@@ -1590,7 +1590,7 @@ html[data-scheme="xmas"] #snowcap { display: block; }
       'Every match of a day is in <b>Matches</b>, every league’s season in <b>Season</b>, your teams in <b>Favourites</b>.'),
     day: SECS('Every match of the selected day, one section per league. Hide tucks a league away – it stays hidden on every day until you show it again. Within each league the highest rated match comes first.<br>Tap a flag to see only that league (greyed out: no matches that day). Tap a league’s name to open its season.<br>' + RATED, KEY,
       '<b class="ih">Navigation:</b><br>The Matches tab opens on today.<br>‹ › jump to the previous or next day with matches.<br>' + JUMP(true) + ' ' + JUMP(false) + ' jumps back to today.<br>In the calendar, tap any day to see it.', TAPKEY),
-    best: SECS('Pick a league with the flags. Its card has three tabs (swipe to switch):<br><b>Overview</b> – the graph, the most and least exciting team and match.<br><b>Matches</b> – all its matches; sort by rating, date or (for one league) round.<br><b>Table</b> – all its teams.', 'Teams, ranked by how watchable their matches are:<br><b>#</b> = rank in the league<br><b>M</b> = matches played<br><b>RNG</b> = range, best minus worst match rating (high = unpredictable, low = consistent)<br><b>AVG</b> = average rating of all their matches.', 'The graph shows each round’s average match rating (for all leagues: each block of seven days) – tap a point to see it, tap it again for its matches. With Boxplots on, each point also shows its spread: the box holds the middle half of the matches, the line in it is the median and the whiskers reach from the lowest to the highest rating. Postponed matches count towards their own round.', 'The “Upcoming” switch adds the matches still to come, with their predicted rating, to the match lists (the graph stays the same).', 'Swipe left or right to move between the leagues.')
+    best: SECS('Pick a league with the flags. Its card has three tabs (swipe to switch):<br><b>Overview</b> – the graph, the most and least exciting team and match.<br><b>Matches</b> – all its matches; sort by rating, date or (for one league) round.<br><b>Teams</b> – all its teams.', 'Teams, ranked by how watchable their matches are:<br><b>#</b> = rank in the league<br><b>M</b> = matches played<br><b>RNG</b> = range, best minus worst match rating (high = unpredictable, low = consistent)<br><b>AVG</b> = average rating of all their matches.', 'The graph shows each round’s average match rating (for all leagues: each block of seven days) – tap a point to see it, tap it again for its matches. With Boxplots on, each point also shows its spread: the box holds the middle half of the matches, the line in it is the median and the whiskers reach from the lowest to the highest rating. Postponed matches count towards their own round.', 'The “Upcoming” switch adds the matches still to come, with their predicted rating, to the match lists (the graph stays the same).', 'Swipe left or right to move between the leagues.')
   };
   // Sort menu of the match lists (Day, seven days, and each league's matches in Season). lMenu = which one is open: 'm' (Matches tab) or 'S|<card>'
   let lMenu = false; // false, 'm' or 'S|<card>'
@@ -1650,7 +1650,7 @@ html[data-scheme="xmas"] #snowcap { display: block; }
       const two = mb && mw && mw !== mb;
       const i = me.rk - 1, a = Math.max(0, Math.min(i - 1, table.length - 3)), near = table.slice(a, a + 3);
       const head = '<div class="trow thead"><span></span>' + TCOL.map(([k, lab]) => '<span class="tsort' + (k === 'n' ? '' : ' c') + '">' + lab + '</span>').join('') + '</div>';
-      h += '<section class="tsec"><div class="tsh tshg"><h2 class="label">Graph</h2><span class="lgr"><button type="button" class="ghost tst bxt" data-act="tlavg" aria-pressed="' + st.lavg + '" title="Show the league’s average rating per round"><span class="sw" aria-hidden="true"></span>League avg</button></span></div>' +
+      h += '<section class="tsec"><div class="tsh tshg"><h2 class="label">Match ratings</h2><span class="lgr"><button type="button" class="ghost tst bxt" data-act="tlavg" aria-pressed="' + st.lavg + '" title="Show the league’s average rating per round"><span class="sw" aria-hidden="true"></span>League avg</button></span></div>' +
         '<div id="tsg" class="tpg"><div class="tg"></div></div></section>' +
         (mb ? '<section class="tsec"><div class="tsh"><h2 class="label">' + (two ? 'Most and least exciting match' : 'Most exciting match') + '</h2></div><div class="tplist tbox">' + tmr(mb) + (two ? tmr(mw) : '') + '</div></section>' : '') +
         '<section class="tsec"><div class="tsh"><h2 class="label">Table</h2></div><div class="rows ttab tnear">' + head +
@@ -2493,7 +2493,7 @@ html[data-scheme="xmas"] #snowcap { display: block; }
       let ok;
       if (sw.kind === 'pop') ok = dir > 0 ? popTab === 'ov' : popTab === 'ms';
       else if (sw.kind === 'cal') { const b = calBtn(dir); ok = !!b && !b.disabled; }
-      // Season: between the card tabs (Overview, Matches, Table); Matches: between days
+      // Season: between the card tabs (Overview, Matches, Teams); Matches: between days
       else { const btn = document.querySelector('#dbar [data-act="' + (dir > 0 ? 'next' : 'prev') + '"]'), si = LTABS.indexOf(st.ltab) + dir;
         const hi = HLK.indexOf(st.hlp) + dir;
         ok = view() === 'best' ? si >= 0 && si < LTABS.length : view() === 'top' ? hi >= 0 && hi < HLK.length : !!btn && !btn.disabled; }
