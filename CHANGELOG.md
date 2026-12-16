@@ -6,6 +6,12 @@ This file records how the app was built: one entry per day, newest first, with t
 
 ---
 
+## 16 December 2026
+
+- **Graph header:** the round graph on the Season league card and the graph in the team window are now headed "Match ratings" instead of "Graph".
+
+---
+
 ## 14 December 2026
 
 - **Boxing Day colour scheme:** berry red → frost blue on a deep pine top bar, gold for the selected tab and favourites. It comes on by itself from 24 to 26 December and is only offered in Options on those days. Picking another scheme then is remembered for the rest of that year's holidays and doesn't change the usual choice; from the 27th the usual scheme is back.

@@ -1491,7 +1491,7 @@ html[data-scheme="xmas"] #snowcap { display: block; }
 
 
   // Graph section on top of a Season card (the All-leagues card too), collapsible like the team window's graph
-  const graphSec = (c) => ((c === 'all' ? blockPts() : roundPts(c)).length > 1 ? '<div class="lgsec"><div class="lgh"><span class="cap3">Graph</span><span class="lgr">' + (lgOpen ? '<button type="button" class="ghost tst bxt" data-act="lgbox" aria-pressed="' + st.boxes + '" title="Show the spread of each point as a boxplot"><span class="sw" aria-hidden="true"></span>Boxplots</button>' : '') + '<button type="button" class="ghost tst" data-act="lgsec" aria-expanded="' + lgOpen + '">' + (lgOpen ? 'Hide' : 'Show') + ICON.chev + '</button></span></div><div class="lgb"' + (lgOpen ? '' : ' hidden') + '><div class="tg" data-lg="' + c + '"></div></div></div>' : '');
+  const graphSec = (c) => ((c === 'all' ? blockPts() : roundPts(c)).length > 1 ? '<div class="lgsec"><div class="lgh"><span class="cap3">Match ratings</span><span class="lgr">' + (lgOpen ? '<button type="button" class="ghost tst bxt" data-act="lgbox" aria-pressed="' + st.boxes + '" title="Show the spread of each point as a boxplot"><span class="sw" aria-hidden="true"></span>Boxplots</button>' : '') + '<button type="button" class="ghost tst" data-act="lgsec" aria-expanded="' + lgOpen + '">' + (lgOpen ? 'Hide' : 'Show') + ICON.chev + '</button></span></div><div class="lgb"' + (lgOpen ? '' : ' hidden') + '><div class="tg" data-lg="' + c + '"></div></div></div>' : '');
   // Season match lists (round under the flag, as in the Matches tab): the sort menu's order, 5 shown, "Show more" adds 5 at a time, "Show fewer" goes back to 5
   const smore = {};
   // With the "Upcoming" switch on, the matches still to come (with their predicted rating) join the list: the league's own, or every league's
@@ -1650,7 +1650,7 @@ html[data-scheme="xmas"] #snowcap { display: block; }
       const two = mb && mw && mw !== mb;
       const i = me.rk - 1, a = Math.max(0, Math.min(i - 1, table.length - 3)), near = table.slice(a, a + 3);
       const head = '<div class="trow thead"><span></span>' + TCOL.map(([k, lab]) => '<span class="tsort' + (k === 'n' ? '' : ' c') + '">' + lab + '</span>').join('') + '</div>';
-      h += '<section class="tsec"><div class="tsh tshg"><h2 class="label">Graph</h2><span class="lgr"><button type="button" class="ghost tst bxt" data-act="tlavg" aria-pressed="' + st.lavg + '" title="Show the league’s average rating per round"><span class="sw" aria-hidden="true"></span>League avg</button></span></div>' +
+      h += '<section class="tsec"><div class="tsh tshg"><h2 class="label">Match ratings</h2><span class="lgr"><button type="button" class="ghost tst bxt" data-act="tlavg" aria-pressed="' + st.lavg + '" title="Show the league’s average rating per round"><span class="sw" aria-hidden="true"></span>League avg</button></span></div>' +
         '<div id="tsg" class="tpg"><div class="tg"></div></div></section>' +
         (mb ? '<section class="tsec"><div class="tsh"><h2 class="label">' + (two ? 'Most and least exciting match' : 'Most exciting match') + '</h2></div><div class="tplist tbox">' + tmr(mb) + (two ? tmr(mw) : '') + '</div></section>' : '') +
         '<section class="tsec"><div class="tsh"><h2 class="label">Table</h2></div><div class="rows ttab tnear">' + head +
