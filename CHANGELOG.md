@@ -6,6 +6,12 @@ This file records how the app was built: one entry per day, newest first, with t
 
 ---
 
+## 18 December 2026
+
+- **Favourites on Highlights:** the Highlights cards get the favourite highlight too: a grey line on the favourite team's side, running the card's full height and bending round both corners, with a grey tint fading out before the name (both sides when both teams are favourites).
+
+---
+
 ## 16 December 2026
 
 - **Graph header:** the round graph on the Season league card and the graph in the team window are now headed "Match ratings" instead of "Graph".

@@ -711,6 +711,17 @@ header { transform: translateZ(0); backface-visibility: hidden; }
 .tpop .tmr .row.crow:has(.star)::before, .tpop .tmr .row.crow:has(.star)::after { top: -9.5px; }
 .tpop .tmr.nm .row.crow:has(.star)::before, .tpop .tmr.nm .row.crow:has(.star)::after { top: 0; }
 .tpop .tgh + .tmr.nm .row.crow:has(.star)::before, .tpop .tgh + .tmr.nm .row.crow:has(.star)::after { top: -9.5px; }
+/* Highlights cards (18 Dec 2026): the same favourite highlight on the favourite team's side; each card is a block of its own,
+   so the line runs its full height and bends round both corners (home team = first .mtm on the board) */
+.hlc:has(.board .star)::after { content: ''; position: absolute; inset: 0; pointer-events: none; z-index: 2; }
+.hlc:has(.board > .mtm:first-child .star)::after { background: linear-gradient(90deg, rgba(var(--ui-rgb), .14) 0, rgba(var(--ui-rgb), 0) 100px); }
+.hlc:has(.board > .mtm:last-child .star)::after { background: linear-gradient(270deg, rgba(var(--ui-rgb), .14) 0, rgba(var(--ui-rgb), 0) 100px); }
+.hlc:has(.board > .mtm:first-child .star):has(.board > .mtm:last-child .star)::after { background: linear-gradient(90deg, rgba(var(--ui-rgb), .14) 0, rgba(var(--ui-rgb), 0) 100px), linear-gradient(270deg, rgba(var(--ui-rgb), .14) 0, rgba(var(--ui-rgb), 0) 100px); }
+.hlc:has(.board .star)::before { content: ''; position: absolute; inset: 0; border: 3px solid transparent; border-radius: 15px; pointer-events: none; z-index: 3; }
+.hlc:has(.board > .mtm:first-child .star)::before { border-left-color: var(--ui); -webkit-mask-image: linear-gradient(90deg, #000 14px, transparent 56px); mask-image: linear-gradient(90deg, #000 14px, transparent 56px); }
+.hlc:has(.board > .mtm:last-child .star)::before { border-right-color: var(--ui); -webkit-mask-image: linear-gradient(270deg, #000 14px, transparent 56px); mask-image: linear-gradient(270deg, #000 14px, transparent 56px); }
+.hlc:has(.board > .mtm:first-child .star)::before, .hlc:has(.board > .mtm:last-child .star)::before { border-top-color: var(--ui); border-bottom-color: var(--ui); }
+.hlc:has(.board > .mtm:first-child .star):has(.board > .mtm:last-child .star)::before { border-color: var(--ui); -webkit-mask-image: linear-gradient(90deg, #000 14px, transparent 56px, transparent calc(100% - 56px), #000 calc(100% - 14px)); mask-image: linear-gradient(90deg, #000 14px, transparent 56px, transparent calc(100% - 56px), #000 calc(100% - 14px)); }
 .calp .cleg i.td { width: 9px; height: 9px; border-radius: 3px; background: transparent; box-shadow: inset 0 0 0 1.5px #6A7279; }
 .bellp { padding: 14px; }
 .bellp .nh { display: flex; gap: 12px; align-items: center; }
