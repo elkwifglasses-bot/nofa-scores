@@ -10,6 +10,7 @@ This file records how the app was built: one entry per day, newest first, with t
 
 - **Direct highlights links:** a match can now store the id of its highlights video (`v`), and the app opens that video instead of a YouTube search.
 - **Bundesliga highlights:** links for the matches DAZN Bundesliga puts on YouTube (two or three per matchday), added from matchday 8 on; the daily task looks up the new ones after each matchday.
+- **Other leagues:** from the round of 18–20 December on, direct links for the Super League and Champions League (SRF Sport) and for the bigger matches in Serie A, La Liga and Ligue 1 (DAZN Fußball). Matches without one, and the Premier League, keep the YouTube search.
 
 ---
 
