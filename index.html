@@ -349,6 +349,7 @@ button.ghost.info[aria-expanded="true"] { color: var(--fg); }
 .crow .rt { margin-left: 0; }
 .hl { display: inline-flex; align-items: center; justify-content: center; color: var(--muted); text-decoration: none; }
 a.hl:hover { color: var(--fg); }
+.pd { color: var(--ui); } /* direct link to the highlights video: filled symbol in the scheme's accent colour */
 .hl.off { color: #4F575E; }
 .chip.vs { background: transparent; color: var(--muted); font: 400 13px var(--text); border: 2px dotted #4A5158; }
 .chip.score { background: transparent; color: var(--fg); box-shadow: inset 0 0 0 1.5px var(--fg); white-space: nowrap; letter-spacing: -0.02em; }
@@ -1096,6 +1097,8 @@ html[data-scheme="xmas"] #snowcap { display: block; }
     latest: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 6l6 6-6 6"/><path d="M19 12H5"/><path d="M5 6v12"/></svg>',
     check: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg>',
     search: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>',
+    // Filled: the link opens the video itself (m.v); the outlined play opens a YouTube search
+    playd: '<svg class="pd" width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M6.5 4.1h11a4.9 4.9 0 0 1 4.9 4.9v6a4.9 4.9 0 0 1-4.9 4.9h-11A4.9 4.9 0 0 1 1.6 15V9a4.9 4.9 0 0 1 4.9-4.9zM10.1 8.3a.6.6 0 0 0-.9.5v6.4a.6.6 0 0 0 .9.5l5.5-3.2a.6.6 0 0 0 0-1z"/></svg>',
     play: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="5" width="19" height="14" rx="4"/><path d="M10 9.2v5.6l4.8-2.8z" fill="currentColor"/></svg>'
   };
 
@@ -1291,7 +1294,8 @@ html[data-scheme="xmas"] #snowcap { display: block; }
   }
 
   // Highlights link: straight to the video when its YouTube id is stored (v, 21 Dec 2026), otherwise the YouTube search (q)
-  const hlUrl = (m) => /^[\w-]{11}$/.test(m.v || '') ? 'https://www.youtube.com/watch?v=' + m.v : m.q ? 'https://www.youtube.com/results?search_query=' + encodeURIComponent(m.q).replace(/%2B/g, '+') : '';
+  const hlUrl = (m) => hlDirect(m) ? 'https://www.youtube.com/watch?v=' + m.v : m.q ? 'https://www.youtube.com/results?search_query=' + encodeURIComponent(m.q).replace(/%2B/g, '+') : '';
+  const hlDirect = (m) => /^[\w-]{11}$/.test(m.v || ''), hlIcon = (m) => hlDirect(m) ? ICON.playd : ICON.play, hlSay = (m) => hlDirect(m) ? 'Highlights video on YouTube' : 'Search the highlights on YouTube';
   // Match row: centred pairing (flag | home · box · away | ▶ or weekday). The box is the rating, the score once revealed,
   // or the predicted rating (dashed box) for a match still to come. Tap a match for its window.
   // rnd: show the match's round ("R12") under the flag – used in the Matches tab
@@ -1302,7 +1306,7 @@ html[data-scheme="xmas"] #snowcap { display: block; }
     // Still to come: weekday on top, kickoff time below ("n/a" for whatever is not known)
     const ko = played ? '' : kickOf(m);
     const hl = past ? '<span class="day" title="Not rated yet"><b>n/a</b></span>' : !played ? '<span class="day" title=""' + esc((m.d ? short(m.d) : 'Date n/a') + (ko ? ', ' + ko : ', kickoff time n/a')) + '"><b>' + (m.d ? wd(m.d) : 'n/a') + '</b>' + (ko ? esc(ko) : 'n/a') + '</span>' : link
-      ? '<a class="hl" href="' + esc(link) + '" target="_blank" rel="noopener" aria-label="Highlights on YouTube" title="Highlights on YouTube">' + ICON.play + '</a>'
+      ? '<a class="hl" href="' + esc(link) + '" target="_blank" rel="noopener" aria-label="' + hlSay(m) + '" title="' + hlSay(m) + '">' + hlIcon(m) + '</a>'
       : '<span class="hl off" role="img" aria-label="No highlights link" title="No highlights video for this match">' + ICON.noplay + '</span>';
     const chip = played ? '<span class="chip ' + tier(m.rt) + '">' + m.rt.toFixed(1) + '</span>'
       : pr ? predChip(pr.hv) : '<span class="chip vs">vs</span>';
@@ -1443,7 +1447,7 @@ html[data-scheme="xmas"] #snowcap { display: block; }
     const link = played ? hlUrl(m) : '';
     const tm = (n, after) => '<div class="mtm"><span class="crest" aria-hidden="true">' + badge(m.c, n, 30) + '</span><b>' + nm(n, after) + '</b></div>';
     // Played: the highlights link in the corner; upcoming: nothing there, the kickoff time sits in the top line
-    const hl = !played ? '<span></span>' : link ? '<a class="hlk" href="' + esc(link) + '" target="_blank" rel="noopener" aria-label="Highlights on YouTube" title="Highlights on YouTube">' + ICON.play + '</a>'
+    const hl = !played ? '<span></span>' : link ? '<a class="hlk" href="' + esc(link) + '" target="_blank" rel="noopener" aria-label="' + hlSay(m) + '" title="' + hlSay(m) + '">' + hlIcon(m) + '</a>'
       : '<span class="hlk off" role="img" aria-label="No highlights link" title="No highlights video for this match">' + ICON.noplay + '</span>';
     const chip = played ? '<span class="chip mrt ' + tier(m.rt) + '">' + m.rt.toFixed(1) + '</span>' : predChip(pr.hv, 'mrt');
     return '<article class="hlc' + (i === 0 ? ' first' : '') + '"><button type="button" class="hit" data-act="match" data-id="' + esc(m.id) + '" aria-haspopup="dialog" aria-label="' + esc((i + 1) + '. ' + m.h + ' vs ' + m.a + (played ? ', rating ' + m.rt.toFixed(1) : ', predicted rating ' + pr.hv.toFixed(1))) + '"></button>' +
@@ -1596,7 +1600,7 @@ html[data-scheme="xmas"] #snowcap { display: block; }
   const JUMP = (flip) => '<span class="kj' + (flip ? ' flip' : '') + '">' + ICON.latest + '</span>';
   const SECS = (...parts) => parts.map((p) => '<div class="isec">' + p + '</div>').join('');
   const RATED = 'The rating (0–10) indicates how worth watching a match is – giving very little away.';
-  const TAPKEY = '<b class="ih">Tapping a match:</b><br>Tap a match to open it and see a spoiler-free summary, how the rating is built, the highlights and the score if you want it.';
+  const TAPKEY = '<b class="ih">Tapping a match:</b><br>Tap a match to open it and see a spoiler-free summary, how the rating is built, the highlights and the score if you want it.<br><span class="kj">' + ICON.playd + '</span> opens the highlights video directly, <span class="kj">' + ICON.play + '</span> opens a YouTube search.';
   const POTKEY = '<b class="ih">Predicted ratings:</b><br><span class="chip pred t2 kpred">7.5</span> A dashed box is a predicted rating for a match still to come: the league’s average so far, raised for teams whose matches have had many goals and for high stakes (top or bottom of the table, derbies), lowered otherwise. Shown in half points, as a rough guide to which matches look promising, not a promise.';
   const INFO = {
     top: SECS('The five most watchable matches from every league – the quickest way to find something worth watching.<br><b>Played</b> – the last seven days, by rating.<br><b>Upcoming</b> – today and the next six days, by predicted rating, with the kickoff time.<br>Switch with the buttons on top or swipe. Open a match to watch the highlights without seeing the score.<br>' + RATED, KEY, POTKEY, TAPKEY,
@@ -2084,7 +2088,7 @@ html[data-scheme="xmas"] #snowcap { display: block; }
       ? '<span class="chip mscore" title="Score">' + esc(String(m.s).replace(/\s*[–-]\s*/, '–')) + '</span><span class="lbl">score</span>'
       : '<span class="chip mrt ' + tier(m.rt) + '">' + m.rt.toFixed(1) + '</span><span class="lbl">rating</span>';
     const tab = (k, act, ic, label, dis) => '<button type="button" class="mbtn" data-act="' + act + '" aria-pressed="' + (mMode === k) + '"' + (dis ? ' disabled title="No summary for this match"' : '') + '>' + ic + '<span>' + label + '</span></button>';
-    const hlBtn = link ? '<a class="mbtn" href="' + esc(link) + '" target="_blank" rel="noopener" aria-label="Highlights on YouTube" title="Highlights on YouTube">' + ICON.play + '<span>Highlights</span></a>'
+    const hlBtn = link ? '<a class="mbtn" href="' + esc(link) + '" target="_blank" rel="noopener" aria-label="' + hlSay(m) + '" title="' + hlSay(m) + '">' + hlIcon(m) + '<span>Highlights</span></a>'
       : '<span class="mbtn off" role="img" aria-label="No highlights link" title="No highlights video for this match">' + ICON.noplay + '<span>Highlights</span></span>';
     // Prediction (#41): just the predicted box, no verdict text next to it (4 Dec 2026)
     const pb = predBefore(m);
