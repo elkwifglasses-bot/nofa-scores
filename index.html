@@ -1233,7 +1233,7 @@ html[data-scheme="xmas"] #snowcap { display: block; }
         if (f.t) FXT.set(id, f.t);
         if (m) { if (m.rt == null) OPEN[c].push(m); return; }
         if (f.d && rated.some((x) => x.c === c && x.h === f.h && x.a === f.a && Math.abs(dt(x.d) - dt(f.d)) <= 7 * DAYMS)) return;
-        OPEN[c].push({ id, c, r: f.r ?? fx.r, d: f.d, t: f.t, h: f.h, a: f.a, rt: null, s: '', w: [] });
+        OPEN[c].push({ id, c, r: f.r ?? fx.r, d: f.d, t: f.t, h: f.h, a: f.a, rt: null, s: '', w: [], pv: f.pv });
       });
     });
   }
@@ -1599,7 +1599,7 @@ html[data-scheme="xmas"] #snowcap { display: block; }
   const JUMP = (flip) => '<span class="kj' + (flip ? ' flip' : '') + '">' + ICON.latest + '</span>';
   const SECS = (...parts) => parts.map((p) => '<div class="isec">' + p + '</div>').join('');
   const RATED = 'The rating (0–10) indicates how worth watching a match is – giving very little away.';
-  const TAPKEY = '<b class="ih">Tapping a match:</b><br>Tap a match to open it and see a spoiler-free summary, how the rating is built, the highlights and the score if you want it.<br><span class="kj">' + ICON.playd + '</span> opens the highlights video directly, <span class="kj">' + ICON.play + '</span> opens a YouTube search.';
+  const TAPKEY = '<b class="ih">Tapping a match:</b><br>Tap a match to open it and see a spoiler-free summary, how the rating is built, the highlights and the score if you want it.<br>A match still to come shows its predicted rating and, shortly before it is played, a preview.<br><span class="kj">' + ICON.playd + '</span> opens the highlights video directly, <span class="kj">' + ICON.play + '</span> opens a YouTube search.';
   const POTKEY = '<b class="ih">Predicted ratings:</b><br><span class="chip pred t2 kpred">7.5</span> A dashed box is a predicted rating for a match still to come: the league’s average so far, raised for teams whose matches have had many goals and for high stakes (top or bottom of the table, derbies), lowered otherwise. Shown in half points, as a rough guide to which matches look promising, not a promise.';
   const INFO = {
     top: SECS('The five most watchable matches from every league – the quickest way to find something worth watching.<br><b>Played</b> – the last seven days, by rating.<br><b>Upcoming</b> – today and the next six days, by predicted rating, with the kickoff time.<br>Switch with the buttons on top or swipe. Open a match to watch the highlights without seeing the score.<br>' + RATED, KEY, POTKEY, TAPKEY,
@@ -2104,7 +2104,7 @@ html[data-scheme="xmas"] #snowcap { display: block; }
     placeMatch();
     const b2 = box.querySelector('.mbody'); if (b2) b2.scrollTop = keepTop;
   }
-  // Window of a match still to come: date and kickoff, both teams, the predicted rating and why (always open)
+  // Window of a match still to come: date and kickoff, both teams, the preview, the predicted rating and why (always open)
   function renderPredMatch(box, m) {
     const pr = predOf(m), ko = kickOf(m);
     const team = (n, p, after) => '<button type="button" class="mtm" data-act="mteam" data-id="' + esc('m|' + m.c + '|' + n) + '" aria-label="' + esc(name(n)) + ': all matches" title="' + esc(name(n)) + ': all matches"><span class="crest" aria-hidden="true">' + badge(m.c, n, 46) + '</span><b>' + nm(n, after) + '</b></button>';
@@ -2114,11 +2114,13 @@ html[data-scheme="xmas"] #snowcap { display: block; }
       line('League average', 'average rating of all ' + C[m.c] + ' matches so far', pr.lgR.toFixed(1), 'pgrey') +
       line('Goals', 'their matches: ' + pr.gH.toFixed(1) + ' and ' + pr.gA.toFixed(1) + ' goals per match (league ' + pr.lgG.toFixed(1) + ')', sign(pr.gPts), pr.gPts < 0 ? 'pneg' : pr.gPts >= 0.5 ? 'pmid' : 'pgrey') +
       line('Stakes', pr.parts.length ? pr.parts.join(' · ') : 'no top, bottom or derby stakes', sign(pr.sPts), pr.sPts < 0 ? 'pneg' : pr.sPts >= 0.5 ? 'pmid' : 'pgrey') + '</div>' : '';
+    // Preview: a short spoiler-free text the daily task writes shortly before the match (fixtures.json, pv)
+    const pv = m.pv ? '<div class="panel msum" data-p="pv"><div class="msh">Preview</div><p>' + esc(m.pv) + '</p></div>' : '';
     box.innerHTML = '<div class="mdim2" data-mclose="1"></div><div class="mwrap"><div class="mcard" role="dialog" aria-modal="true" aria-label="' + esc(name(m.h) + ' vs ' + name(m.a) + ', still to come') + '">' +
       '<button type="button" class="mx" data-act="mclose" aria-label="Close">✕</button>' +
       '<div class="mmeta">' + FLAG[m.c] + '<span>' + C[m.c] + ' · ' + rname(m.c, m.r) + '</span>' + legLink(m) + '</div><div class="mdate">' + (m.d ? short(m.d) : 'Date n/a') + ' · ' + (ko || 'kickoff n/a') + '</div>' +
       '<div class="board">' + team(m.h) + '<div class="mmid">' + (pr ? predChip(pr.hv, 'mrt') + '<span class="lbl">upcoming</span>' : '<span class="chip vs">vs</span>') + '</div>' + team(m.a, null, 1) + '</div>' +
-      '<div class="mbody">' + why + '</div></div></div>';
+      '<div class="mbody">' + pv + why + '</div></div></div>';
     placeMatch();
   }
   // Pop-up windows (#M10): focus moves into a window when it opens (its close button) and back to what opened it when it closes

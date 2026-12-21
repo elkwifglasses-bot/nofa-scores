@@ -8,6 +8,8 @@ This file records how the app was built: one entry per day, newest first, with t
 
 ## 21 December 2026
 
+- **Previews:** the window of a match still to come can show a short spoiler-free preview above the prediction. The daily task writes it once the earlier rounds are finished, from the table and the ratings so far; it never mentions recent results.
+- **Daily task:** the bookkeeping (positions, search links, checks, storing, run log) moved into `scripts/daily.py`, which also checks every text for spoilers. Fotmob is now the first source for a match.
 - **Direct highlights links:** a match can now store the id of its highlights video (`v`), and the app opens that video instead of a YouTube search.
 - **Bundesliga highlights:** links for the matches DAZN Bundesliga puts on YouTube (two or three per matchday), added from matchday 8 on; the daily task looks up the new ones after each matchday.
 - **Other leagues:** from the round of 18–20 December on, direct links for the Super League and Champions League (SRF Sport) and for the bigger matches in Serie A, La Liga and Ligue 1 (DAZN Fußball). Matches without one, and the Premier League, keep the YouTube search.
