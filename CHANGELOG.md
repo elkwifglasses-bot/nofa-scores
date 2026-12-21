@@ -6,6 +6,13 @@ This file records how the app was built: one entry per day, newest first, with t
 
 ---
 
+## 21 December 2026
+
+- **Direct highlights links:** a match can now store the id of its highlights video (`v`), and the app opens that video instead of a YouTube search.
+- **Bundesliga highlights:** links for the matches DAZN Bundesliga puts on YouTube (two or three per matchday), added from matchday 8 on; the daily task looks up the new ones after each matchday.
+
+---
+
 ## 18 December 2026
 
 - **Favourites on Highlights:** the Highlights cards get the favourite highlight too: a grey line on the favourite team's side, running the card's full height and bending round both corners, with a grey tint fading out before the name (both sides when both teams are favourites).

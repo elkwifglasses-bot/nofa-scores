@@ -1290,18 +1290,20 @@ html[data-scheme="xmas"] #snowcap { display: block; }
     return '<div class="panel" data-p="why">' + h + '</div>';
   }
 
+  // Highlights link: straight to the video when its YouTube id is stored (v, 21 Dec 2026), otherwise the YouTube search (q)
+  const hlUrl = (m) => /^[\w-]{11}$/.test(m.v || '') ? 'https://www.youtube.com/watch?v=' + m.v : m.q ? 'https://www.youtube.com/results?search_query=' + encodeURIComponent(m.q).replace(/%2B/g, '+') : '';
   // Match row: centred pairing (flag | home · box · away | ▶ or weekday). The box is the rating, the score once revealed,
   // or the predicted rating (dashed box) for a match still to come. Tap a match for its window.
   // rnd: show the match's round ("R12") under the flag – used in the Matches tab
   function row(m, metaParts, pos, withFlag, rnd) {
     const id = m.id, played = m.rt != null;
     const past = !played && m.d && m.d < todayIso(), pr = played || past ? null : predOf(m);
-    const link = m.q ? 'https://www.youtube.com/results?search_query=' + encodeURIComponent(m.q).replace(/%2B/g, '+') : '';
+    const link = hlUrl(m);
     // Still to come: weekday on top, kickoff time below ("n/a" for whatever is not known)
     const ko = played ? '' : kickOf(m);
     const hl = past ? '<span class="day" title="Not rated yet"><b>n/a</b></span>' : !played ? '<span class="day" title=""' + esc((m.d ? short(m.d) : 'Date n/a') + (ko ? ', ' + ko : ', kickoff time n/a')) + '"><b>' + (m.d ? wd(m.d) : 'n/a') + '</b>' + (ko ? esc(ko) : 'n/a') + '</span>' : link
       ? '<a class="hl" href="' + esc(link) + '" target="_blank" rel="noopener" aria-label="Highlights on YouTube" title="Highlights on YouTube">' + ICON.play + '</a>'
-      : '<span class="hl off" role="img" aria-label="No highlights link" title="No highlights available for the ' + esc(C[m.c]) + '">' + ICON.noplay + '</span>';
+      : '<span class="hl off" role="img" aria-label="No highlights link" title="No highlights video for this match">' + ICON.noplay + '</span>';
     const chip = played ? '<span class="chip ' + tier(m.rt) + '">' + m.rt.toFixed(1) + '</span>'
       : pr ? predChip(pr.hv) : '<span class="chip vs">vs</span>';
     const label = esc(m.h + ' vs ' + m.a + (played ? ', rating ' + m.rt.toFixed(1) : pr ? ', predicted rating ' + pr.hv.toFixed(1) : ''));
@@ -1438,11 +1440,11 @@ html[data-scheme="xmas"] #snowcap { display: block; }
   const hlSub = () => (st.hlp === 'u' ? 'Next 7 days' : 'Last 7 days');
   function hlCard(m, i) {
     const played = m.rt != null, pr = played ? null : predOf(m), ko = played ? '' : kickOf(m);
-    const link = played && m.q ? 'https://www.youtube.com/results?search_query=' + encodeURIComponent(m.q).replace(/%2B/g, '+') : '';
+    const link = played ? hlUrl(m) : '';
     const tm = (n, after) => '<div class="mtm"><span class="crest" aria-hidden="true">' + badge(m.c, n, 30) + '</span><b>' + nm(n, after) + '</b></div>';
     // Played: the highlights link in the corner; upcoming: nothing there, the kickoff time sits in the top line
     const hl = !played ? '<span></span>' : link ? '<a class="hlk" href="' + esc(link) + '" target="_blank" rel="noopener" aria-label="Highlights on YouTube" title="Highlights on YouTube">' + ICON.play + '</a>'
-      : '<span class="hlk off" role="img" aria-label="No highlights link" title="No highlights available for the ' + esc(C[m.c]) + '">' + ICON.noplay + '</span>';
+      : '<span class="hlk off" role="img" aria-label="No highlights link" title="No highlights video for this match">' + ICON.noplay + '</span>';
     const chip = played ? '<span class="chip mrt ' + tier(m.rt) + '">' + m.rt.toFixed(1) + '</span>' : predChip(pr.hv, 'mrt');
     return '<article class="hlc' + (i === 0 ? ' first' : '') + '"><button type="button" class="hit" data-act="match" data-id="' + esc(m.id) + '" aria-haspopup="dialog" aria-label="' + esc((i + 1) + '. ' + m.h + ' vs ' + m.a + (played ? ', rating ' + m.rt.toFixed(1) : ', predicted rating ' + pr.hv.toFixed(1))) + '"></button>' +
       '<div class="hlh"><span class="hlr">' + (i + 1) + '</span><span class="mmeta">' + FLAG[m.c] + '<span>' + C[m.c] + (m.r != null ? ' · ' + rname(m.c, m.r) : '') + ' · ' + (m.d ? short(m.d) : 'date n/a') + (played ? '' : ' · ' + (ko || 'n/a')) + '</span></span>' + hl + '</div>' +
@@ -2075,7 +2077,7 @@ html[data-scheme="xmas"] #snowcap { display: block; }
     const m = mpop && (D.find((x) => x.id === mpop) || ORDER.flatMap((c) => openFixtures(c)).find((x) => x.id === mpop));
     if (!m) { mpop = null; box.innerHTML = ''; return; }
     if (m.rt == null) { renderPredMatch(box, m); return; }
-    const x = m.x || {}, link = m.q ? 'https://www.youtube.com/results?search_query=' + encodeURIComponent(m.q).replace(/%2B/g, '+') : '', mScore = mMode === 'score';
+    const x = m.x || {}, link = hlUrl(m), mScore = mMode === 'score';
     // Tapping a team (name or letter circle) opens its team window
     const team = (n, t, after) => '<button type="button" class="mtm" data-act="mteam" data-id="' + esc('m|' + m.c + '|' + n) + '" aria-label="' + esc(name(n)) + ': all matches" title="' + esc(name(n)) + ': all matches"><span class="crest" aria-hidden="true">' + badge(m.c, n, 46) + '</span><b>' + nm(n, after) + '</b>' + '</button>';
     const mid = mScore
@@ -2083,7 +2085,7 @@ html[data-scheme="xmas"] #snowcap { display: block; }
       : '<span class="chip mrt ' + tier(m.rt) + '">' + m.rt.toFixed(1) + '</span><span class="lbl">rating</span>';
     const tab = (k, act, ic, label, dis) => '<button type="button" class="mbtn" data-act="' + act + '" aria-pressed="' + (mMode === k) + '"' + (dis ? ' disabled title="No summary for this match"' : '') + '>' + ic + '<span>' + label + '</span></button>';
     const hlBtn = link ? '<a class="mbtn" href="' + esc(link) + '" target="_blank" rel="noopener" aria-label="Highlights on YouTube" title="Highlights on YouTube">' + ICON.play + '<span>Highlights</span></a>'
-      : '<span class="mbtn off" role="img" aria-label="No highlights link" title="No highlights available for the ' + esc(C[m.c]) + '">' + ICON.noplay + '<span>Highlights</span></span>';
+      : '<span class="mbtn off" role="img" aria-label="No highlights link" title="No highlights video for this match">' + ICON.noplay + '<span>Highlights</span></span>';
     // Prediction (#41): just the predicted box, no verdict text next to it (4 Dec 2026)
     const pb = predBefore(m);
     const predSec = pb ? '<div class="msh">Prediction</div><div class="mpred">' + predChip(pb.hv) + '</div><div class="mpsep" role="presentation"></div>' : '';

@@ -26,7 +26,7 @@ Current version: **v1.0** (3 Dec 2026). How the app was built, version by versio
   "q": "Atalanta+Inter+highlights+DAZN+Fussball" }
 ```
 
-League codes: `sl` Super League, `pl` Premier League, `ll` La Liga, `sa` Serie A, `bl` Bundesliga, `l1` Ligue 1, `cl` Champions League. Champions League rounds: 1–8 league phase, 9/10 play-offs, 11/12 round of 16, 13/14 quarter-finals, 15/16 semi-finals (first/second leg), 17 final; clubs from the six leagues use the same names as in their league; `x.so: true` marks a match decided on penalties. `rt` is `null` for matches not played or not rated yet. `q` is the YouTube search for the highlights (`null` for the Bundesliga). Team names are stored in full; the page shortens them for display.
+League codes: `sl` Super League, `pl` Premier League, `ll` La Liga, `sa` Serie A, `bl` Bundesliga, `l1` Ligue 1, `cl` Champions League. Champions League rounds: 1–8 league phase, 9/10 play-offs, 11/12 round of 16, 13/14 quarter-finals, 15/16 semi-finals (first/second leg), 17 final; clubs from the six leagues use the same names as in their league; `x.so: true` marks a match decided on penalties. `rt` is `null` for matches not played or not rated yet. `q` is the YouTube search for the highlights (`null` for the Bundesliga). `v` (optional, from 21 Dec 2026) is the id of the highlights video on YouTube: when it's there, the app opens that video directly instead of the search. Bundesliga matches only have a highlights link when DAZN Bundesliga has put the match on YouTube (two or three per matchday). Team names are stored in full; the page shortens them for display.
 
 ## Daily update
 
