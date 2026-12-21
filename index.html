@@ -1599,7 +1599,7 @@ html[data-scheme="xmas"] #snowcap { display: block; }
   const JUMP = (flip) => '<span class="kj' + (flip ? ' flip' : '') + '">' + ICON.latest + '</span>';
   const SECS = (...parts) => parts.map((p) => '<div class="isec">' + p + '</div>').join('');
   const RATED = 'The rating (0–10) indicates how worth watching a match is – giving very little away.';
-  const TAPKEY = '<b class="ih">Tapping a match:</b><br>Tap a match to open it and see a spoiler-free summary, how the rating is built, the highlights and the score if you want it.<br>A match still to come shows its predicted rating and, shortly before it is played, a preview.<br><span class="kj">' + ICON.playd + '</span> opens the highlights video directly, <span class="kj">' + ICON.play + '</span> opens a YouTube search.';
+  const TAPKEY = '<b class="ih">Tapping a match:</b><br>Tap a match to open it and see how the rating is built, the highlights and the score if you want it.<br>The best matches (see Highlights) and those of Liverpool and Basel also have a spoiler-free summary, or a preview before they are played.<br><span class="kj">' + ICON.playd + '</span> opens the highlights video directly, <span class="kj">' + ICON.play + '</span> opens a YouTube search.';
   const POTKEY = '<b class="ih">Predicted ratings:</b><br><span class="chip pred t2 kpred">7.5</span> A dashed box is a predicted rating for a match still to come: the league’s average so far, raised for teams whose matches have had many goals and for high stakes (top or bottom of the table, derbies), lowered otherwise. Shown in half points, as a rough guide to which matches look promising, not a promise.';
   const INFO = {
     top: SECS('The five most watchable matches from every league – the quickest way to find something worth watching.<br><b>Played</b> – the last seven days, by rating.<br><b>Upcoming</b> – today and the next six days, by predicted rating, with the kickoff time.<br>Switch with the buttons on top or swipe. Open a match to watch the highlights without seeing the score.<br>' + RATED, KEY, POTKEY, TAPKEY,
@@ -2092,12 +2092,14 @@ html[data-scheme="xmas"] #snowcap { display: block; }
     // Prediction (#41): just the predicted box, no verdict text next to it (4 Dec 2026)
     const pb = predBefore(m);
     const predSec = pb ? '<div class="msh">Prediction</div><div class="mpred">' + predChip(pb.hv) + '</div><div class="mpsep" role="presentation"></div>' : '';
+    // No summary (only the Highlights top five and the favourites get one): the prediction on its own
+    const predBox = pb ? '<div class="panel msum" data-p="pred"><div class="msh">Prediction</div><div class="mpred">' + predChip(pb.hv) + '</div></div>' : '';
     const sumBox = () => '<div class="panel msum" data-p="sum">' + predSec + '<div class="msh">Summary</div><p>' + esc(m.sum) + '</p></div>';
     box.innerHTML = '<div class="mdim2" data-mclose="1"></div><div class="mwrap"><div class="mcard" role="dialog" aria-modal="true" aria-label="' + esc(name(m.h) + ' vs ' + name(m.a)) + '">' +
       '<button type="button" class="mx" data-act="mclose" aria-label="Close">✕</button>' +
       '<div class="mmeta">' + FLAG[m.c] + '<span>' + C[m.c] + ' · ' + rname(m.c, m.r) + '</span>' + legLink(m) + '</div><div class="mdate">' + short(m.d) + '</div>' +
       '<div class="board">' + team(m.h, x.h) + '<div class="mmid">' + mid + '</div>' + team(m.a, x.a, 1) + '</div>' +
-      '<div class="mbody">' + (mMode === 'sum' && m.sum ? sumBox() : mMode === 'why' ? whyBox(m) : mScore ? factsBox(m) : '') + '</div>' +
+      '<div class="mbody">' + (mMode === 'sum' && m.sum ? sumBox() : mMode === 'why' ? whyBox(m) : mScore ? factsBox(m) : !m.sum && pb ? predBox : '') + '</div>' +
       // Buttons at the bottom: Show score on its own at the far left (a divider sets it apart), then Summary, Breakdown, Highlights
       '<div class="macts">' + tab('score', 'mscore', mScore ? ICON.eyeoff : ICON.eye, mScore ? 'Hide score' : 'Show score') + '<span class="msep" aria-hidden="true"><svg width="8" height="40" viewBox="0 0 8 40"><path d="M4 0l3 4-6 4 6 4-6 4 6 4-6 4 6 4-6 4 6 4-3 4" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg></span>' +
       tab('sum', 'msum', ICON.journal, 'Summary', !m.sum) + tab('why', 'mwhy', ICON.breakdown, 'Breakdown') + hlBtn + '</div></div></div>';

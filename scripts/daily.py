@@ -2,8 +2,9 @@
 """nofa scores - bookkeeping for the daily task, so that the task only has to research and write texts.
 
   daily.py status                 what there is to do today (also resets the state of the previous run)
-  daily.py add new.json           check, complete and rate researched matches; prints the facts for the summaries
-  daily.py sums sums.json         {"<id>": "text"}: check the summaries, then store the matches and take them off the fixtures
+  daily.py add new.json           check, complete and rate researched matches
+  daily.py sums [sums.json]       without a file: facts of the matches that need a summary (Highlights top five and favourites);
+                                  with {"<id>": "text"} ({} if none): store them and the researched matches
   daily.py links [links.json]     without a file: matches to look up; with {"<id>": "<11-character video id>"}: store them
   daily.py fixtures fx.json       [{"c","h","a","d","t","r"}], t = Swiss time or left out; {"drop": "<id>"} removes one
   daily.py previews [pv.json]     without a file: facts of the fixtures that need a preview; with {"<id>": "text"}: store them
@@ -21,6 +22,8 @@ import rate
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'data')
 STATE = os.environ.get('NOFA_STATE') or os.path.join(tempfile.gettempdir(), 'nofa-daily-state.json')
+# Summaries and previews are written only for the five matches on the Highlights tab and for these teams (as in index.html, FAV)
+FAVOURITES = {'Liverpool', 'FC Basel'}
 ORDER = ['sl', 'pl', 'll', 'sa', 'bl', 'l1', 'cl']
 PL_CHANNEL = {'Arsenal': 'Arsenal', 'Aston Villa': 'Aston Villa', 'Bournemouth': 'AFC Bournemouth', 'Brentford': 'Brentford FC',
     'Brighton': 'Brighton and Hove Albion', 'Chelsea': 'Chelsea FC', 'Coventry': 'Coventry City', 'Crystal Palace': 'Crystal Palace',
@@ -146,33 +149,54 @@ def cmd_add(a):
         m['rt'], m['w'] = rate.rate(dict(m, rep=n.get('rep')))
         res.append(m)
     st = state(); st['pending'] = [m for m in st['pending'] if m['id'] not in ids] + res; set_state(st)
-    print('%d matches ready. Write the summaries from these facts, then: daily.py sums' % len(res))
-    for m in res:
-        h, w = m['x']['h'], m['x']['a']
-        tot = lambda k: None if h[k] is None or w[k] is None else round(h[k] + w[k], 2)
-        print(json.dumps({'id': m['id'], 'rating': m['rt'], 'pos': [h['pos'], w['pos']], 'xg_total': tot('xg'), 'shots_total': tot('sh'),
-            'on_target_total': tot('sot'), 'big_chances_total': tot('bc'), 'red_cards': len(h['rc'] + w['rc']), 'disallowed': tot('dis'),
-            'var_awards': tot('var'), 'derby': m['x']['derby']}, ensure_ascii=False))
+    print('%d matches ready. Next: daily.py sums' % len(res))
+
+
+def facts(m):
+    h, w = (m.get('x') or {}).get('h') or {}, (m.get('x') or {}).get('a') or {}
+    tot = lambda k: None if h.get(k) is None or w.get(k) is None else round(h[k] + w[k], 2)
+    return {'id': m['id'], 'rating': m['rt'], 'pos': [h.get('pos'), w.get('pos')], 'xg_total': tot('xg'), 'shots_total': tot('sh'),
+        'on_target_total': tot('sot'), 'big_chances_total': tot('bc'), 'red_cards': len((h.get('rc') or []) + (w.get('rc') or [])),
+        'disallowed': tot('dis'), 'var_awards': tot('var'), 'derby': (m.get('x') or {}).get('derby')}
+
+
+def fav(m): return bool({m['h'], m['a']} & FAVOURITES)
+def top5(L, key):
+    """The first five by key, highest first, and whatever ties with the fifth."""
+    L = sorted(L, key=key, reverse=True)
+    return [m for m in L if len(L) < 6 or key(m) >= key(L[4])]
+
+
+def need_sums(M, new):
+    """Rated matches without a summary: the Highlights top five of the last seven days (as in index.html, renderTop) and new
+    matches of the favourites. A match can move up into the top five days after it was stored."""
+    top = {m['id'] for m in top5([m for m in M if m['rt'] is not None and m['d'] >= day(-7)], lambda m: (m['rt'], m['d']))}
+    return [m for m in M if m['rt'] is not None and not m.get('sum') and (m['id'] in top or m['id'] in new and fav(m))]
 
 
 def cmd_sums(a):
-    S, st = json.load(open(a.file)), state()
-    if not st['pending']: die('no pending matches: run add first')
-    err = ['no summary for ' + m['id'] for m in st['pending'] if m['rt'] is not None and m['id'] not in S]
+    st, D, F = state(), load('matches'), load('fixtures'); n0 = len(D['matches'])
+    new, all_ = {m['id'] for m in st['pending']}, {m['id']: m for m in D['matches']}
     for m in st['pending']:
-        if m['id'] in S: err += text_errors(m['id'], S[m['id']], 45, 75, [m['x']['h']['pos'], m['x']['a']['pos']])
+        for k in ('v', 'sum'):
+            if all_.get(m['id'], {}).get(k): m[k] = all_[m['id']][k]
+        all_[m['id']] = m
+    need = need_sums(list(all_.values()), new)
+    if not a.file:
+        print('SUMMARIES TO WRITE: %d' % len(need)); [print(json.dumps(facts(m), ensure_ascii=False)) for m in need]; return
+    S = json.load(open(a.file))
+    err = ['no summary for ' + m['id'] for m in need if m['id'] not in S]
+    for i, t in S.items():
+        if i not in all_: err.append(i + ': no such match'); continue
+        x = all_[i].get('x') or {}; err += text_errors(i, t, 45, 75, [(x.get(k) or {}).get('pos') for k in 'ha'])
     if err: die(err)
-    D, F = load('matches'), load('fixtures'); n0 = len(D['matches'])
-    old = {m['id']: m for m in D['matches']}
-    for m in st['pending']:
-        if m['rt'] is not None: m['sum'] = S[m['id']]
-        if old.get(m['id'], {}).get('v'): m['v'] = old[m['id']]['v']
-        old[m['id']] = m
-    D['matches'] = sorted(old.values(), key=lambda m: (m['d'], m['c'], m['id'])); D['updated'] = utc()
-    for c in F: F[c]['matches'] = [f for f in F[c]['matches'] if mid(c, f) not in old]
-    save('matches', D); store_fx(F)
-    st['added'] = sorted(set(st['added']) | {m['id'] for m in st['pending']}); st['pending'] = []; set_state(st)
-    print('Stored. %d matches before, %d now.' % (n0, len(D['matches'])))
+    for i, t in S.items(): all_[i]['sum'] = t
+    if new or S:
+        D['matches'] = sorted(all_.values(), key=lambda m: (m['d'], m['c'], m['id'])); D['updated'] = utc()
+        for c in F: F[c]['matches'] = [f for f in F[c]['matches'] if mid(c, f) not in all_]
+        save('matches', D); store_fx(F)
+    st['added'] = sorted(set(st['added']) | new); st['pending'] = []; set_state(st)
+    print('Stored. %d matches before, %d now, %d summaries.' % (n0, len(all_), len(S)))
 
 
 def cmd_links(a):
@@ -233,6 +257,39 @@ def cmd_fixtures(a):
     store_fx(F); print('%d fixtures added or updated.' % n)
 
 
+def predictions(M, F):
+    """Predicted ratings of the fixtures, the same calculation as predictInto in index.html (derbies are read from there)."""
+    html = open(os.path.join(ROOT, '..', 'index.html'), encoding='utf-8').read()
+    block = re.search(r'const DERBIES = \{(.*?)\n  \};', html, re.S).group(1)
+    known = {c: re.findall(r"\['([^']+)', '([^']+)'\]", line) for c, line in re.findall(r'^\s*(\w\w): (.*)$', block, re.M)}
+    out = {}
+    for c in F:
+        ms = [m for m in M if m['c'] == c and m['rt'] is not None]
+        if not ms: continue
+        T, G, derby = {}, {}, {frozenset(p) for p in known.get(c, [])}
+        for m in ms:
+            if (m.get('x') or {}).get('derby'): derby.add(frozenset((m['h'], m['a'])))
+            g = goals(m['s'])
+            for t, f, a in ((m['h'], g[0], g[1]), (m['a'], g[1], g[0])):
+                r = T.setdefault(t, [0, 0, 0]); r[0] += 3 if f > a else f == a; r[1] += f - a; r[2] += f; G.setdefault(t, []).append(f + a)
+        flat = [v for g in G.values() for v in g]; lg = sum(flat) / len(flat); lr = sum(m['rt'] for m in ms) / len(ms)
+        tab = sorted(T, key=lambda t: (-T[t][0], -T[t][1], -T[t][2], t)); n = len(tab)
+        pos = lambda t: tab.index(t) + 1 if t in T else -(-n // 2)
+        gpm = lambda t: (sum(G.get(t, [])) + 3 * lg) / (len(G.get(t, [])) + 3)
+        k, kk = rate.STAKES_ZONES.get(c, (3, 5))
+        for f in F[c]['matches']:
+            p = (pos(f['h']), pos(f['a'])); st = 0.2 if min(p) <= k or max(p) > n - k else 0
+            if max(p) <= kk or min(p) > n - kk: st += 0.4
+            if frozenset((f['h'], f['a'])) in derby: st += 0.4
+            st = min(st, 0.6); r = f.get('r', F[c].get('r'))
+            if c == 'cl' and r in (10, 12, 14, 16):
+                g = next((goals(m['s']) for m in ms if m['r'] == r - 1 and m['h'] == f['a'] and m['a'] == f['h']), None)
+                if g: st += 0.3 if abs(g[0] - g[1]) <= 1 else -0.3 if abs(g[0] - g[1]) >= 3 else 0
+            v = lr + 5 * 0.37 * ((gpm(f['h']) + gpm(f['a'])) / 2 - lg) + 5 * 0.9 * (st - 0.15)
+            out[mid(c, f)] = int(max(1, min(9.5, v)) * 10 + 0.5) / 10
+    return out
+
+
 def cmd_previews(a):
     F, M = load('fixtures'), load('matches')['matches']
     P = {c: table(M, c, ('9999', '')) for c in F}
@@ -246,7 +303,11 @@ def cmd_previews(a):
         for i, t in S.items(): fx[i][1]['pv'] = t
         store_fx(F); print('%d previews stored.' % len(S)); return
     out, now = [], dt.datetime.now(ZoneInfo('Europe/Zurich')).strftime('%H:%M')
+    pred = predictions(M, F)
+    up = [i for i, (c, f) in fx.items() if i in pred and f.get('d') and (day(), now) <= (f['d'], f.get('t') or '99') and f['d'] <= day(6)]
+    want = set(top5(up, lambda i: pred[i])) | {i for i in fx if fav(fx[i][1])}
     for i, (c, f) in fx.items():
+        if i not in want: continue
         # only once the earlier rounds are finished and both teams have no other match before it, so that the positions stay right
         if f.get('pv') or not f.get('d') or not (day(), now) <= (f['d'], f.get('t') or '99') or f['d'] > day(7): continue
         if any(x.get('d') and x['d'] < f['d'] and (x.get('r', 0) < f.get('r', 0) or {x['h'], x['a']} & {f['h'], f['a']}) for x in F[c]['matches']): continue
@@ -279,8 +340,8 @@ def cmd_log(a):
 
 p = argparse.ArgumentParser(); s = p.add_subparsers(dest='cmd', required=True)
 s.add_parser('status')
-for n in ('add', 'sums', 'fixtures'): s.add_parser(n).add_argument('file')
-for n in ('links', 'previews'): s.add_parser(n).add_argument('file', nargs='?')
+for n in ('add', 'fixtures'): s.add_parser(n).add_argument('file')
+for n in ('sums', 'links', 'previews'): s.add_parser(n).add_argument('file', nargs='?')
 l = s.add_parser('log'); l.add_argument('--start', required=True); l.add_argument('--fx'); l.add_argument('--note', default='')
 l.add_argument('--fail', action='store_true'); l.add_argument('--skipped', action='store_true')
 if __name__ == '__main__':

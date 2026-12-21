@@ -32,7 +32,7 @@ League codes: `sl` Super League, `pl` Premier League, `ll` La Liga, `sa` Serie A
 
 ## Daily update
 
-Each morning the scheduled task first checks whether any of the leagues had a match scheduled yesterday; if not, it only logs a skipped run. Otherwise it adds yesterday's matches to `data/matches.json` (and keeps `data/fixtures.json` filled with every league's fixtures for at least the next seven days, rounds included) and commits the data files. It also writes a short preview for matches in the next seven days, once the earlier rounds are finished; a preview never mentions recent results. GitHub Pages republishes within a minute or two, and the app picks up the new data the next time it is opened.
+Each morning the scheduled task first checks whether any of the leagues had a match scheduled yesterday; if not, it only logs a skipped run. Otherwise it adds yesterday's matches to `data/matches.json` (and keeps `data/fixtures.json` filled with every league's fixtures for at least the next seven days, rounds included) and commits the data files. Spoiler-free texts are written only for the top five on Highlights and for the favourites (`FAVOURITES` in `scripts/daily.py`): a summary for played matches, a preview for upcoming ones once the earlier rounds are finished. A preview never mentions recent results. GitHub Pages republishes within a minute or two, and the app picks up the new data the next time it is opened.
 
 ## Preview locally
 
