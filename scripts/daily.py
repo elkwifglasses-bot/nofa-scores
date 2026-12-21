@@ -22,8 +22,8 @@ import rate
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'data')
 STATE = os.environ.get('NOFA_STATE') or os.path.join(tempfile.gettempdir(), 'nofa-daily-state.json')
-# Summaries and previews are written only for the five matches on the Highlights tab and for these teams (as in index.html, FAV)
-FAVOURITES = {'Liverpool', 'FC Basel'}
+# Summaries and previews are written only for the five matches on the Highlights tab and for these teams
+FAVOURITES = {'Liverpool', 'FC Basel', 'Inter'}
 ORDER = ['sl', 'pl', 'll', 'sa', 'bl', 'l1', 'cl']
 PL_CHANNEL = {'Arsenal': 'Arsenal', 'Aston Villa': 'Aston Villa', 'Bournemouth': 'AFC Bournemouth', 'Brentford': 'Brentford FC',
     'Brighton': 'Brighton and Hove Albion', 'Chelsea': 'Chelsea FC', 'Coventry': 'Coventry City', 'Crystal Palace': 'Crystal Palace',
