@@ -130,6 +130,7 @@ body{--paper:var(--bg)}.panel,.teams button{--paper:var(--top)}.card{--paper:var
 .menu button{display:flex;align-items:center;gap:12px;width:100%;min-height:46px;padding:0 12px;border-radius:9px;font-size:16px;font-weight:600}
 .menu button:active{background:var(--top)}
 @keyframes pop{from{opacity:0;transform:scale(.92)}}
+.fold{position:relative}.fold>.card{position:absolute;inset:0 12px;margin:0}
 .card:has(.menu){overflow:visible;z-index:1}
 .card .note{margin:12px 0 0;font-size:15px}
 .lks{display:flex;flex-wrap:wrap;align-items:center;column-gap:10px;margin:8px 0 -8px;font-size:14px}
@@ -627,23 +628,25 @@ function aim(el, keep) {
   if (T - s < head) s = T - head;
   return Math.max(0, Math.min(s, document.documentElement.scrollHeight - innerHeight));
 }
+// A card that closes: it lies over its finished row and fades while both fold to the row's height, so nothing blinks at the end
+function fold(old, row, a) {
+  const w = document.createElement('div'), b = row.offsetHeight, line = getComputedStyle(row).borderTopWidth;
+  w.className = 'fold'; row.replaceWith(w); row.style.borderTopWidth = line; w.append(row, old);
+  if (!calm()) old.animate([{ opacity: 1 }, { opacity: 1, offset: .15 }, { opacity: 0 }], { duration: 300, fill: 'forwards' });
+  return { part: { el: w, a, b, m: -1 }, done: () => { row.style.borderTopWidth = ''; w.replaceWith(row); } };
+}
 function swap(k) {
   if (stop) stop();
   const y = scrollY, prev = card.k, row = place(k), keep = row.getBoundingClientRect().top, h = row.offsetHeight, old = prev && prev !== k ? place(prev) : null, oh = old ? old.offsetHeight : 0;
   card = prev === k ? { k: null } : { k };
   draw();
   const el = place(k), H = el.offsetHeight, S = aim(el, keep), parts = [];
-  if (prev === k) { el.replaceWith(row); parts.push({ el: row, a: h, b: H, m: -1 }); }
-  else parts.push({ el, a: h, b: H, m: 1 });
-  // The card that closes stays visible while it folds, then turns back into its row
-  const oldRow = old ? place(prev) : null;
-  if (oldRow) { const b = oldRow.offsetHeight; oldRow.replaceWith(old); parts.push({ el: old, a: oh, b, m: -1 }); }
-  if (!calm()) {
-    if (prev !== k) el.querySelector('.bd').animate([{ opacity: 0 }, { opacity: 0, offset: .25 }, { opacity: 1 }], { duration: 380, easing: 'ease-out' });
-    for (const x of [old, prev === k ? row : null]) if (x) x.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 300, easing: 'ease-in' });
-  }
+  if (prev !== k) parts.push({ el, a: h, b: H, m: 1 });
+  const f = prev === k ? fold(row, el, h) : old ? fold(old, place(prev), oh) : null;
+  if (f) parts.push(f.part);
+  if (prev !== k && !calm()) el.querySelector('.bd').animate([{ opacity: 0 }, { opacity: 0, offset: .25 }, { opacity: 1 }], { duration: 380, easing: 'ease-out' });
   scrollTo(0, y);
-  move(parts, S, () => { if (prev === k) { row.replaceWith(el); reveal([el], 0); } if (oldRow) { old.replaceWith(oldRow); reveal([oldRow], 0); } });
+  move(parts, S, f && f.done);
 }
 // Something unfolds or folds inside the open card
 function grow(fn) {
