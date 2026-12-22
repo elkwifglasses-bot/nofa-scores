@@ -178,7 +178,7 @@ header{display:flex;align-items:center;justify-content:space-between;padding:10p
 .sh{padding:0 8px 10px}.sh h2,h1.big{font:600 28px/32px var(--cd)}.sh p{color:var(--mut);font-size:15px}
 .tr{display:block;width:100%;padding:15px 20px;border-top:1px solid var(--line)}.tr:first-child{border-top:0}
 .tr .a{display:flex;align-items:center;gap:10px;margin-bottom:9px}.tr .nm{font:600 22px/25px var(--cd)}
-.tr .cnt{margin-left:auto;color:var(--mut);font-size:15px}.tr .cnt b{color:var(--fg);font-weight:600}
+.tr .cnt{margin-left:auto;white-space:nowrap;color:var(--mut);font-size:15px}.tr .cnt b{color:var(--fg);font-weight:600}
 .dots{display:flex;gap:3px;flex-wrap:wrap}.dots i{width:13px;height:13px;border-radius:3px;background:color-mix(in srgb,var(--top) 78%,#fff)}.dots .g{background:var(--acc)}.dots .b{background:var(--lo)}
 .chart{--g:color-mix(in srgb,var(--top) 86%,#fff);margin:0 8px;padding-top:3px;overflow-x:auto;scrollbar-width:none;background:linear-gradient(var(--g),var(--g)) 0 100%/100% 0 no-repeat,repeating-linear-gradient(to top,transparent 0 21px,var(--g) 21px 22px,transparent 22px 35px)}.chart::-webkit-scrollbar{display:none}
 .chart>div{display:flex;gap:4px;width:max-content;min-width:100%;justify-content:flex-end;align-items:flex-end}
@@ -547,13 +547,15 @@ function leaguePage() {
   + sec('Next 7 days', next.length ? 'Predicted ratings' : 'No matches', next.length ? panel(list('n', next)) : '')
   + sec('Good matches per round', 'Tap a round to see its matches', chart(all))
   + sec('Best of the season', '', panel(top5.slice(0, nB).map((m, i) => item('b', m, { no: i + 1, meta: round(m) + ', ' + short(m.d) })).join('') + (top5.length > nB ? '<button class="more" data-a="best">Show more</button>' : '')))
-  + sec('Teams to watch', 'One square per match, coloured like its rating', panel(tm.slice(0, page.all ? tm.length : 5).map((r) => `<button class="tr" data-a="team" data-v="${esc(r.n)}" data-c="${r.c}"><span class="a">${badge(r.c, r.n, 28)}<span class="nm">${esc(nm(r.n))}${st(r.n)}</span><span class="cnt"><b>${r.g}</b> of ${r.ms.length}</span></span>${dots(r.ms)}</button>`).join('') + `<button class="more" data-a="teams">${page.all ? 'Show fewer' : 'Show all ' + tm.length + ' teams'}</button>`))
+  + sec('Teams to watch', 'Sorted by average rating, one square per match', panel(tm.slice(0, page.all ? tm.length : 5).map((r) => `<button class="tr" data-a="team" data-v="${esc(r.n)}" data-c="${r.c}"><span class="a">${badge(r.c, r.n, 28)}<span class="nm">${esc(nm(r.n))}${st(r.n)}</span><span class="cnt">${r.g} of ${r.ms.length} good, avg. <b>${r.avg.toFixed(1)}</b></span></span>${dots(r.ms)}</button>`).join('') + `<button class="more" data-a="teams">${page.all ? 'Show fewer' : 'Show all ' + tm.length + ' teams'}</button>`))
   + compare(c) + '</div>';
 }
 function teamStats(ms) {
   const T = new Map();
   ms.forEach((m) => [m.h, m.a].forEach((n) => { const k = m.c + '|' + n, r = T.get(k) || { c: m.c, n, g: 0, s: 0, ms: [] }; r.ms.push(m); r.s += m.rt; if (good(m)) r.g++; T.set(k, r); }));
-  return [...T.values()].sort((a, b) => b.g / b.ms.length - a.g / a.ms.length || b.s / b.ms.length - a.s / a.ms.length);
+  // By average rating, like every other ranking of teams in the app
+  T.forEach((r) => { r.avg = r.s / r.ms.length; });
+  return [...T.values()].sort((a, b) => b.avg - a.avg);
 }
 const dots = (ms) => `<span class="dots" aria-hidden="true">${ms.slice().sort((a, b) => a.d < b.d ? -1 : 1).map((m) => `<i class="${good(m) ? 'g' : m.rt < 4.5 ? 'b' : ''}"></i>`).join('')}</span>`;
 // ---- Mine ----
@@ -669,7 +671,7 @@ function leagueCharacter(c) {
     'turns-': ['The one-way street', `Only ${pct(x.turns)} of the matches change direction along the way.`, ['It’s good to watch anyway, just don’t wait for a twist.', 'Good for the nerves, less so for the suspense.', 'If you’re hoping for a twist, look elsewhere.']],
     'swing+': ['The rollercoaster', 'From brilliant to dreadful within one round: no other ratings are as far apart.', ['There are plenty of brilliant ones, so just check the rating before you pick.', 'Never pick a match blind here, always check the rating first.', 'Never pick a match blind here, always check the rating first.']],
     'swing-': ['The steady hand', 'Few disasters, few miracles: the ratings stay closer together than anywhere else.', ['They’ve settled at a good level, so you rarely go wrong.', 'Reliable company, rarely an evening to remember.', 'The big evenings are rare, so don’t miss them when they come.']] };
-  const [name, what, so] = W[x.main.k + (x.main.z > 0 ? '+' : '-')], info = [], b = bestOf(x.ms), tm = teamStats(x.ms).filter((r) => r.ms.length >= 5).sort((a, d) => d.s / d.ms.length - a.s / a.ms.length)[0];
+  const [name, what, so] = W[x.main.k + (x.main.z > 0 ? '+' : '-')], info = [], b = bestOf(x.ms), tm = teamStats(x.ms)[0];
   if (tm) info.push(`Most entertaining team: ${nm(tm.n)}, with an average rating of ${one1(tm.s / tm.ms.length)}.`);
   info.push(`Best match so far: ${vs(b)} on ${short(b.d)}, rated ${one1(b.rt)}.`);
   return { name, lv, who: C[c], sign: FLAG[c], over: `<span>${pct(x.good)} good matches, ${nth(rk)} of ${X.length} competitions</span>`, avg: avg(x.ms.map((m) => m.rt)), text: what + ' ' + (so[lv] || so[0]), info: info.join(' ') };
