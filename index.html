@@ -21,19 +21,19 @@
 @font-face{font-family:'Asap Condensed';font-weight:600;font-display:swap;src:url(fonts/asap-condensed-600.woff) format('woff')}
 @font-face{font-family:'Asap Condensed';font-weight:700;font-display:swap;src:url(fonts/asap-condensed-700.woff) format('woff')}
 /* Each theme sets five things: top = boxes (the background is a darker version of it), card = the open card, acc = good matches,
-   lo = weak matches, ink = the numbers on both (white unless set), ui = the selected tab. Everything else is mixed from these. */
+   lo = weak matches, ink = the numbers on both, in the dark theme's --top, ui = the selected tab. Everything else is mixed from these. */
 :root{color-scheme:dark;--cd:'Asap Condensed','Arial Narrow',sans-serif}
 [data-scheme]{--fg:#F6F3FC;--mix:#fff;--avg:var(--line2);--sh:rgba(0,0,0,.28);--bg:color-mix(in srgb,var(--top) 58%,#050614);--line:color-mix(in srgb,var(--top) 88%,var(--mix));--line2:color-mix(in srgb,var(--top) 72%,var(--mix));--mut:color-mix(in srgb,var(--top) 34%,#f4f2fb);
 --tr:var(--lo);--ink:#fff;--tri:var(--ink);--avi:#fff;--acl:color-mix(in srgb,var(--acc) 48%,var(--mix));--tw:color-mix(in srgb,var(--lo) 36%,var(--top));--twi:color-mix(in srgb,var(--lo) 38%,var(--mix))}
-[data-scheme=kickoff]{--top:#1C1E44;--card:#31346F;--acc:#CC4790;--lo:#2E7CD1;--ui:#E3A8FF}
-[data-scheme=aurora]{--top:#0E2A2E;--card:#18484E;--acc:#14936A;--lo:#CF4B41;--ui:#5CF2B0}
+[data-scheme=kickoff]{--top:#1C1E44;--card:#31346F;--acc:#FF9FD3;--lo:#7DBBFF;--ink:#1C1E44;--ui:#E3A8FF}
+[data-scheme=aurora]{--top:#0E2A2E;--card:#18484E;--acc:#57EBAA;--lo:#FF8D81;--ink:#0E2A2E;--ui:#5CF2B0}
 [data-scheme=gold]{--top:#162543;--card:#264172;--acc:#FFC62E;--lo:#9DAAFF;--ink:#162543;--ui:#FFDD8F}
-[data-scheme=dawn]{--top:#3A2033;--card:#5C3652;--acc:#CE623A;--lo:#7D62D6;--ui:#FFC9B0}
-[data-scheme=away]{--top:#0E2B4B;--card:#1B4878;--acc:#2A83D3;--lo:#C9661B;--ui:#A5DBFF}
-[data-scheme=day]{--top:#24252D;--card:#3E404E;--acc:#7650D6;--lo:#C25F2B;--ui:#C3ADFF}
+[data-scheme=dawn]{--top:#3A2033;--card:#5C3652;--acc:#FFA680;--lo:#BBA3FF;--ink:#3A2033;--ui:#FFC9B0}
+[data-scheme=away]{--top:#0E2B4B;--card:#1B4878;--acc:#74C7FF;--lo:#FFB06B;--ink:#0E2B4B;--ui:#A5DBFF}
+[data-scheme=day]{--top:#24252D;--card:#3E404E;--acc:#BBA0FF;--lo:#F5A878;--ink:#24252D;--ui:#C3ADFF}
 /* The light version of each theme: white boxes on a tint of its colour; good and weak stay the same. Lines and tints are mixed with
    dark instead of white (--mix); --avg = the box of an average rating */
-[data-mode=light]{color-scheme:light;--top:#FFFFFF;--mix:var(--fg);--mut:color-mix(in srgb,var(--fg) 70%,var(--bg));--avg:color-mix(in srgb,var(--fg) 56%,#fff);--sh:color-mix(in srgb,var(--fg) 16%,transparent)}
+[data-mode=light]{color-scheme:light;--top:#FFFFFF;--mix:var(--fg);--mut:color-mix(in srgb,var(--fg) 70%,var(--bg));--avg:color-mix(in srgb,var(--fg) 30%,#fff);--avi:var(--fg);--sh:color-mix(in srgb,var(--fg) 16%,transparent)}
 [data-mode=light][data-scheme=kickoff]{--bg:#EFEDF8;--card:#DFDBF3;--fg:#1D1A36;--ui:#B2387B}
 [data-mode=light][data-scheme=aurora]{--bg:#E8F2ED;--card:#CFE6DC;--fg:#10281F;--ui:#0E7855}
 [data-mode=light][data-scheme=gold]{--bg:#F7F0E6;--card:#F8E6BF;--fg:#2B1E10;--ui:#875D00}
@@ -42,7 +42,7 @@
 [data-mode=light][data-scheme=day]{--bg:#EEEFF2;--card:#DDDFE7;--fg:#1B1D28;--ui:#6540C4}
 html[data-mode=light] .teams button:not(.add){background:var(--card);--paper:var(--card)}html[data-mode=light] .flag-p{filter:drop-shadow(0 0 .7px rgba(20,28,50,.75))}html[data-mode=light] .cmp:not(.on) .flag{filter:grayscale(1) drop-shadow(0 0 .7px rgba(20,28,50,.75))}
 /* Boxing Day: 24 to 26 December only, comes on by itself */
-[data-scheme=xmas]{--top:#10291D;--card:#1E4B35;--acc:#D23F50;--lo:#3F7CC9;--ui:#F2CF7A}
+[data-scheme=xmas]{--top:#10291D;--card:#1E4B35;--acc:#FF8492;--lo:#9CC3FF;--ink:#10291D;--ui:#F2CF7A}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
 html{overflow-x:clip;-webkit-text-size-adjust:100%;overflow-anchor:none}
@@ -125,7 +125,7 @@ body{--paper:var(--bg)}.panel,.teams button{--paper:var(--top)}.card{--paper:var
 .row .tm{flex:none;width:44px;font-weight:600}
 .row .no{flex:none;width:22px;font:700 22px/1 var(--cd);color:var(--mut)}
 .star{display:inline-block;margin-left:6px;vertical-align:.06em}.m5{display:inline-block;flex:none}
-.new{display:inline-block;padding:0 7px;border-radius:6px;background:color-mix(in srgb,var(--acc) 82%,#000);color:var(--ink);font:600 14px/20px Asap,sans-serif}.row .new{margin-right:7px}.card .mt:has(.new){padding-right:20px;gap:7px}.sub b{color:var(--ui);font-weight:600}
+.new{display:inline-block;padding:0 7px;border-radius:6px;background:var(--acc);color:var(--ink);font:600 14px/20px Asap,sans-serif}.row .new{margin-right:7px}.card .mt:has(.new){padding-right:20px;gap:7px}.sub b{color:var(--ui);font-weight:600}
 .tile{flex:none;width:56px;height:38px;border-radius:10px;display:grid;place-items:center;font:700 24px/1 var(--cd);background:var(--avg);color:var(--avi)}
 .t1{background:var(--acc);color:var(--ink)}.t3,.t4{background:var(--lo);color:var(--tri)}
 .more{width:100%;min-height:46px;color:var(--mut);font-size:15px;font-weight:600;text-align:center}
