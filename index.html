@@ -20,18 +20,18 @@
 @font-face{font-family:Asap;font-weight:400 600;font-display:swap;src:url(fonts/asap.woff) format('woff')}
 @font-face{font-family:'Asap Condensed';font-weight:600;font-display:swap;src:url(fonts/asap-condensed-600.woff) format('woff')}
 @font-face{font-family:'Asap Condensed';font-weight:700;font-display:swap;src:url(fonts/asap-condensed-700.woff) format('woff')}
-/* Each theme sets six things: top = boxes (the background is a darker version of it), card = the open card, acc = good matches,
-   ink = text on acc, lo = weak matches, ui = the selected tab. Everything else is mixed from these. */
+/* Each theme sets five things: top = boxes (the background is a darker version of it), card = the open card, acc = good matches,
+   lo = weak matches (both deep enough for white numbers), ui = the selected tab. Everything else is mixed from these. */
 :root{color-scheme:dark;--cd:'Asap Condensed','Arial Narrow',sans-serif}
 [data-scheme]{--fg:#F6F3FC;--bg:color-mix(in srgb,var(--top) 58%,#050614);--line:color-mix(in srgb,var(--top) 88%,#fff);--line2:color-mix(in srgb,var(--top) 72%,#fff);--mut:color-mix(in srgb,var(--top) 34%,#f4f2fb);
---tr:var(--lo);--tri:#160F1C;--tw:color-mix(in srgb,var(--lo) 36%,var(--top));--twi:color-mix(in srgb,var(--lo) 38%,#fff)}
-[data-scheme=kickoff]{--top:#1C1E44;--card:#31346F;--acc:#FFA8D8;--ink:#261920;--lo:#6DB1FF;--ui:#E3A8FF}
-[data-scheme=aurora]{--top:#0E2A2E;--card:#18484E;--acc:#5CF2B0;--ink:#0E241A;--lo:#FF7D70;--ui:#5CF2B0}
-[data-scheme=gold]{--top:#162543;--card:#264172;--acc:#FFC94D;--ink:#2B1F00;--lo:#96A4FF;--ui:#FFDD8F}
-[data-scheme=dawn]{--top:#3A2033;--card:#5C3652;--acc:#FFAF8C;--ink:#33170F;--lo:#B69CFF;--ui:#FFC9B0}
-[data-scheme=away]{--top:#0E2B4B;--card:#1B4878;--acc:#7CCBFF;--ink:#062038;--lo:#FFA458;--ui:#A5DBFF}
+--tr:var(--lo);--ink:#fff;--tri:#fff;--acl:color-mix(in srgb,var(--acc) 48%,#fff);--tw:color-mix(in srgb,var(--lo) 36%,var(--top));--twi:color-mix(in srgb,var(--lo) 38%,#fff)}
+[data-scheme=kickoff]{--top:#1C1E44;--card:#31346F;--acc:#CC4790;--lo:#2E7CD1;--ui:#E3A8FF}
+[data-scheme=aurora]{--top:#0E2A2E;--card:#18484E;--acc:#14936A;--lo:#CF4B41;--ui:#5CF2B0}
+[data-scheme=gold]{--top:#162543;--card:#264172;--acc:#D9650F;--lo:#5F6FDB;--ui:#FFB27A}
+[data-scheme=dawn]{--top:#3A2033;--card:#5C3652;--acc:#12908F;--lo:#B9622F;--ui:#8FE0DC}
+[data-scheme=away]{--top:#0E2B4B;--card:#1B4878;--acc:#2A83D3;--lo:#C9661B;--ui:#A5DBFF}
 /* Boxing Day: 24 to 26 December only, comes on by itself */
-[data-scheme=xmas]{--top:#10291D;--card:#1E4B35;--acc:#FF7A88;--ink:#2A0A0E;--lo:#9CC3FF;--ui:#F2CF7A}
+[data-scheme=xmas]{--top:#10291D;--card:#1E4B35;--acc:#D23F50;--lo:#3F7CC9;--ui:#F2CF7A}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
 html{overflow-x:clip;-webkit-text-size-adjust:100%;overflow-anchor:none}
@@ -77,7 +77,7 @@ html:has(#splash:not([hidden])){overflow:hidden;scrollbar-width:none}html:has(#s
 .logo svg{color:var(--acc);overflow:visible}.ics{display:flex}.ics .ic{width:46px}.dot{position:absolute;top:8px;right:9px;width:10px;height:10px;border-radius:50%;border:2px solid var(--bg);background:var(--acc)}.dot.bad{background:#FF5E6C}
 /* Daily updates, behind the bell */
 .up1{display:flex;gap:14px;align-items:center;padding:0 8px}.up1 b{display:block;font:600 22px/26px var(--cd)}.up1 p{color:var(--mut);font-size:15px}
-.stt{flex:none;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font-weight:700;background:var(--line2);color:var(--fg)}.stt.ok{background:var(--acc);color:var(--ink)}.stt.bad{background:#FF5E6C;color:#2A0509}
+.stt{flex:none;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font-weight:700;background:var(--line2);color:var(--fg)}.stt.ok{background:var(--acc);color:var(--ink)}.stt.bad{background:#D8404F;color:#fff}
 .lgs{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:5px}.lgs span{display:flex;align-items:center;gap:4px;font-weight:600;font-size:15px}.lgs .flag-p{width:22px;height:22px;margin:0}
 .lg1{display:flex;gap:14px;padding:14px 20px;border-top:1px solid var(--line)}.lg1:first-child{border-top:0}.lg1>div{flex:1}.lg1 .hd{display:flex;gap:10px;font-weight:600}.lg1 .hd span{color:var(--mut);font-weight:400}.lg1 .hd span:last-child{margin-left:auto}.lg1 p{color:var(--mut);font-size:15px}.lg1 .stt{width:24px;height:24px;font-size:14px}
 .xhat,#snow2,#snowcap{display:none}
@@ -108,25 +108,23 @@ body{--paper:var(--bg)}.panel,.teams button{--paper:var(--top)}.card{--paper:var
 .row .tm{flex:none;width:44px;font-weight:600}
 .row .no{flex:none;width:22px;font:700 22px/1 var(--cd);color:var(--mut)}
 .star{display:inline-block;margin-left:6px;vertical-align:.06em}.m5{display:inline-block;flex:none}
-.new{display:inline-block;padding:0 7px;border-radius:6px;background:var(--ui);color:var(--bg);font:600 13px/18px Asap,sans-serif}.row .new{margin-right:7px}.card .new{background:var(--k);color:var(--c)}.card .mt:has(.new){padding-right:20px;gap:7px}.sub b{color:var(--ui);font-weight:600}
+.new{display:inline-block;padding:0 7px;border-radius:6px;background:var(--acc);color:var(--ink);font:600 13px/18px Asap,sans-serif}.row .new{margin-right:7px}.card .mt:has(.new){padding-right:20px;gap:7px}.sub b{color:var(--ui);font-weight:600}
 .tile{flex:none;width:56px;height:38px;border-radius:10px;display:grid;place-items:center;font:700 24px/1 var(--cd);background:var(--line2);color:var(--fg)}
 .t1{background:var(--acc);color:var(--ink)}.t3,.t4{background:var(--lo);color:var(--tri)}
 .more{width:100%;min-height:46px;color:var(--mut);font-size:15px;font-weight:600;text-align:center}
 .panel .more{border-top:1px solid var(--line)}
 .stack .panel+.panel{margin-top:0;border-top:1px solid var(--line)}.stack .panel+.panel:has(.card),.stack .panel:has(.card)+.panel{border-top-color:transparent}
 /* The open match */
-.card{position:relative;margin:14px 12px;border-radius:20px;--c:var(--card);--k:var(--fg);--hi:var(--fg);background:var(--c);color:var(--k);overflow:hidden;box-shadow:0 6px 22px rgba(0,0,0,.28)}
-/* The card is quiet; only the rating (--hi) tells good from weak */
-.card.t1,.char.t1{--hi:var(--acc)}.card.t3,.card.t4,.char.t3{--hi:var(--lo)}
+.card{position:relative;margin:14px 12px;border-radius:20px;--c:var(--card);--k:var(--fg);background:var(--c);color:var(--k);overflow:hidden;box-shadow:0 6px 22px rgba(0,0,0,.28)}
 .card .top{display:block;width:100%;padding:16px 18px 0}
 .card .mt{display:flex;align-items:center;gap:8px;min-height:24px;padding-right:44px;font-size:15px;font-weight:600}
 .card .big2{display:flex;justify-content:space-between;align-items:flex-end;gap:10px;margin:14px 0}
 .card .t{display:grid;gap:6px;font:700 46px/42px var(--cd)}.card .t.long{font-size:36px}.card .t.xl{font-size:31px}.card .t>span{display:flex;align-items:center;gap:10px;white-space:nowrap}
 .card .r{flex:none;align-self:center}
 /* The rating's box: like the small ones in the lists, filled when rated, only tinted when predicted */
-.card .r b{display:grid;place-items:center;min-width:98px;height:76px;padding:0 10px;border-radius:16px;font:700 58px/1 var(--cd);background:var(--line2);color:var(--fg)}
-.card.t1 .r b{background:var(--acc);color:var(--ink)}.card.t3 .r b,.card.t4 .r b{background:var(--lo);color:var(--tri)}.card.up .r b{background:color-mix(in srgb,var(--hi) 16%,transparent);color:var(--hi)}.card.up .r small{display:block;margin-bottom:4px;font:600 17px/20px Asap,sans-serif;text-align:center}.card .r small{color:var(--fg)}
-@media (max-width:380px){.card .r b{min-width:84px;height:68px;padding:0 8px;font-size:50px}.card .t.long{font-size:32px}.card .t.xl{font-size:28px}.card .t>span{gap:8px}}
+.card .r b,.char .r b{display:grid;place-items:center;min-width:98px;height:76px;padding:0 10px;border-radius:16px;font:700 58px/1 var(--cd);background:var(--line2);color:var(--fg)}
+.card.t1 .r b,.char.t1 .r b{background:var(--acc);color:var(--ink)}.card.t3 .r b,.card.t4 .r b,.char.t3 .r b{background:var(--lo);color:var(--tri)}.card.up .r b{background:color-mix(in srgb,var(--fg) 16%,transparent);color:var(--fg)}.card.up.t1 .r b{background:color-mix(in srgb,var(--acl) 20%,transparent);color:var(--acl)}.card.up .r small{display:block;margin-bottom:4px;font:600 17px/20px Asap,sans-serif;text-align:center}.card .r small{color:var(--fg)}
+@media (max-width:380px){.card .r b,.char .r b{min-width:84px;height:68px;padding:0 8px;font-size:50px}.card .t.long{font-size:32px}.card .t.xl{font-size:28px}.card .t>span{gap:8px}}
 .card .bd{padding:0 18px 16px}
 .card p{font-size:17px;line-height:24px;font-weight:500;margin-bottom:14px}.card p b{font-weight:600}
 .act{display:grid;grid-template-columns:minmax(0,1fr) 50px;gap:8px}
@@ -167,13 +165,13 @@ header{display:flex;align-items:center;justify-content:space-between;padding:10p
 .lgr.off{opacity:.55}.lgr.off .a{margin:0}
 .sh .bx{margin-top:12px}.rd{margin:14px -12px 0}.rd .panel{margin-inline:0}
 .tile.pr,.bx .p{--h:var(--fg);background:color-mix(in srgb,var(--h) 13%,transparent);color:var(--h)}
-.tile.pr.t1,.bx .p.t1{--h:var(--acc);background:color-mix(in srgb,var(--h) 24%,transparent)}.tile.pr.t3,.bx .p.t3{--h:var(--twi);background:color-mix(in srgb,var(--tr) 30%,transparent)}
+.tile.pr.t1,.bx .p.t1{--h:var(--acl);background:color-mix(in srgb,var(--h) 24%,transparent)}.tile.pr.t3,.bx .p.t3{--h:var(--twi);background:color-mix(in srgb,var(--tr) 30%,transparent)}
 .sec{margin-top:30px}.pg+.wrap{padding-top:14px}.pg+.wrap>.sec:first-child{margin-top:8px}
-.char{margin:0 0 4px;padding:16px 18px 18px;border-radius:20px;--c:var(--card);--k:var(--fg);--hi:var(--fg);--paper:var(--c);background:var(--c);color:var(--k);box-shadow:0 6px 22px rgba(0,0,0,.28)}
-.char .mt{display:flex;align-items:center;gap:8px;min-height:24px;font-size:15px;font-weight:600}.char .big2{display:flex;justify-content:space-between;align-items:flex-end;align-items:last baseline;gap:10px;margin:16px 0 14px}
+.char{margin:0 0 4px;padding:16px 18px 18px;border-radius:20px;--c:var(--card);--k:var(--fg);--paper:var(--c);background:var(--c);color:var(--k);box-shadow:0 6px 22px rgba(0,0,0,.28)}
+.char .mt{display:flex;align-items:center;gap:8px;min-height:24px;font-size:15px;font-weight:600}.char .big2{display:flex;justify-content:space-between;align-items:flex-end;gap:10px;margin:16px 0 14px}
 .char .t{display:flex;flex-direction:column;align-items:flex-start;gap:8px;font:700 46px/44px var(--cd)}.char .t.long{font-size:min(40px,10.2vw);line-height:1}.char .t>:first-child{width:56px;height:56px;margin:0 0 0 -3px}
-.char .r{flex:none;font:700 80px/74px var(--cd);color:var(--hi)}
-.char .r small{color:var(--fg);display:block;margin-bottom:2px;font:600 17px/20px Asap,sans-serif;text-align:right}.char h2{font:600 28px/32px var(--cd)}.char p{margin-top:4px;font-size:17px;line-height:24px;font-weight:500}.char .info{margin-top:12px;padding-top:12px;border-top:1px solid color-mix(in srgb,var(--k) 25%,transparent);font-size:15px;line-height:21px}
+.char .r{flex:none}
+.char .r small{display:block;margin-bottom:4px;font:600 17px/20px Asap,sans-serif;text-align:center}.char h2{font:600 28px/32px var(--cd)}.char p{margin-top:4px;font-size:17px;line-height:24px;font-weight:500}.char .info{margin-top:12px;padding-top:12px;border-top:1px solid color-mix(in srgb,var(--k) 25%,transparent);font-size:15px;line-height:21px}
 .pg h1{transition:opacity .2s}.pg h1.off{opacity:0}
 .char+.two{margin-top:18px!important}
 .box{display:flow-root;margin-inline:-12px;padding-inline:12px;background:var(--top);--paper:var(--top);--line:color-mix(in srgb,var(--top) 80%,#fff)}
@@ -708,7 +706,7 @@ function leagueCharacter(c) {
   return { name, lv, who: C[c], sign: FLAG[c], over: `<span>${pct(x.good)} good matches, ${nth(rk)} of ${X.length} competitions</span>`, avg: avg(x.ms.map((m) => m.rt)), text: what + ' ' + (so[lv] || so[0]), info: info.join(' ') };
 }
 // The rating is coloured like on a match card: bright for the more entertaining third (of leagues: the first two), grey in the middle, weak for the rest
-const portrait = (x) => x ? `<div class="char ${['t1', '', 't3'][x.lv]}"><div class="mt">${x.over}</div><div class="big2"><span class="t ${/\S{8}/.test(x.who) || x.who.length > 12 ? 'long' : ''}">${x.sign}<span>${esc(x.who)}</span></span><span class="r"><small>avg.</small>${x.avg.toFixed(1)}</span></div><h2>${esc(x.name)}</h2><p>${esc(x.text)}</p><p class="info">${esc(x.info)}</p></div>` : '';
+const portrait = (x) => x ? `<div class="char ${['t1', '', 't3'][x.lv]}"><div class="mt">${x.over}</div><div class="big2"><span class="t ${/\S{8}/.test(x.who) || x.who.length > 12 ? 'long' : ''}">${x.sign}<span>${esc(x.who)}</span></span><span class="r"><small>avg.</small><b>${x.avg.toFixed(1)}</b></span></div><h2>${esc(x.name)}</h2><p>${esc(x.text)}</p><p class="info">${esc(x.info)}</p></div>` : '';
 // The header of such a page shows the name only once the card's own has scrolled away
 const title = () => { const c = $('.char .big2'), h = $('.pg h1'); if (h) h.classList.toggle('off', !!c && c.getBoundingClientRect().bottom > $('.pg').getBoundingClientRect().bottom); };
 addEventListener('scroll', title, { passive: true });
