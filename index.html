@@ -166,7 +166,7 @@ header{display:flex;align-items:center;justify-content:space-between;padding:10p
 .tile.pr,.bx .p{--h:var(--fg);background:color-mix(in srgb,var(--h) 13%,transparent);color:var(--h)}
 .tile.pr.t1,.bx .p.t1{--h:var(--acc);background:color-mix(in srgb,var(--h) 24%,transparent)}.tile.pr.t3,.bx .p.t3{--h:var(--twi);background:color-mix(in srgb,var(--tr) 30%,transparent)}
 .sec{margin-top:30px}.pg+.wrap{padding-top:14px}.pg+.wrap>.sec:first-child{margin-top:8px}
-.box.char{padding:4px 20px 2px}.box.char>h2{color:var(--acc);font:600 28px/32px var(--cd);margin:0}.box.char>p{margin:6px 0 0;font-size:17px;line-height:24px}.box.char>p.sub{margin:10px 0 0;font-size:15px;line-height:21px}.char+.two{margin-top:18px!important}
+.char{margin:0 0 4px;padding:16px 18px 18px;border-radius:20px;--c:var(--line2);--k:var(--fg);background:var(--c);color:var(--k);box-shadow:0 6px 22px rgba(0,0,0,.35)}.char.t1{--c:var(--acc);--k:var(--ink)}.char.t3{--c:var(--lo);--k:var(--tri)}.char h2{font:700 34px/36px var(--cd)}.char p{margin-top:8px;font-size:17px;line-height:24px;font-weight:500}.char .info{margin-top:12px;padding-top:12px;border-top:1px solid color-mix(in srgb,var(--k) 25%,transparent);font-size:15px;line-height:21px}.char+.two{margin-top:18px!important}
 .box{display:flow-root;margin-inline:-12px;padding-inline:12px;background:var(--top);--paper:var(--top);--line:color-mix(in srgb,var(--top) 80%,#fff)}
 .box .panel{background:none}.box>:first-child:not(.panel){margin-top:16px}.box>:last-child:not(.panel):not(.rd){margin-bottom:18px}.box .empty{background:none;padding:0 8px}.box>.none{padding:0 8px;color:var(--mut)}
 .sec .teams button:not(.add){--paper:color-mix(in srgb,var(--top) 86%,#fff);background:var(--paper)}
@@ -634,7 +634,7 @@ function character(n) {
     run: ['On a run', `${t.run} good matches in a row, and counting.`, ['They’ve been good to watch all season, so don’t miss the next one.', 'Catch up on the last ones and keep an eye on the next.', 'Quite a change after a dull start, so keep an eye on the next one.']],
     all: ['The all-rounder', 'Nothing really stands out: not the goals, not the drama, not the venue.', ['They’re simply good at a bit of everything.', 'Some fine evenings, some forgettable ones, so let the rating decide.', 'Let the rating decide, and don’t expect too much.']] };
   const [name, what, so] = W[t.run >= 3 ? 'run' : t.k === 'all' ? 'all' : t.k + (S.Z[t.k](t) > 0 ? '+' : '-')], b = bestOf(t.ms);
-  return { name, text: what + ' ' + (so[lv] || so[0]), info: `With an average rating of ${one1(t.avg)}, they’re ${nth(rk)} of ${S.L.length} teams in the six leagues. Their best league match so far: ${vs(b)} on ${short(b.d)}, rated ${one1(b.rt)}.` };
+  return { name, lv, text: what + ' ' + (so[lv] || so[0]), info: `With an average rating of ${one1(t.avg)}, they’re ${nth(rk)} of ${S.L.length} teams in the six leagues. Their best league match so far: ${vs(b)} on ${short(b.d)}, rated ${one1(b.rt)}.` };
 }
 function leagueCharacter(c) {
   const S = stats();
@@ -668,9 +668,10 @@ function leagueCharacter(c) {
   info.push(`${pct(x.good)} of the matches are good, ${rk === 1 ? 'more than in any other competition' : rk === X.length ? 'fewer than in any other competition' : `${nth(rk)} of the ${X.length} competitions`}.`);
   if (tm) info.push(`Most entertaining team: ${nm(tm.n)}, with an average rating of ${one1(tm.s / tm.ms.length)}.`);
   info.push(`Best match so far: ${vs(b)} on ${short(b.d)}, rated ${one1(b.rt)}.`);
-  return { name, text: what + ' ' + (so[lv] || so[0]), info: info.join(' ') };
+  return { name, lv, text: what + ' ' + (so[lv] || so[0]), info: info.join(' ') };
 }
-const portrait = (x) => x ? `<div class="box char"><h2>${esc(x.name)}</h2><p>${esc(x.text)}</p><p class="sub">${esc(x.info)}</p></div>` : '';
+// Coloured like a match card: bright for the more entertaining third (of leagues: the first two), grey in the middle, weak for the rest
+const portrait = (x) => x ? `<div class="char ${['t1', '', 't3'][x.lv]}"><h2>${esc(x.name)}</h2><p>${esc(x.text)}</p><p class="info">${esc(x.info)}</p></div>` : '';
 function facts() {
   const S = stats(), L = S.L, F = [], add = (ok, t) => { if (ok) F.push(t()); }, top = (k, dir = 1) => L.slice().sort((a, b) => dir * (b[k] - a[k]))[0], n = (t) => nm(t.n);
   if (L.length < 20) return F;
