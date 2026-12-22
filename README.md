@@ -4,13 +4,13 @@ Spoiler-free watchability ratings (0–10) for matches in the Super League, Prem
 
 The app is a single page (`index.html`) that reads two data files. GitHub Pages publishes it as is; there is nothing to build.
 
-Current version: **v1.0** (3 Dec 2026). How the app was built, version by version: [CHANGELOG.md](CHANGELOG.md).
+Current version: **v2.0** (22 Dec 2026), a new app on the same data. The last v1 is commit `102eef8`. How the app was built, version by version: [CHANGELOG.md](CHANGELOG.md).
 
 ## Files
 
 | File | What it is |
 |---|---|
-| `index.html` | The app: Highlights (the tab it opens on: the five best matches of the last seven days, or of the next seven days by predicted rating), Matches (one day at a time, opening on today, split by league; ‹ › and the calendar move between days; a league pill filters them), Season (a card per league: Overview, Matches, Table), Favourites (stored on the phone) and Options (colour schemes); the bell shows the last daily update |
+| `index.html` | The app: Watch (the tab it opens on: the good matches of the last seven days, best first, and the three most promising of the next seven), Leagues (the last seven days as one coloured box per match; each league has its own page, and so does each team) and Mine (saved matches, own teams, watched matches; stored on the phone); Options (colours, badges) and the daily updates (bell) are on Watch. A match opens in place as a card, one at a time. `DERBIES` in it is also read by `scripts/daily.py` |
 | `data/matches.json` | Every match with its rating, breakdown and (from 23 Nov 2026) per-team figures `x`: `{ "season", "updated", "matches": [ ... ] }` |
 | `data/fixtures.json` | Upcoming fixtures per league for at least the next seven days, used for the predictions: `{ "<league>": { "c", "r", "matches": [ { "h", "a", "d", "t", "r", "id"?, "pv"? } ] } }`; a fixture is matched to a stored match by its id, which the app builds from the date and teams in the same format as a match id (`"2026-12-06_sl_lausanne-sion"`) unless the fixture carries its own `id`, so the same pairing can come round again later in the season; a fixture's own `r` is its round, so a league can have two rounds in one week (the league's `r` applies to fixtures without one); `t` is the kickoff time in Swiss time (`"18:00"`), left out while not known (the app then shows "n/a"); `pv` (optional) is the spoiler-free preview shown in the window of a match still to come |
 | `data/runs.json` | Log of the daily update runs (start, end, ok, matches added per league), shown under the bell: `{ "runs": [ { "d", "start", "end", "ok", "added", "note", "skipped" } ] }`; `skipped: true` marks a day with nothing scheduled, where the update stopped before any research |
@@ -32,7 +32,7 @@ League codes: `sl` Super League, `pl` Premier League, `ll` La Liga, `sa` Serie A
 
 ## Daily update
 
-Each morning the scheduled task first checks whether any of the leagues had a match scheduled yesterday; if not, it only logs a skipped run. Otherwise it adds yesterday's matches to `data/matches.json` (and keeps `data/fixtures.json` filled with every league's fixtures for at least the next seven days, rounds included) and commits the data files. Spoiler-free texts are written only for the top five on Highlights and for the favourites (`FAVOURITES` in `scripts/daily.py`): a summary for played matches, a preview for upcoming ones once the earlier rounds are finished. A preview never mentions recent results. GitHub Pages republishes within a minute or two, and the app picks up the new data the next time it is opened.
+Each morning the scheduled task first checks whether any of the leagues had a match scheduled yesterday; if not, it only logs a skipped run. Otherwise it adds yesterday's matches to `data/matches.json` (and keeps `data/fixtures.json` filled with every league's fixtures for at least the next seven days, rounds included) and commits the data files. Spoiler-free texts are written only for the five best matches of the last (or next) seven days and for the favourites (`FAVOURITES` in `scripts/daily.py`): a summary for played matches, a preview for upcoming ones once the earlier rounds are finished. A preview never mentions recent results. GitHub Pages republishes within a minute or two, and the app picks up the new data the next time it is opened.
 
 ## Preview locally
 

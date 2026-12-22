@@ -6,6 +6,20 @@ This file records how the app was built: one entry per day, newest first, with t
 
 ---
 
+## 22 December 2026: v2.0
+
+A new app on the same data; the daily task and the rating model are unchanged.
+
+- **Three tabs:** Watch (best of the last seven days, coming up), Leagues (a box per match, a page per league and team) and Mine (saved, own teams, watched). They replace Highlights, Matches, Season and Favourites; the calendar and the real league tables are gone.
+- **Match card:** a match opens in place as one big card and the page moves so that it's fully visible. "I've watched it", the score and the breakdown sit behind the three dots.
+- **Good and weak matches** stand out equally; everything in between is grey.
+- **Colours:** Kick-off (default), Floodlights, Golden boot, Sunday league and Away kit; Boxing Day still comes on by itself from 24 to 26 December.
+- **Badges and flags** are pentagons, tilted like the logo.
+- **Bell:** opens the log of the daily updates.
+- **Taken over from v1:** favourite teams and, where it still exists, the chosen colour scheme.
+
+---
+
 ## 21 December 2026
 
 - **Previews:** the window of a match still to come can show a short spoiler-free preview above the prediction. The daily task writes it once the earlier rounds are finished, from the table and the ratings so far; it never mentions recent results.
