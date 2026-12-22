@@ -20,7 +20,7 @@ A new app on the same data; the daily task and the rating model are unchanged.
 - **Backup:** Options can save and load what the phone remembers (teams, saved and watched matches, colours).
 - **Previews** follow the new texts and end with a plan: keep the evening free, wait for the rating, or no need to plan around it.
 - **Font** is part of the app now, no longer loaded from Google. The older badge shapes are gone.
-- **Did you know?** One fact a day at the bottom of Watch, and a character for each team on its page, both computed from the ratings.
+- **Did you know?** One fact a day at the bottom of Watch, and a portrait (nickname and description) of each team and league on its page, both computed from the ratings.
 - **Bell:** opens the log of the daily updates.
 - **Logo and app icon:** the same rounded pentagon as the badges and flags; the app icon is grey on dark instead of green.
 - **Start screen:** the pentagon starts grey, takes the theme's colour in front of the club badges and grows into the first match card (2.5 s; a tap skips it).

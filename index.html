@@ -61,7 +61,7 @@ nav [aria-current]{color:var(--ui)}
 .seg [aria-pressed=true]{background:var(--fg);color:var(--bg);border-color:var(--fg)}
 .ic{width:44px;height:44px;display:grid;place-items:center;color:var(--mut);position:relative}
 .empty{background:var(--top);border-radius:16px;padding:18px;color:var(--mut)}
-.fact{padding:0 8px;font-size:17px;line-height:24px}.char{padding:0 8px 16px;color:var(--mut)}.char b{display:block;color:var(--acc);font:600 24px/28px var(--cd)}
+.fact{padding:0 8px;font-size:17px;line-height:24px}
 .empty b{display:block;color:var(--fg);font-size:17px;font-weight:600;margin-bottom:4px}
 /* The strip behind the phone's status bar */
 body::before{content:'';position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:5;background:var(--bg)}
@@ -166,6 +166,7 @@ header{display:flex;align-items:center;justify-content:space-between;padding:10p
 .tile.pr,.bx .p{--h:var(--fg);background:color-mix(in srgb,var(--h) 13%,transparent);color:var(--h)}
 .tile.pr.t1,.bx .p.t1{--h:var(--acc);background:color-mix(in srgb,var(--h) 24%,transparent)}.tile.pr.t3,.bx .p.t3{--h:var(--twi);background:color-mix(in srgb,var(--tr) 30%,transparent)}
 .sec{margin-top:30px}.pg+.wrap{padding-top:14px}.pg+.wrap>.sec:first-child{margin-top:8px}
+.box.char{padding:4px 20px 2px}.box.char>h2{color:var(--acc);font:600 28px/32px var(--cd);margin:0}.box.char>p{margin:6px 0 0;font-size:17px;line-height:24px}.box.char>p.sub{margin:10px 0 0;font-size:15px;line-height:21px}.char+.two{margin-top:18px!important}
 .box{display:flow-root;margin-inline:-12px;padding-inline:12px;background:var(--top);--paper:var(--top);--line:color-mix(in srgb,var(--top) 80%,#fff)}
 .box .panel{background:none}.box>:first-child:not(.panel){margin-top:16px}.box>:last-child:not(.panel):not(.rd){margin-bottom:18px}.box .empty{background:none;padding:0 8px}.box>.none{padding:0 8px;color:var(--mut)}
 .sec .teams button:not(.add){--paper:color-mix(in srgb,var(--top) 86%,#fff);background:var(--paper)}
@@ -536,7 +537,7 @@ function chart(all) {
 function leaguePage() {
   const c = page.c, all = rated.filter((m) => m.c === c), t = today(), now = week7(c), next = open.filter((m) => m.c === c && m.d >= t && m.d <= plus(t, 6)).sort(best), top5 = all.slice().sort(byRt), tm = teamStats(all), nB = page.best || 5;
   const list = (ctx, ms) => ms.map((m) => item(ctx, m, { meta: when(m) })).join(''), good7 = (ms) => ms.filter(good).length + ' of ' + ms.length + ' good';
-  return top(`<span style="display:flex;align-items:center;gap:12px">${FLAG[c]}${C[c]}</span>`) + `<div class="wrap">`
+  return top(`<span style="display:flex;align-items:center;gap:12px">${FLAG[c]}${C[c]}</span>`) + `<div class="wrap">` + portrait(leagueCharacter(c))
   + sec('Last 7 days', now.length ? good7(now) : 'No matches', now.length ? panel(list('l', now)) : '')
   + sec('Next 7 days', next.length ? 'Predicted ratings' : 'No matches', next.length ? panel(list('n', next)) : '')
   + sec('Good matches per round', 'Tap a round to see its matches', chart(all))
@@ -566,7 +567,7 @@ const top = (t) => `<div class="pg"><button class="ic" data-a="back" aria-label=
 function teamPage() {
   const n = page.n, mineT = (m) => m.h === n || m.a === n, cs = [...new Set(rated.concat(open).filter(mineT).map((m) => m.c))].sort((a, b) => (a === 'cl') - (b === 'cl'));
   const c = cs.includes(page.c) ? page.c : cs[0], ms = rated.filter((m) => m.c === c && mineT(m)).sort((a, b) => a.d < b.d ? 1 : -1), up = open.filter((m) => m.c === c && mineT(m));
-  return top(`<span style="display:flex;align-items:center;gap:12px">${badge(c, n, 36)}${esc(nm(n))}</span>`) + `<div class="wrap">${character(n) ? `<p class="char"><b>${esc(character(n)[0])}</b>${esc(character(n)[1])}</p>` : ''}${cs.length > 1 ? `<div class="two seg" style="margin-top:10px">${cs.map((k) => `<button data-a="tcomp" data-v="${k}" aria-pressed="${k === c}">${C[k]}</button>`).join('')}</div>` : ''}`
+  return top(`<span style="display:flex;align-items:center;gap:12px">${badge(c, n, 36)}${esc(nm(n))}</span>`) + `<div class="wrap">${portrait(character(n))}${cs.length > 1 ? `<div class="two seg" style="margin-top:10px">${cs.map((k) => `<button data-a="tcomp" data-v="${k}" aria-pressed="${k === c}">${C[k]}</button>`).join('')}</div>` : ''}`
   + `<div class="sec" style="margin-top:24px"><div class="sh"><h2>${ms.filter(good).length} of ${ms.length} good</h2><p>One square per match, newest on the right</p></div><div class="box"><div style="padding:0 8px">${dots(ms)}</div></div></div>`
   + (up.length ? sec('Upcoming', '', panel(up.map((m) => item('u', m, { meta: dayName(m.d) + (kickOf(m) ? ', ' + kickOf(m) : '') })).join(''))) : '') + sec('Played', '', panel(ms.map((m) => item('p', m, { meta: round(m) + ', ' + short(m.d) })).join(''))) + '</div>';
 }
@@ -595,21 +596,59 @@ function stats() {
   const Z = {}; ['avg', 'swing', 'home', 'goals', 'drama'].forEach((k) => { const a = avg(L.map((t) => t[k])), s = Math.sqrt(avg(L.map((t) => (t[k] - a) ** 2))) || 1; Z[k] = (t) => (t[k] - a) / s; });
   return ST = { T: new Map(L.map((t) => [t.n, t])), L, Z, dom };
 }
-// A team's character: a run at the moment, otherwise what sets it apart most
+// ---- Portraits: a nickname and a short description for each team and each league, from what sets them apart ----
+const nth = (n) => n + (n % 100 > 10 && n % 100 < 14 ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10] || 'th'), one1 = (v) => Math.abs(v).toFixed(1), pct = (v) => Math.round(100 * v) + '%';
+const bestOf = (ms) => ms.slice().sort(byRt)[0], vs = (m) => `${nm(m.h)} – ${nm(m.a)}`;
 function character(n) {
   const S = stats(), t = S.T.get(n); if (!t) return null;
-  if (t.run >= 3) return ['On a run', `${t.run} good matches in a row.`];
-  const d1 = (v) => Math.abs(v).toFixed(1), pc = Math.round(100 * t.drama), W = {
-    avg: [['The entertainers', `An average rating of ${d1(t.avg)}, one of the best around.`], ['The sleeping pill', `An average rating of ${d1(t.avg)}. Keep a coffee ready.`]],
-    swing: [['The lottery ticket', 'Great one week, dull the next. Check the rating first.'], ['The metronome', 'You know what you get: their ratings hardly move.']],
-    home: [['Better at home', `Their home matches rate ${d1(t.home)} points higher.`], ['Better on the road', `Their away matches rate ${d1(t.home)} points higher.`]],
-    goals: [['Goals included', `${d1(t.goals)} goals per match on average, both teams together.`], ['The locksmiths', `Only ${d1(t.goals)} goals per match on average, both teams together.`]],
-    drama: [['The drama department', `Red cards, penalties and the like in ${pc}% of their matches.`], ['The quiet ones', `Hardly any drama: only in ${pc}% of their matches.`]] };
-  const [k, z] = Object.keys(W).map((q) => [q, S.Z[q](t)]).sort((a, b) => Math.abs(b[1]) - Math.abs(a[1]))[0];
-  if (Math.abs(z) >= 1.15) return W[k][z > 0 ? 0 : 1];
-  if (t.dry >= 6) return ['Due a good one', `None of the last ${t.dry} matches was rated 7.0 or higher.`];
-  return ['The all-rounder', `An average rating of ${d1(t.avg)}, and a bit of everything.`];
+  const W = {
+    avg: [['The entertainers', 'Hardly anyone puts on a better show, week after week.'], ['The sleeping pill', 'Their matches rarely get the pulse up. Keep a coffee ready.']],
+    swing: [['The lottery ticket', 'Great one week, dull the next: their ratings jump up and down, so check before you watch.'], ['The metronome', 'You know what you get, because their ratings hardly move from one match to the next.']],
+    home: [['Better at home', `Something happens when their own fans are watching: home matches rate ${one1(t.home)} points higher than away matches.`], ['Better on the road', `They’re more fun as guests: away matches rate ${one1(t.home)} points higher than home matches.`]],
+    goals: [['Goals included', `Somebody always finds the net: ${one1(t.goals)} goals per match on average, both teams together.`], ['The locksmiths', `Goals are kept under lock and key: only ${one1(t.goals)} per match on average, both teams together.`]],
+    drama: [['The drama department', `There’s usually a scene: red cards, penalties and the like in ${pct(t.drama)} of their matches.`], ['The quiet ones', `No scenes, please: red cards, penalties and the like in only ${pct(t.drama)} of their matches.`]] };
+  const Z = Object.keys(W).map((k) => ({ k, z: S.Z[k](t) })).sort((a, b) => Math.abs(b.z) - Math.abs(a.z)), say = (x) => W[x.k][x.z > 0 ? 0 : 1];
+  let name, out = [], rest = Z.filter((x) => Math.abs(x.z) >= .8), info = [];
+  if (t.run >= 3) { name = 'On a run'; out.push(`${t.run} good matches in a row, and counting.`); }
+  else if (rest.length && Math.abs(rest[0].z) >= 1.15) { const f = say(rest.shift()); name = f[0]; out.push(f[1]); }
+  else if (t.dry >= 6) { name = 'Due a good one'; out.push(`None of their last ${t.dry} matches was rated 7.0 or higher. It can’t go on like this forever.`); }
+  else { name = 'The all-rounder'; out.push('A bit of everything: some fine evenings, some forgettable ones.'); }
+  rest.filter((x) => x.k !== 'avg').slice(0, 1).forEach((x) => out.push(say(x)[1]));
+  const rk = S.L.filter((x) => x.avg > t.avg).length + 1, b = bestOf(t.ms);
+  info.push(`With an average rating of ${one1(t.avg)}, they’re ${nth(rk)} of ${S.L.length} teams in the six leagues.`);
+  info.push(`Their best league match so far: ${vs(b)} on ${short(b.d)}, rated ${one1(b.rt)}.`);
+  return { name, text: out.join(' '), info: info.join(' ') };
 }
+function leagueCharacter(c) {
+  const S = stats();
+  if (!S.lg) {
+    const X = ORDER.map((k) => ({ c: k, ms: rated.filter((m) => m.c === k) })).filter((x) => x.ms.length >= 30), KS = ['good', 'goals', 'drama', 'turns', 'swing'];
+    X.forEach((x) => {
+      const a = avg(x.ms.map((m) => m.rt)); x.good = x.ms.filter(good).length / x.ms.length; x.swing = Math.sqrt(avg(x.ms.map((m) => (m.rt - a) ** 2)));
+      x.goals = avg(x.ms.map((m) => goalsOf(m.s)).filter(Boolean).map((g) => g[0] + g[1])); x.drama = x.ms.filter(hasDrama).length / x.ms.length; x.turns = x.ms.filter((m) => m.w.some((w) => /^Equalisers/.test(w[0]))).length / x.ms.length;
+    });
+    // The strongest traits are handed out first, so no two leagues get the same nickname
+    const P = KS.flatMap((k) => { const a = avg(X.map((x) => x[k])), s = Math.sqrt(avg(X.map((x) => (x[k] - a) ** 2))) || 1; return X.map((x) => ({ x, k, z: (x[k] - a) / s })); }).sort((a, b) => Math.abs(b.z) - Math.abs(a.z)), used = new Set();
+    X.forEach((x) => { x.z = P.filter((q) => q.x === x); });
+    P.forEach((q) => { const id = q.k + (q.z > 0); if (!q.x.main && !used.has(id)) { q.x.main = q; used.add(id); } });
+    S.lg = X;
+  }
+  const X = S.lg, x = X.find((q) => q.c === c); if (!x || !x.main) return null;
+  const W = {
+    good: [['The showstopper', 'If you only have time for one league, start here.'], ['The slow burner', 'Good evenings exist here, but you have to pick them carefully.']],
+    goals: [['The goal machine', `Defending is a side job here: ${one1(x.goals)} goals per match on average.`], ['The fortress', `Defenders enjoy their work here: only ${one1(x.goals)} goals per match on average.`]],
+    drama: [['The soap opera', `Somebody is always upset: red cards, penalties and the like in ${pct(x.drama)} of the matches.`], ['The gentlemen’s club', `Remarkably well-behaved: red cards, penalties and the like in only ${pct(x.drama)} of the matches.`]],
+    turns: [['The seesaw', `Nothing is settled for long: ${pct(x.turns)} of the matches change direction along the way.`], ['The one-way street', `Once a match has picked a direction, it tends to stick to it: only ${pct(x.turns)} change course.`]],
+    swing: [['The rollercoaster', 'From brilliant to dreadful within one round: no two ratings are alike, so check before you watch.'], ['The steady hand', 'Few disasters, few miracles: the ratings stay close together.']] };
+  const say = (q) => W[q.k][q.z > 0 ? 0 : 1], main = say(x.main), out = [main[1]], info = [], second = x.z.find((q) => q !== x.main && q.k !== 'good' && Math.abs(q.z) >= .7);
+  if (second) out.push(say(second)[1]);
+  const rk = X.filter((q) => q.good > x.good).length + 1, b = bestOf(x.ms), tm = teamStats(x.ms).filter((r) => r.ms.length >= 5).sort((a, d) => d.s / d.ms.length - a.s / a.ms.length)[0];
+  info.push(`${pct(x.good)} of the matches are good, ${rk === 1 ? 'more than in any other competition' : rk === X.length ? 'fewer than in any other competition' : `${nth(rk)} of the ${X.length} competitions`}.`);
+  if (tm) info.push(`Most entertaining team: ${nm(tm.n)}, with an average rating of ${one1(tm.s / tm.ms.length)}.`);
+  info.push(`Best match so far: ${vs(b)} on ${short(b.d)}, rated ${one1(b.rt)}.`);
+  return { name: main[0], text: out.join(' '), info: info.join(' ') };
+}
+const portrait = (x) => x ? `<div class="box char"><h2>${esc(x.name)}</h2><p>${esc(x.text)}</p><p class="sub">${esc(x.info)}</p></div>` : '';
 const BIG = new Set(['Real Madrid', 'Barcelona', 'Atletico Madrid', 'Bayern', 'Dortmund', 'Liverpool', 'Man City', 'Man United', 'Arsenal', 'Chelsea', 'PSG', 'Juventus', 'Inter', 'Milan']);
 function facts() {
   const S = stats(), L = S.L, F = [], add = (ok, t) => { if (ok) F.push(t()); }, top = (k, dir = 1) => L.slice().sort((a, b) => dir * (b[k] - a[k]))[0], n = (t) => nm(t.n);
