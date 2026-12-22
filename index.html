@@ -111,6 +111,7 @@ body{--paper:var(--bg)}.panel,.teams button{--paper:var(--top)}.card{--paper:var
 .row .tm{flex:none;width:44px;font-weight:600}
 .row .no{flex:none;width:22px;font:700 22px/1 var(--cd);color:var(--mut)}
 .star{display:inline-block;margin-left:6px;vertical-align:.06em}.m5{display:inline-block;flex:none}
+.new{display:inline-block;padding:0 7px;border-radius:6px;background:var(--ui);color:var(--bg);font:600 13px/18px Asap,sans-serif}.row .new{margin-right:7px}.card .new{background:var(--k);color:var(--c)}.card .mt:has(.new){padding-right:20px;gap:7px}.sub b{color:var(--ui);font-weight:600}
 .tile{flex:none;width:56px;height:38px;border-radius:10px;display:grid;place-items:center;font:700 24px/1 var(--cd);background:var(--line2);color:var(--fg)}
 .t1{background:var(--acc);color:var(--ink)}.t3,.t4{background:var(--lo);color:var(--tri)}
 .more{width:100%;min-height:46px;color:var(--mut);font-size:15px;font-weight:600;text-align:center}
@@ -475,18 +476,21 @@ let byId = new Map(), rated = [], open = [], tab = 'watch', page = null, seenAll
 // The one open card: its place on the screen (k) and what is unfolded in it
 let card = { k: null };
 
+// Added by a daily run of today: marked "New" on Watch until midnight
+const isNew = (m) => RUNS.some((r) => r.ok && Array.isArray(r.ids) && r.ids.includes(m.id) && iso(new Date(r.start)) === today());
+const newTag = (k, m) => k.startsWith('w|') && isNew(m) ? '<span class="new">New</span>' : '';
 // ---- A match: a row that opens into a big card. ctx makes the place unique (a match can be listed twice on a screen) ----
 function item(ctx, m, o = {}) {
   const k = ctx + '|' + m.id;
   if (card.k === k) return big(k, m);
   const note = [o.meta, seen(m) ? 'Watched' : me.saved.includes(m.id) ? 'Saved' : ''].filter(Boolean).join(' · ');
-  return `<button class="row ${seen(m) ? 'seen' : ''}" data-a="open" data-v="${esc(k)}" aria-expanded="false">${o.no ? `<span class="no">${o.no}</span>` : ''}${o.time ? `<span class="tm">${kickOf(m) || '–'}</span>` : ''}${o.flag ? FLAG[m.c] : ''}<span class="x"><span class="nm">${esc(nm(m.h))}${st(m.h)} – ${esc(nm(m.a))}${st(m.a)}</span>${note ? `<small>${esc(note)}</small>` : ''}</span>${tile(m)}</button>`;
+  return `<button class="row ${seen(m) ? 'seen' : ''}" data-a="open" data-v="${esc(k)}" aria-expanded="false">${o.no ? `<span class="no">${o.no}</span>` : ''}${o.time ? `<span class="tm">${kickOf(m) || '–'}</span>` : ''}${o.flag ? FLAG[m.c] : ''}<span class="x"><span class="nm">${esc(nm(m.h))}${st(m.h)} – ${esc(nm(m.a))}${st(m.a)}</span>${note ? `<small>${newTag(k, m)}${esc(note)}</small>` : ''}</span>${tile(m)}</button>`;
 }
 function big(k, m) {
   const x = me.seen[m.id], up = m.rt == null, sv = me.saved.includes(m.id), long = Math.max(nm(m.h).length, nm(m.a).length) - 1, u = link(m), id = esc(m.id), val = up ? pred(m) : m.rt;
   const text = up ? m.pv || ahead(m) : reason(m);
   const day = up ? dayName(m.d) + (kickOf(m) ? ', ' + kickOf(m) : '') : short(m.d);
-  let s = `<div class="card ${cls(m)}" data-k="${esc(k)}"><button class="top" data-a="open" data-v="${esc(k)}" aria-expanded="true"><span class="mt">${FLAG[m.c]}<span>${C[m.c]}, ${day}</span></span><span class="big2"><span class="t ${long > 9 ? 'xl' : long > 5 ? 'long' : ''}">${[m.h, m.a].map((n) => `<span>${badge(m.c, n, 40)}${esc(nm(n))}</span>`).join('')}</span><span class="r">${up ? '<small>Predicted</small>' : ''}${val == null ? '–' : val.toFixed(1)}</span></span></button>
+  let s = `<div class="card ${cls(m)}" data-k="${esc(k)}"><button class="top" data-a="open" data-v="${esc(k)}" aria-expanded="true"><span class="mt">${FLAG[m.c]}<span>${C[m.c]}, ${day}</span>${newTag(k, m)}</span><span class="big2"><span class="t ${long > 9 ? 'xl' : long > 5 ? 'long' : ''}">${[m.h, m.a].map((n) => `<span>${badge(m.c, n, 40)}${esc(nm(n))}</span>`).join('')}</span><span class="r">${up ? '<small>Predicted</small>' : ''}${val == null ? '–' : val.toFixed(1)}</span></span></button>
   ${up ? '' : `<button class="dots3" data-a="menu" aria-label="More" aria-expanded="${!!card.menu}"><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg></button>`}${card.menu ? menu(m, x) : ''}<div class="bd">`;
   s += `<p>${esc(text)} <b>${up ? plan(m) : verdict(m)}</b></p>`;
   const save = (t) => `<button class="bm" data-a="save" data-v="${id}" aria-pressed="${sv}" aria-label="${sv ? 'Saved' : 'Save for later'}">${mark}${t ? (sv ? 'Saved' : 'Save for later') : ''}</button>`;
@@ -537,7 +541,7 @@ function tenPage() {
 }
 function watch() {
   return `<header><span class="logo" style="--x:0">${LOGO}nofa scores</span><span class="ics"><button class="ic" data-a="page" data-v="log" aria-label="Daily updates${runState() === 'bad' ? ', the last one failed' : ''}"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.940 1.940 0 0 0 3.400 0"/></svg>${RUNS.length ? `<i class="dot ${runState()}"></i>` : ''}</button><button class="ic" data-a="page" data-v="opts" aria-label="Options"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 8h9M19 8h1M4 16h1M11 16h9"/><circle cx="16" cy="8" r="2.500"/><circle cx="8" cy="16" r="2.500"/></svg></button></span></header>
-  ${tenBox()}<div class="pad" style="margin:6px 0 10px"><h1 class="big">${over ? 'Best of the season' : 'Worth watching'}</h1><p class="sub">${over ? 'The best matches you haven’t watched yet' : 'The best matches of the last 7 days'}</p></div><div class="wrap stack">${week.map((m) => panel(item('w', m, { flag: true, meta: C[m.c] + ', ' + short(m.d) }))).join('') || '<div class="empty"><b>Nothing left to watch</b>You’ve seen every good match of the season.</div>'}</div>${soon().length ? `<div class="wrap">${sec('Coming up', 'The most promising of the next 7 days', panel(soon().map((m) => item('c', m, { flag: true, meta: when(m) })).join('')))}</div>` : ''}${factOfDay() ? `<div class="wrap">${sec('Did you know?', '', `<p class="fact">${esc(factOfDay())}</p>`)}</div>` : ''}`;
+  ${tenBox()}<div class="pad" style="margin:6px 0 10px"><h1 class="big">${over ? 'Best of the season' : 'Worth watching'}</h1><p class="sub">${over ? 'The best matches you haven’t watched yet' : 'The best matches of the last 7 days' + (week.some(isNew) ? `, <b>${week.filter(isNew).length} new today</b>` : '')}</p></div><div class="wrap stack">${week.map((m) => panel(item('w', m, { flag: true, meta: C[m.c] + ', ' + short(m.d) }))).join('') || '<div class="empty"><b>Nothing left to watch</b>You’ve seen every good match of the season.</div>'}</div>${soon().length ? `<div class="wrap">${sec('Coming up', 'The most promising of the next 7 days', panel(soon().map((m) => item('c', m, { flag: true, meta: when(m) })).join('')))}</div>` : ''}${factOfDay() ? `<div class="wrap">${sec('Did you know?', '', `<p class="fact">${esc(factOfDay())}</p>`)}</div>` : ''}`;
 }
 
 // ---- Leagues: one line per league with a coloured box for each match of the last 7 days, best first ----

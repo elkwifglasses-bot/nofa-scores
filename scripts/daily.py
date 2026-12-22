@@ -345,7 +345,7 @@ def cmd_log(a):
     e = [x for p in BANNED[:1] for x in re.findall(p, re.sub(r'\d{4}-\d\d-\d\d|\d+[–-]\d+ (Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)', '', a.note))]
     if e: die('the note looks as if it holds a score')
     prev = next((r['fx'] for r in R['runs'] if r.get('fx')), None)
-    o = {'d': day(-1), 'start': a.start, 'end': utc(), 'ok': not a.fail, 'added': ad, 'fx': a.fx or prev, 'note': a.note}
+    o = {'d': day(-1), 'start': a.start, 'end': utc(), 'ok': not a.fail, 'added': ad, 'ids': [i for i in st['added'] if i in by], 'fx': a.fx or prev, 'note': a.note}
     if a.skipped: o['skipped'] = True
     R['runs'] = [o] + [r for r in R['runs'] if r.get('start') != a.start][:59]; save('runs', R)
     print('Logged: added %s, fx %s' % (ad or 'none', o['fx']))

@@ -18,6 +18,7 @@ A new app on the same data; the daily task and the rating model are unchanged.
 - **Badges and flags** are pentagons, tilted like the logo.
 - **Teasers instead of reports:** the text on a played match says what kind of match it is (goals, xG, shots, drama) and leads up to the advice: full match, highlights or skip. No number of goals, single events, table positions or timing. Recent good matches have their own text, all others get one built from their figures.
 - **Winter break top ten:** from 21 December until the Super League is back, a box on Watch leads to the ten best matches up to 20 December; every watched one fills a pentagon.
+- **New today:** matches added by the day's run are marked "New" on Watch; `runs.json` now lists their ids.
 - **Backup:** Options can save and load what the phone remembers (teams, saved and watched matches, colours).
 - **Previews** follow the new texts and end with a plan: keep the evening free, wait for the rating, or no need to plan around it.
 - **Font** is part of the app now, no longer loaded from Google. The older badge shapes are gone.
