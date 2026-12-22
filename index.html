@@ -610,26 +610,31 @@ const nth = (n) => n + (n % 100 > 10 && n % 100 < 14 ? 'th' : ['th', 'st', 'nd',
 const bestOf = (ms) => ms.slice().sort(byRt)[0], vs = (m) => `${nm(m.h)} – ${nm(m.a)}`;
 function character(n) {
   const S = stats(), t = S.T.get(n); if (!t) return null;
+  // One idea per team: what sets them apart, then what that means at their level (among the better, the average or the weaker teams)
+  const rk = S.L.filter((x) => x.avg > t.avg).length + 1, lv = rk <= S.L.length / 3 ? 0 : rk <= S.L.length * 2 / 3 ? 1 : 2, g = t.ms.filter(good).length, D = 'red cards, penalties and the like', up = D[0].toUpperCase() + D.slice(1);
   const W = {
-    avg: [['The entertainers', 'Hardly anyone puts on a better show, week after week.'], ['The sleeping pill', 'Their matches rarely get the pulse up. Keep a coffee ready.']],
-    swing: [['The lottery ticket', 'Great one week, dull the next: their ratings jump up and down, so check before you watch.'], ['The metronome', 'You know what you get, because their ratings hardly move from one match to the next.']],
-    home: [['Better at home', `Something happens when their own fans are watching: home matches rate ${one1(t.home)} points higher than away matches.`], ['Better on the road', `They’re more fun as guests: away matches rate ${one1(t.home)} points higher than home matches.`]],
-    goals: [['Goals included', `Somebody always finds the net: ${one1(t.goals)} goals per match on average, both teams together.`], ['The locksmiths', `Goals are kept under lock and key: only ${one1(t.goals)} per match on average, both teams together.`]],
-    drama: [['The drama department', `There’s usually a scene: red cards, penalties and the like in ${pct(t.drama)} of their matches.`], ['The quiet ones', `No scenes, please: red cards, penalties and the like in only ${pct(t.drama)} of their matches.`]],
-    turns: [['The seesaw', `Nothing is settled for long: ${pct(t.turns)} of their matches change direction along the way.`], ['Straight ahead', `No detours: only ${pct(t.turns)} of their matches change direction along the way.`]],
-    peak: [['The one-hit wonder', `One match towers above all the others, ${one1(t.peak)} points better than their average.`], ['No fireworks', `Even their best match is only ${one1(t.peak)} points better than their average.`]],
-    form: [['On the up', `Better and better: their last six matches rate ${one1(t.form)} points higher than those before.`], ['Losing steam', `The start of the season was more fun: their last six matches rate ${one1(t.form)} points lower than those before.`]],
-    big: [['Made for big nights', `They need a big name on the other side: those matches rate ${one1(t.big)} points higher than the others.`], ['Friends of the small stage', `Best without big names: those matches rate ${one1(t.big)} points higher than the ones against Europe’s giants.`]] };
-  const Z = Object.keys(W).map((k) => ({ k, z: S.Z[k](t) })).sort((a, b) => Math.abs(b.z) - Math.abs(a.z)), say = (x) => W[x.k][x.z > 0 ? 0 : 1];
-  let name, out = [], rest = Z.filter((x) => Math.abs(x.z) >= .8), info = [];
-  if (t.run >= 3) { name = 'On a run'; out.push(`${t.run} good matches in a row, and counting.`); }
-  else if (t.k === 'all') { name = 'The all-rounder'; out.push('A bit of everything: some fine evenings, some forgettable ones.'); rest = []; }
-  else { const x = Z.find((q) => q.k === t.k), f = say(x); rest = rest.filter((q) => q !== x); name = f[0]; out.push(f[1]); }
-  rest.filter((x) => x.k !== 'avg').slice(0, 1).forEach((x) => out.push(say(x)[1]));
-  const rk = S.L.filter((x) => x.avg > t.avg).length + 1, b = bestOf(t.ms);
-  info.push(`With an average rating of ${one1(t.avg)}, they’re ${nth(rk)} of ${S.L.length} teams in the six leagues.`);
-  info.push(`Their best league match so far: ${vs(b)} on ${short(b.d)}, rated ${one1(b.rt)}.`);
-  return { name, text: out.join(' '), info: info.join(' ') };
+    'avg+': ['The entertainers', `Hardly anyone puts on a better show: ${g} of their ${t.ms.length} league matches were good.`, ['If you don’t know what to watch, start with them.']],
+    'avg-': ['The sleeping pill', g ? `Good matches are rare: only ${g} of ${t.ms.length} in the league so far.` : `None of their ${t.ms.length} league matches was good so far.`, ['Most weeks the highlights are plenty. For the full match, keep a coffee ready.']],
+    'swing+': ['The lottery ticket', 'Great one week, dull the next: few teams’ ratings jump around as much.', ['When it clicks, they’re among the best to watch, so always check the rating first.', 'Never pick them blind, always check the rating first.', 'The great ones are the exception, so always check the rating first.']],
+    'swing-': ['The metronome', 'Their ratings hardly move from one match to the next.', ['Luckily they’ve settled at a high level, so you can pick almost any match.', 'You won’t see many classics, but few disasters either.', 'Unfortunately they’ve settled at a low level, so don’t wait for the big exception.']],
+    'home+': ['Better at home', `Their home matches rate ${one1(t.home)} points higher than their away matches.`, ['They’re good to watch in general, but in front of their own fans it gets special.', 'So pick the home matches and be careful with the away trips.', 'So if you watch them at all, make it a home match.']],
+    'home-': ['Better on the road', `Their away matches rate ${one1(t.home)} points higher than their home matches.`, ['They’re good to watch in general, but as guests it gets special.', 'So follow them on the road and be careful with the home matches.', 'So if you watch them at all, catch them away from home.']],
+    'goals+': ['Goals included', `Goals are part of the deal: ${one1(t.goals)} per match on average, both teams together.`, ['That makes them one of the more entertaining teams around.', 'The matches around those goals are a mixed bag, though, so check the rating.', 'It’s less fun than it sounds: goals alone don’t make a good match.']],
+    'goals-': ['The locksmiths', `Goals are rare: only ${one1(t.goals)} per match on average, both teams together.`, ['They’re still good to watch, which is quite an achievement.', 'Bring some patience, or go straight for the highlights.', 'And there isn’t much else to make up for it.']],
+    'drama+': ['The drama department', `Something always happens: ${D} in ${pct(t.drama)} of their matches.`, ['The football around it is good as well, so it rarely gets dull.', 'That can save an evening, even when the football doesn’t.', 'The football itself is less exciting, so the highlights usually do.']],
+    'drama-': ['The quiet ones', `${up} turn up in only ${pct(t.drama)} of their matches.`, ['They don’t need them to entertain: they’re among the better teams to watch.', 'What you get is football, plain and simple.', 'A little more trouble would do them good.']],
+    'turns+': ['The seesaw', `Nothing is settled for long: ${pct(t.turns)} of their matches change direction along the way.`, ['That’s what makes them so good to watch in full.', 'That keeps even their ordinary matches interesting.', 'Sadly, that alone doesn’t make a good match.']],
+    'turns-': ['Straight ahead', `Only ${pct(t.turns)} of their matches change direction along the way.`, ['They’re good to watch anyway, just don’t wait for a twist.', 'Good for the nerves, less so for the suspense.', 'If you’re hoping for a twist, pick another team.']],
+    'peak+': ['The one-hit wonder', `One match towers above all the others: it rated ${one1(t.peak)} points better than their average.`, ['The others are fine as well, but this is the one you shouldn’t miss.', 'The others are mostly ordinary, so start with this one.', 'The others are easy to skip, so start with this one.']],
+    'peak-': ['No fireworks', `Even their best match rated only ${one1(t.peak)} points better than their average.`, ['That average is a good one, though, so you rarely go wrong.', 'Solid company, but no evening to remember yet.', 'So far there’s nothing you need to catch up on.']],
+    'form+': ['On the up', `They’re getting better: their last six matches rate ${one1(t.form)} points higher than those before.`, ['Now is a good time to watch them.', 'One to keep an eye on.', 'They started from a low level, but they’re worth a second look now.']],
+    'form-': ['Losing steam', `The fun is wearing off: their last six matches rate ${one1(t.form)} points lower than those before.`, ['Their average is still good, but the best evenings came earlier in the season.', 'If you want to catch up on something, pick one of the earlier matches.', 'For now, the highlights are enough.']],
+    'big+': ['Made for big nights', `Against Europe’s big names their matches rate ${one1(t.big)} points higher than against the others.`, ['They’re good to watch anyway, but those are the evenings to keep free.', 'So pick those and be choosy with the rest.', 'Those are the only ones to look out for.']],
+    'big-': ['Friends of the small stage', `Against Europe’s big names their matches rate ${one1(t.big)} points lower than against the others.`, ['They’re at their best when nobody is talking about the match.', 'So ignore the famous fixtures and pick the ordinary ones.', 'So a famous opponent is no reason to tune in.']],
+    run: ['On a run', `${t.run} good matches in a row, and counting.`, ['They’ve been good to watch all season, so don’t miss the next one.', 'Catch up on the last ones and keep an eye on the next.', 'Quite a change after a dull start, so keep an eye on the next one.']],
+    all: ['The all-rounder', 'Nothing really stands out: not the goals, not the drama, not the venue.', ['They’re simply good at a bit of everything.', 'Some fine evenings, some forgettable ones, so let the rating decide.', 'Let the rating decide, and don’t expect too much.']] };
+  const [name, what, so] = W[t.run >= 3 ? 'run' : t.k === 'all' ? 'all' : t.k + (S.Z[t.k](t) > 0 ? '+' : '-')], b = bestOf(t.ms);
+  return { name, text: what + ' ' + (so[lv] || so[0]), info: `With an average rating of ${one1(t.avg)}, they’re ${nth(rk)} of ${S.L.length} teams in the six leagues. Their best league match so far: ${vs(b)} on ${short(b.d)}, rated ${one1(b.rt)}.` };
 }
 function leagueCharacter(c) {
   const S = stats();
@@ -646,19 +651,24 @@ function leagueCharacter(c) {
     S.lg = X;
   }
   const X = S.lg, x = X.find((q) => q.c === c); if (!x || !x.main) return null;
+  // One idea, then what it means for a competition with many, some or few good matches
+  const rk = X.filter((q) => q.good > x.good).length + 1, lv = rk <= 2 ? 0 : rk > X.length - 2 ? 2 : 1, D = 'red cards, penalties and the like';
   const W = {
-    good: [['The showstopper', 'If you only have time for one league, start here.'], ['The slow burner', 'Good evenings exist here, but you have to pick them carefully.']],
-    goals: [['The goal machine', `Defending is a side job here: ${one1(x.goals)} goals per match on average.`], ['The fortress', `Defenders enjoy their work here: only ${one1(x.goals)} goals per match on average.`]],
-    drama: [['The soap opera', `Somebody is always upset: red cards, penalties and the like in ${pct(x.drama)} of the matches.`], ['The gentlemen’s club', `Remarkably well-behaved: red cards, penalties and the like in only ${pct(x.drama)} of the matches.`]],
-    turns: [['The seesaw', `Nothing is settled for long: ${pct(x.turns)} of the matches change direction along the way.`], ['The one-way street', `Once a match has picked a direction, it tends to stick to it: only ${pct(x.turns)} change course.`]],
-    swing: [['The rollercoaster', 'From brilliant to dreadful within one round: no two ratings are alike, so check before you watch.'], ['The steady hand', 'Few disasters, few miracles: the ratings stay close together.']] };
-  const say = (q) => W[q.k][q.z > 0 ? 0 : 1], main = say(x.main), out = [main[1]], info = [], second = x.z.find((q) => q !== x.main && q.k !== 'good' && Math.abs(q.z) >= .7);
-  if (second) out.push(say(second)[1]);
-  const rk = X.filter((q) => q.good > x.good).length + 1, b = bestOf(x.ms), tm = teamStats(x.ms).filter((r) => r.ms.length >= 5).sort((a, d) => d.s / d.ms.length - a.s / a.ms.length)[0];
+    'good+': ['The showstopper', 'A good match is never far away here.', ['If you only have time for one competition, make it this one.']],
+    'good-': ['The slow burner', 'Good evenings exist here, but you have to pick them carefully.', ['Let the ratings do the searching.']],
+    'goals+': ['The goal machine', `Defending is a side job here: ${one1(x.goals)} goals per match on average.`, ['It makes for good evenings, too.', 'Not every goal makes a good match, but it certainly helps.', 'It’s less fun than it sounds: goals alone don’t make a good match.']],
+    'goals-': ['The fortress', `Defenders enjoy their work here: only ${one1(x.goals)} goals per match on average.`, ['It’s good to watch all the same.', 'Bring some patience, or let the ratings do the searching.', 'Bring some patience, or let the ratings do the searching.']],
+    'drama+': ['The soap opera', `Somebody is always upset: ${D} in ${pct(x.drama)} of the matches.`, ['The football is good as well, so tune in.', 'Entertaining, even when the football isn’t.', 'The football itself doesn’t always keep up.']],
+    'drama-': ['The gentlemen’s club', `Everybody behaves: ${D} in only ${pct(x.drama)} of the matches.`, ['The football is good enough without it.', 'What you get is football, plain and simple.', 'A little more trouble would do it good.']],
+    'turns+': ['The seesaw', `Nothing is settled for long: ${pct(x.turns)} of the matches change direction along the way.`, ['That makes it one of the best to watch in full.', 'That keeps even ordinary matches interesting.', 'Sadly, that alone doesn’t make a good match.']],
+    'turns-': ['The one-way street', `Only ${pct(x.turns)} of the matches change direction along the way.`, ['It’s good to watch anyway, just don’t wait for a twist.', 'Good for the nerves, less so for the suspense.', 'If you’re hoping for a twist, look elsewhere.']],
+    'swing+': ['The rollercoaster', 'From brilliant to dreadful within one round: no other ratings are as far apart.', ['There are plenty of brilliant ones, so just check the rating before you pick.', 'Never pick a match blind here, always check the rating first.', 'Never pick a match blind here, always check the rating first.']],
+    'swing-': ['The steady hand', 'Few disasters, few miracles: the ratings stay closer together than anywhere else.', ['They’ve settled at a good level, so you rarely go wrong.', 'Reliable company, rarely an evening to remember.', 'The big evenings are rare, so don’t miss them when they come.']] };
+  const [name, what, so] = W[x.main.k + (x.main.z > 0 ? '+' : '-')], info = [], b = bestOf(x.ms), tm = teamStats(x.ms).filter((r) => r.ms.length >= 5).sort((a, d) => d.s / d.ms.length - a.s / a.ms.length)[0];
   info.push(`${pct(x.good)} of the matches are good, ${rk === 1 ? 'more than in any other competition' : rk === X.length ? 'fewer than in any other competition' : `${nth(rk)} of the ${X.length} competitions`}.`);
   if (tm) info.push(`Most entertaining team: ${nm(tm.n)}, with an average rating of ${one1(tm.s / tm.ms.length)}.`);
   info.push(`Best match so far: ${vs(b)} on ${short(b.d)}, rated ${one1(b.rt)}.`);
-  return { name: main[0], text: out.join(' '), info: info.join(' ') };
+  return { name, text: what + ' ' + (so[lv] || so[0]), info: info.join(' ') };
 }
 const portrait = (x) => x ? `<div class="box char"><h2>${esc(x.name)}</h2><p>${esc(x.text)}</p><p class="sub">${esc(x.info)}</p></div>` : '';
 function facts() {
