@@ -23,7 +23,7 @@
 /* Each theme sets five things: top = boxes (the background is a darker version of it), card = the open card, acc = good matches,
    lo = weak matches, ink = the numbers on both, in the dark theme's --top, ui = the selected tab. Everything else is mixed from these. */
 :root{color-scheme:dark;--cd:'Asap Condensed','Arial Narrow',sans-serif}
-[data-scheme]{--fg:#F6F3FC;--mix:#fff;--avg:var(--line2);--sh:rgba(0,0,0,.28);--bg:color-mix(in srgb,var(--top) 58%,#050614);--line:color-mix(in srgb,var(--top) 88%,var(--mix));--line2:color-mix(in srgb,var(--top) 72%,var(--mix));--mut:color-mix(in srgb,var(--top) 34%,#f4f2fb);
+[data-scheme]{--fg:#F6F3FC;--mix:#fff;--avg:color-mix(in srgb,var(--card) 80%,#fff);--sh:rgba(0,0,0,.28);--bg:color-mix(in srgb,var(--top) 58%,#050614);--line:color-mix(in srgb,var(--top) 88%,var(--mix));--line2:color-mix(in srgb,var(--top) 72%,var(--mix));--mut:color-mix(in srgb,var(--top) 34%,#f4f2fb);
 --tr:var(--lo);--ink:#fff;--tri:var(--ink);--avi:#fff;--acl:color-mix(in srgb,var(--acc) 48%,var(--mix));--tw:color-mix(in srgb,var(--lo) 36%,var(--top));--twi:color-mix(in srgb,var(--lo) 38%,var(--mix))}
 [data-scheme=kickoff]{--top:#1C1E44;--card:#31346F;--acc:#FF9FD3;--lo:#7DBBFF;--ink:#1C1E44;--ui:#E3A8FF}
 [data-scheme=aurora]{--top:#0E2A2E;--card:#18484E;--acc:#57EBAA;--lo:#FF8D81;--ink:#0E2A2E;--ui:#5CF2B0}
@@ -33,14 +33,14 @@
 [data-scheme=day]{--top:#24252D;--card:#3E404E;--acc:#BBA0FF;--lo:#F5A878;--ink:#24252D;--ui:#C3ADFF}
 /* The light version of each theme: white boxes on a tint of its colour; good and weak stay the same. Lines and tints are mixed with
    dark instead of white (--mix); --avg = the box of an average rating */
-[data-mode=light]{color-scheme:light;--top:#FFFFFF;--mix:var(--fg);--mut:color-mix(in srgb,var(--fg) 70%,var(--bg));--avg:color-mix(in srgb,var(--fg) 30%,#fff);--avi:var(--fg);--sh:color-mix(in srgb,var(--fg) 16%,transparent)}
+[data-mode=light]{color-scheme:light;--top:#FFFFFF;--mix:var(--fg);--mut:color-mix(in srgb,var(--fg) 70%,var(--bg));--avg:color-mix(in srgb,var(--card) 80%,var(--fg));--avi:var(--fg);--sh:color-mix(in srgb,var(--fg) 16%,transparent)}
 [data-mode=light][data-scheme=kickoff]{--bg:#EFEDF8;--card:#DFDBF3;--fg:#1D1A36;--ui:#B2387B}
 [data-mode=light][data-scheme=aurora]{--bg:#E8F2ED;--card:#CFE6DC;--fg:#10281F;--ui:#0E7855}
 [data-mode=light][data-scheme=gold]{--bg:#F7F0E6;--card:#F8E6BF;--fg:#2B1E10;--ui:#875D00}
 [data-mode=light][data-scheme=dawn]{--bg:#F7ECEF;--card:#F0D8DF;--fg:#2F1722;--ui:#A8431D}
 [data-mode=light][data-scheme=away]{--bg:#E7F0F9;--card:#CCE0F4;--fg:#0E2238;--ui:#1C69B0}
 [data-mode=light][data-scheme=day]{--bg:#EEEFF2;--card:#DDDFE7;--fg:#1B1D28;--ui:#6540C4}
-html[data-mode=light] .teams button:not(.add){background:var(--card);--paper:var(--card)}html[data-mode=light] .flag-p{filter:drop-shadow(0 0 .7px rgba(20,28,50,.75))}html[data-mode=light] .cmp:not(.on) .flag{filter:grayscale(1) drop-shadow(0 0 .7px rgba(20,28,50,.75))}
+html[data-mode=light] .flag-p{filter:drop-shadow(0 0 .7px rgba(20,28,50,.75))}html[data-mode=light] .cmp:not(.on) .flag{filter:grayscale(1) drop-shadow(0 0 .7px rgba(20,28,50,.75))}
 /* Boxing Day: 24 to 26 December only, comes on by itself */
 [data-scheme=xmas]{--top:#10291D;--card:#1E4B35;--acc:#FF8492;--lo:#9CC3FF;--ink:#10291D;--ui:#F2CF7A}
 *{box-sizing:border-box;min-width:0}
@@ -115,7 +115,7 @@ body{--paper:var(--bg)}.panel,.teams button{--paper:var(--top)}.card{--paper:var
 /* Lists: one panel per league or topic, matches as rows, one open card at a time */
 .panel{display:flow-root;margin-inline:-12px;background:var(--top);--line:color-mix(in srgb,var(--top) 80%,var(--mix))}
 .panel+.panel{margin-top:8px}
-.lh{display:flex;align-items:center;gap:10px;min-height:44px;padding:0 20px;background:color-mix(in srgb,var(--top) 86%,var(--mix));font-weight:600}
+.lh{display:flex;align-items:center;gap:10px;min-height:44px;padding:0 20px;background:color-mix(in srgb,var(--card) 60%,var(--top));font-weight:600}
 .lh span:last-child{margin-left:auto;font-weight:400;font-size:15px;color:var(--mut)}
 .row{display:flex;align-items:center;gap:12px;width:100%;min-height:72px;padding:11px 20px;border-top:1px solid var(--line)}
 .panel>.row:first-child,.lh+.row,.card+.row{border-top:0}
@@ -140,7 +140,7 @@ body{--paper:var(--bg)}.panel,.teams button{--paper:var(--top)}.card{--paper:var
 .card .r{flex:none;align-self:center}
 /* The rating's box: like the small ones in the lists, filled when rated, only tinted when predicted */
 .card .r b,.char .r b{display:grid;place-items:center;min-width:98px;height:76px;padding:0 10px;border-radius:16px;font:700 58px/1 var(--cd);background:var(--avg);color:var(--avi)}
-.card.t1 .r b,.char.t1 .r b{background:var(--acc);color:var(--ink)}.card.t3 .r b,.card.t4 .r b,.char.t3 .r b{background:var(--lo);color:var(--tri)}.card.up .r b{background:color-mix(in srgb,var(--fg) 16%,transparent);color:var(--fg)}.card.up.t1 .r b{background:color-mix(in srgb,var(--acl) 20%,transparent);color:var(--acl)}.card.up .r small{display:block;margin-bottom:4px;font:600 17px/20px Asap,sans-serif;text-align:center}.card .r small{color:var(--fg)}
+.card.t1 .r b,.char.t1 .r b{background:var(--acc);color:var(--ink)}.card.t3 .r b,.card.t4 .r b,.char.t3 .r b{background:var(--lo);color:var(--tri)}.card.up .r b{background:color-mix(in srgb,var(--avg) 60%,transparent);color:var(--fg)}.card.up.t1 .r b{background:color-mix(in srgb,var(--acl) 20%,transparent);color:var(--acl)}.card.up .r small{display:block;margin-bottom:4px;font:600 17px/20px Asap,sans-serif;text-align:center}.card .r small{color:var(--fg)}
 @media (max-width:380px){.card .r b,.char .r b{min-width:84px;height:68px;padding:0 8px;font-size:50px}.card .t.long{font-size:32px}.card .t.xl{font-size:28px}.card .t>span{gap:8px}}
 .card .bd{padding:0 18px 16px}
 .card p{font-size:17px;line-height:24px;font-weight:500;margin-bottom:14px}.card p b{font-weight:600}
@@ -172,7 +172,7 @@ body{--paper:var(--bg)}.panel,.teams button{--paper:var(--top)}.card{--paper:var
 #bar:not([hidden])+#app{padding-top:0;min-height:calc(100vh - 63px - env(safe-area-inset-top,0px))}
 .logo{display:flex;align-items:center;gap:10px;font-size:17px;font-weight:600}
 .wrap{padding-inline:12px}
-.ten{display:flex;gap:7px;margin-top:14px}.ten svg{flex:1;min-width:0;max-width:27px;fill:var(--line2);transition:fill .3s}.ten .on{fill:var(--acc)}
+.ten{display:flex;gap:7px;margin-top:14px}.ten svg{flex:1;min-width:0;max-width:27px;fill:var(--avg);transition:fill .3s}.ten .on{fill:var(--acc)}
 .tenbox{margin-bottom:4px}.tenbox button{display:block;width:100%;padding:18px 20px 20px}.tenbox .a{display:flex;align-items:center;gap:9px}.tenbox .nm{font:600 24px/28px var(--cd)}.tenbox .cnt{margin-left:auto;white-space:nowrap;font-size:15px;color:var(--mut)}.tenbox .cnt b{color:var(--fg);font-weight:600}.tenbox .a svg{flex:none;color:var(--mut)}
 .tenhead{padding:0 8px 20px;color:var(--mut)}.tenhead .ten+p{margin-top:12px}.tenhead b{color:var(--fg);font-weight:600}
 .lgr{display:block;width:100%;padding:13px 20px 16px}
@@ -183,7 +183,7 @@ body{--paper:var(--bg)}.panel,.teams button{--paper:var(--top)}.card{--paper:var
 .bx .t1{background:var(--acc)}.bx .t3,.bx .t4{background:var(--lo)}
 .lgr.off{opacity:.55}.lgr.off .a{margin:0}
 .sh .bx{margin-top:12px}.rd{margin:14px -12px 0}.rd .panel{margin-inline:0}
-.tile.pr,.bx .p{--h:var(--fg);background:color-mix(in srgb,var(--h) 13%,transparent);color:var(--h)}
+.tile.pr,.bx .p{--h:var(--fg);background:color-mix(in srgb,var(--avg) 45%,transparent);color:var(--h)}
 .tile.pr.t1,.bx .p.t1{--h:var(--acl);background:color-mix(in srgb,var(--h) 24%,transparent)}.tile.pr.t3,.bx .p.t3{--h:var(--twi);background:color-mix(in srgb,var(--tr) 30%,transparent)}
 .sec{margin-top:30px}.pg+.wrap{padding-top:14px}.pg+.wrap>.sec:first-child{margin-top:8px}
 .char{margin:0 0 4px;padding:16px 18px 18px;border-radius:20px;--c:var(--card);--k:var(--fg);--paper:var(--c);background:var(--c);color:var(--k);box-shadow:0 6px 22px var(--sh)}
@@ -195,12 +195,12 @@ body{--paper:var(--bg)}.panel,.teams button{--paper:var(--top)}.card{--paper:var
 .char+.two{margin-top:18px!important}
 .box{display:flow-root;margin-inline:-12px;padding-inline:12px;background:var(--top);--paper:var(--top);--line:color-mix(in srgb,var(--top) 80%,var(--mix))}
 .box .panel{background:none}.box>:first-child:not(.panel){margin-top:16px}.box>:last-child:not(.panel):not(.rd){margin-bottom:18px}.box .empty{background:none;padding:0 8px}.box>.none{padding:0 8px;color:var(--mut)}
-.sec .teams button:not(.add){--paper:color-mix(in srgb,var(--top) 86%,var(--mix));background:var(--paper)}
+.sec .teams button:not(.add){--paper:var(--card);background:var(--card)}
 .sh{padding:0 8px 10px}.sh h2,h1.big{font:600 28px/32px var(--cd)}.sh p{color:var(--mut);font-size:15px}
 .tr{display:block;width:100%;padding:15px 20px;border-top:1px solid var(--line)}.tr:first-child{border-top:0}
 .tr .a{display:flex;align-items:center;gap:10px;margin-bottom:9px}.tr .nm{font:600 22px/25px var(--cd)}
 .tr .cnt{margin-left:auto;white-space:nowrap;color:var(--mut);font-size:15px}.tr .cnt b{color:var(--fg);font-weight:600}
-.dots{display:flex;gap:3px;flex-wrap:wrap}.dots i{width:13px;height:13px;border-radius:3px;background:color-mix(in srgb,var(--top) 78%,var(--mix))}.dots .g{background:var(--acc)}.dots .b{background:var(--lo)}
+.dots{display:flex;gap:3px;flex-wrap:wrap}.dots i{width:13px;height:13px;border-radius:3px;background:var(--avg)}.dots .g{background:var(--acc)}.dots .b{background:var(--lo)}
 .all{display:grid;grid-template-columns:repeat(20,minmax(0,1fr));gap:3px;padding:0 8px}.all i{aspect-ratio:1;border-radius:4px}.key{display:flex;justify-content:space-between;margin:6px -2px -8px}.seg.key button{border:0;padding:0 10px;color:var(--mut)}.key b{color:var(--fg)}.seg.key [aria-pressed=true]{background:var(--card);color:var(--fg)}.key button{display:flex;align-items:center;justify-content:center;gap:7px;font-size:15px;font-weight:400;white-space:nowrap}.key b{font-weight:600}.key i{flex:none;width:14px;height:14px;border-radius:4px}.key :disabled{opacity:.45;cursor:default}
 .all i,.key i{background:var(--avg)}.all .g,.key .g{background:var(--acc)}.all .b,.key .b{background:var(--lo)}
 .chart{--g:color-mix(in srgb,var(--top) 86%,var(--mix));margin:0 8px;padding-top:3px;overflow-x:auto;scrollbar-width:none;background:linear-gradient(var(--g),var(--g)) 0 100%/100% 0 no-repeat,repeating-linear-gradient(to top,transparent 0 21px,var(--g) 21px 22px,transparent 22px 40px)}.chart::-webkit-scrollbar{display:none}
@@ -209,7 +209,7 @@ body{--paper:var(--bg)}.panel,.teams button{--paper:var(--top)}.card{--paper:var
 .chart i{display:block;width:36px;height:36px;border-radius:7px;background:var(--acc)}
 .chart button span{min-height:20px}.chart [aria-pressed=true]{color:var(--fg)}.chart [aria-pressed=true] i{background:var(--fg)}
 .cmp{display:grid;grid-template-columns:32px 144px minmax(0,1fr) 44px;gap:10px;align-items:center;width:100%;min-height:46px;padding:0 8px;font-weight:500}
-.cmp{color:var(--mut)}.cmp i{display:block;height:16px;border-radius:4px;background:var(--line2)}.cmp.on{color:var(--fg);font-weight:600;cursor:default}.cmp.on i{background:var(--acc)}.cmp:not(.on) .flag{filter:grayscale(1) brightness(.95);opacity:.6}.cmp>span{white-space:nowrap}.cmp b{font:700 22px/1 var(--cd);text-align:right}
+.cmp{color:var(--mut)}.cmp i{display:block;height:16px;border-radius:4px;background:var(--avg)}.cmp.on{color:var(--fg);font-weight:600;cursor:default}.cmp.on i{background:var(--acc)}.cmp:not(.on) .flag{filter:grayscale(1) brightness(.95);opacity:.6}.cmp>span{white-space:nowrap}.cmp b{font:700 22px/1 var(--cd);text-align:right}
 .teams{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .teams button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:104px;border-radius:14px;background:var(--top);font:600 22px/24px var(--cd);text-align:center;padding:6px}
 .teams .add{background:none;border:1px dashed var(--mut);font:600 16px Asap,sans-serif;color:var(--mut)}
@@ -223,7 +223,7 @@ body{--paper:var(--bg)}.panel,.teams button{--paper:var(--top)}.card{--paper:var
 .cols i{display:grid;place-items:center;width:62px;height:62px;border-radius:50%;background:var(--acc)}
 .cols [aria-pressed=true] i{box-shadow:0 0 0 4px var(--gap),0 0 0 7px var(--lbl)}.cols svg{width:26px;height:26px;padding:5px;border-radius:50%;background:#fff;color:#171B2D}
 .taste{padding:0 8px}.taste p{font-size:17px;line-height:24px}.taste .sub{font-size:15px}.taste+.panel{margin-top:14px}
-.sw{flex:none;width:52px;height:32px;border-radius:16px;background:var(--line2);transition:background-color .2s}.sw::after{content:'';display:block;width:24px;height:24px;margin:4px;border-radius:50%;background:#fff;transition:transform .2s}[aria-checked=true] .sw{background:var(--acc)}[aria-checked=true] .sw::after{transform:translateX(20px);background:var(--ink)}
+.sw{flex:none;width:52px;height:32px;border-radius:16px;background:var(--avg);transition:background-color .2s}.sw::after{content:'';display:block;width:24px;height:24px;margin:4px;border-radius:50%;background:#fff;transition:transform .2s}[aria-checked=true] .sw{background:var(--acc)}[aria-checked=true] .sw::after{transform:translateX(20px);background:var(--ink)}
 /* A popup with a choice */
 dialog{width:min(340px,calc(100vw - 48px));padding:0;border:0;border-radius:26px;background:var(--top);color:var(--fg);box-shadow:0 18px 60px rgba(0,0,0,.45)}dialog::backdrop{background:rgba(0,0,0,.55)}
 dialog[open]{animation:ask .2s cubic-bezier(.2,.7,.2,1)}@keyframes ask{from{opacity:0;transform:scale(.95)}}
@@ -675,7 +675,7 @@ function tasteText() {
 }
 function tasteSec() {
   const n = verdicts().length;
-  if (n < NEED || !TASTE && !(TASTE = learn())) return sec('My taste', '', `<div class="taste"><p>Say whether a rating was fair after you’ve watched a match. After ${NEED} verdicts, the app knows your taste and can adjust the ratings to it.</p><div class="split"><i style="flex:${n};background:var(--acc)"></i><i style="flex:${NEED - n};background:var(--line2)"></i></div><p class="sub">${n} of ${NEED} verdicts</p></div>`);
+  if (n < NEED || !TASTE && !(TASTE = learn())) return sec('My taste', '', `<div class="taste"><p>Say whether a rating was fair after you’ve watched a match. After ${NEED} verdicts, the app knows your taste and can adjust the ratings to it.</p><div class="split"><i style="flex:${n};background:var(--acc)"></i><i style="flex:${NEED - n};background:var(--avg)"></i></div><p class="sub">${n} of ${NEED} verdicts</p></div>`);
   return sec('My taste', `Based on ${n} verdicts`, `<div class="taste"><p>${tasteText()}</p></div>` + panel(`<button class="row" role="switch" data-a="taste" aria-checked="${!!me.taste}"><span class="x" style="font-weight:600">Adjust ratings to my taste<small>By ${MAXT.toFixed(1)} points at most</small></span><span class="sw" aria-hidden="true"></span></button>`));
 }
 // ---- Mine ----
