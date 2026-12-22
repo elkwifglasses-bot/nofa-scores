@@ -38,11 +38,12 @@ BANNED = [r'\d\s*[–-]\s*\d', r'\b(won(?!.t\b)|wins?|winners?|winning|victor\w*
     r'comebacks?|upset|rout|hat-trick|scorers?|scored|scores?|scoring|goalless|scoreless|penalt\w*|spot-kicks?|thriller|late|last-gasp|one-sided)\b',
     r'\b(took|takes|taking|in) the lead\b', r'\bled\b', r'\b(no|one|two|three|four|five|six|seven|eight|nine|\d+) goals?\b', r'\bgoal-?fest\b']
 BANNED_PV = [r'\b(streaks?|unbeaten|winless|in form|out of form|in a row|recent\w*|last (week|time|match|game|round)|injur\w*|suspen\w*|predict\w*)\b']
-# A teaser sells the mood and keeps everything else to itself: no events, no figures, no table, no hint at when something happens
+# A teaser says what kind of match it is (goals, expected goals, shots, drama as a whole) and never names a single event, the table,
+# the number of goals or when something happens
 BANNED_SUM = [r'\b(red|yellow|second) cards?\b', r'\b(cards?|sent off|sending[- ]off|dismiss\w*|ten men|10 men|var|video|referee\w*|offside|disallowed|overturned|'
-    r'own goal|expected|xg|chances?|shots?|saves?|crossbar|woodwork)\b', r'\b(first|second|opening|closing|final) (half|minutes?|quarter|stages|whistle)\b',
+    r'own goal|crossbar|woodwork)\b', r'\b(first|second|opening|closing|final) (half|minutes?|quarter|stages|whistle)\b',
     r'\b(half-?time|the break|stoppage|injury time|added time|dying|until the end|last minute|surpris\w*|shock\w*|underdogs?|giant-?kill\w*)\b',
-    r'-placed\b', r'\b(top|bottom) (of|half|three|four|five)\b', r'\bleaders?\b', r'(?<!Ligue )\d']
+    r'-placed\b', r'\b(top|bottom) (of|half|three|four|five)\b', r'\bleaders?\b']
 ORD = {w: i + 1 for i, w in enumerate('first second third fourth fifth sixth seventh eighth ninth tenth eleventh twelfth thirteenth fourteenth '
     'fifteenth sixteenth seventeenth eighteenth nineteenth twentieth'.split())}
 
@@ -159,13 +160,14 @@ def cmd_add(a):
 
 
 def facts(m):
-    """What a teaser may lean on: the occasion and the feel of the match, no events and no figures (so that none slip into the text)."""
+    """What a teaser may use, plus the advice it has to lead to (as in verdict in index.html)."""
     h, w = (m.get('x') or {}).get('h') or {}, (m.get('x') or {}).get('a') or {}
-    tot = lambda k: (h.get(k) or 0) + (w.get(k) or 0)
-    feel = [n for n, ok in (('open', tot('xg') >= 3.2), ('restless', bool(h.get('rc') or w.get('rc')) or tot('dis') + tot('var') >= 2),
-        ('sleepy', bool(tot('xg')) and tot('xg') < 1.8)) if ok]
+    tot = lambda k: None if h.get(k) is None or w.get(k) is None else round(h[k] + w[k], 1)
+    n, d = sum(goals(m['s'])), len((h.get('rc') or []) + (w.get('rc') or [])) + sum((s.get(k) or 0) for s in (h, w) for k in ('ps', 'pm', 'dis', 'var'))
     return {'id': m['id'], 'home': m['h'], 'away': m['a'], 'day': dt.date.fromisoformat(m['d']).strftime('%A'), 'rating': m['rt'],
-        'derby': bool((m.get('x') or {}).get('derby')), 'feel': feel}
+        'derby': bool((m.get('x') or {}).get('derby')), 'expected_goals_total': tot('xg'), 'shots_total': tot('sh'),
+        'goals': 'few' if n < 2 else 'some' if n < 4 else 'many', 'drama': 'none' if not d else 'a little' if d == 1 else 'a lot',
+        'advice': 'full match' if m['rt'] >= 8 else 'highlights are enough' if m['rt'] >= 7 else 'highlights at most' if m['rt'] >= 4.5 else 'skip'}
 
 
 def fav(m): return bool({m['h'], m['a']} & FAVOURITES)
@@ -177,7 +179,7 @@ def top5(L, key):
 
 def need_sums(M, new):
     """Rated matches without a teaser: the good ones of the last seven days (the list on Watch, pickWeek in index.html) and new
-    matches of the favourites. All others get one of the app's own mood lines (MOOD in index.html)."""
+    matches of the favourites. For all others the app builds a text from the figures (describe in index.html)."""
     return [m for m in M if m['rt'] is not None and not m.get('sum') and (m['rt'] >= 7 and m['d'] >= day(-7) or m['id'] in new and fav(m))]
 
 
@@ -196,7 +198,7 @@ def cmd_sums(a):
     used = {m['sum'].lower(): i for i, m in all_.items() if m.get('sum')}
     for i, t in S.items():
         if i not in all_: err.append(i + ': no such match'); continue
-        err += text_errors(i, t, 6, 24, [], BANNED_SUM)
+        err += text_errors(i, t, 15, 34, [], BANNED_SUM)
         if used.setdefault(t.lower(), i) != i: err.append('%s: the same text as %s' % (i, used[t.lower()]))
     if err: die(err)
     for i, t in S.items(): all_[i]['sum'] = t

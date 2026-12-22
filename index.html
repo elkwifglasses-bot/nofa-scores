@@ -459,15 +459,47 @@ const good = (m) => m.rt >= GOOD, seen = (m) => !!me.seen[m.id], isFav = (m) => 
 const byRt = (a, b) => b.rt - a.rt || (a.d < b.d ? 1 : -1);
 const pred = (m) => { const p = PRED.get(m.id); return p ? p.hv : null; };
 const link = (m) => /^[\w-]{11}$/.test(m.v || '') ? 'https://www.youtube.com/watch?v=' + m.v : m.q ? 'https://www.youtube.com/results?search_query=' + encodeURIComponent(m.q).replace(/%2B/g, '+') : '';
-// The teaser: written for the match (sum), or a mood line that fits the rating. It never says what happens
-const MOOD = [[8, ['Clear the evening. This one pays you back with interest.', 'The kind of match that makes you text people in capital letters.', 'Football with its hair on fire.', 'Sit down, strap in, let it happen.', 'If you only have time for one, stop searching.', 'Nobody leaves their seat during this one.']],
-  [7, ['There’s a spark in this one, and it finds something to burn.', 'Good company from start to finish.', 'More bite than the names suggest.', 'The kind of match you put on for ten minutes and never switch off.', 'Lively, a little cheeky and never short of ideas.', 'Something is always about to happen, and you can feel it.', 'Football with a raised pulse.', 'It grabs you by the collar and is quite charming about it.', 'Nerves, noise and no time to check your phone.', 'A proper match, with mud on its boots.', 'Neither side read the part about being careful.', 'Comes in quietly, then takes over the whole living room.', 'This one has a temper, and it suits it.', 'A good argument, played out on grass.', 'You’ll catch yourself leaning forward.', 'Smells of rain, bratwurst and trouble.']],
-  [5.8, ['Has its moments, and they’re good ones.', 'Warm, not hot. Still nice to hold your hands over.', 'Flickers more than it burns, but it does flicker.', 'A decent companion for an evening on the sofa.', 'Keeps promising something, and sometimes means it.', 'Honest work with the odd flash of mischief.', 'Better than background noise, not quite an event.', 'A slow dance with a few quick steps.', 'You won’t regret it, you may not remember it.', 'Good ingredients, home cooking.', 'Interesting in the way a chess café is interesting.', 'Half an adventure, half a stroll in the park.']],
-  [4.5, ['Goes well with folding laundry.', 'Polite football. Everybody says please.', 'Two sides waiting for the other one to start.', 'Has a pulse, but you need to look for it.', 'The kind of match that happens while you make tea.', 'Sensible shoes, sensible football.', 'More effort than magic.', 'It clears its throat a lot and rarely sings.', 'For connoisseurs of midfield.', 'Lukewarm, with a slice of lemon.', 'Not bad company, but it talks mostly about the weather.', 'Plenty of traffic, few places to go.']],
-  [0, ['Bring a book.', 'A lullaby in football boots.', 'The grass had a quiet day.', 'Even the corner flags looked bored.', 'Time passes. That’s the main event.', 'An excellent opportunity to call your mother.', 'Somewhere, paint is drying faster.', 'Football on energy-saving mode.', 'The pitch was lovely.', 'Best enjoyed with your eyes closed.']]];
-const mood = (m) => { const L = MOOD.find(([v]) => m.rt >= v)[1]; let h = 7; for (const c of m.id) h = (h * 31 + c.charCodeAt(0)) >>> 0; return L[h % L.length]; };
-const reason = (m) => m.sum && m.sum.length < 190 ? m.sum : mood(m);
-const verdict = (m) => m.rt >= FULL ? 'Worth all 90 minutes.' : isFav(m) ? 'Your team, so worth all 90 minutes.' : m.rt >= GOOD ? 'The highlights are enough.' : m.rt >= 4.5 ? 'Only if you have time to spare.' : 'You can skip this one.';
+// ---- What to do with a match (advice) and the text that leads up to it. The text says what kind of match it is: goals, expected
+// goals, shots, drama. It never says how many goals, which event, for whom or when. sum = written for the match, otherwise built from
+// the figures. ----
+const adv = (m) => { const f = isFav(m); return m.rt >= FULL || f && m.rt >= GOOD ? 'full' : m.rt >= GOOD ? 'hl' : m.rt >= 4.5 ? 'some' : 'skip'; };
+const verdict = (m) => { const a = adv(m), f = isFav(m);
+  return a === 'full' ? (m.rt >= FULL ? 'Worth all 90 minutes.' : 'For your team, take all 90 minutes.')
+    : a === 'skip' ? (f ? 'Even for your team, the highlights will do.' : 'You can skip this one.')
+    : !link(m) ? (a === 'hl' ? 'No highlights online, but it’s worth the full match.' : 'No highlights online, so only if you have time to spare.')
+    : a === 'hl' ? 'The highlights are enough.' : f ? 'Highlights first, the full match if you miss your team.' : 'Highlights only, if you’re curious.'; };
+const figures = (m) => {
+  const w = m.w.map((p) => String(p[0])).join(' '), h = m.x && m.x.h || {}, a = m.x && m.x.a || {}, sum = (k) => h[k] != null && a[k] != null ? h[k] + a[k] : null;
+  const x = sum('xg') ?? (+(w.match(/xG ([\d.]+)/) || [])[1] || null), d = w.match(/Drama \((.*?)\)/), g = goalsOf(m.s);
+  return { x: x && x.toFixed(1), xn: x, sh: sum('sh'), g: !g ? 'some' : g[0] + g[1] < 2 ? 'few' : g[0] + g[1] < 4 ? 'some' : 'many', d: d ? d[1].split(',').length : 0, swing: /Equalisers/.test(w) };
+};
+const TEXT = {
+  // The football: with figures (F) or without, by the amount of goals
+  many: ['{F}, and goals to go with them.', 'Goals flow freely here, with {F} behind them.', '{F}: nobody came to defend.', 'Plenty of goals. With {F}, that’s no accident.'],
+  some: ['{F}, and a fair share of goals.', 'Goals in healthy doses, {F} to go with them.', '{F}, at least partly put to good use.', 'A normal helping of goals from {F}.'],
+  few: ['{F}, but goals are hard to come by.', 'Goals are rare, even with {F}.', '{F}, and strikers who left their boots at home.', 'Goals play hard to get, despite {F}.'],
+  many0: ['Goals flow freely here.', 'Defending is optional, goals are not.', 'Plenty of goals, and not much modesty.', 'The nets get a proper workout.'],
+  some0: ['A fair share of goals.', 'Goals in healthy doses.', 'Enough goals to keep it honest.', 'The odd goal and the odd good idea.'],
+  few0: ['Goals are hard to come by.', 'Goals play hard to get.', 'The nets stay rather quiet.', 'Strikers on a day of rest.'],
+  // The drama and the way to the advice
+  full2: ['Drama by the bucket on top, and never a quiet spell.', 'Tempers, twists and no time to breathe.'], full1: ['Add a dash of drama and it never lets go.', 'A little drama keeps the pulse up throughout.'],
+  fullS: ['It keeps changing direction, so every spell counts.', 'Just when you think you know it, it turns.'], full0: ['There’s always something going on.', 'It hardly ever stops for breath.'],
+  hl2: ['Plenty of drama too, packed into a handful of big scenes.', 'The drama comes in bursts, with calmer spells in between.'], hl1: ['A dash of drama on top, and the big scenes say it all.', 'It has its spikes, and some breathers between them.'],
+  hlS: ['It swings back and forth, and the big scenes tell the story.', 'The mood changes often, the best of it fits into ten minutes.'], hl0: ['The best of it comes in bursts.', 'The big scenes are worth it, the rest is good manners.'],
+  some2: ['There’s drama, but little to connect it.', 'Some loud moments in an otherwise ordinary match.'], some1: ['A dash of drama, then back to business.', 'One or two moments stand out, the rest is routine.'],
+  someS: ['It changes direction, just not very fast.', 'A few turns, many straight roads.'], some00: ['Decent in parts, with long quiet stretches.', 'More effort than sparkle.', 'It clears its throat a lot and rarely sings.'],
+  skip2: ['Even the drama can’t rescue it.', 'Some fuss, not much football.'], skip1: ['A brief stir, then back to sleep.', 'One small commotion, a lot of midfield.'], skipS: ['It never really gets going.'], skipM: ['The goals are there, the excitement isn’t.', 'More of a statistic than a story.'], skip00: ['Not much happens, and it takes its time about it.', 'The grass had a quiet day.', 'Somewhere, paint is drying faster.', 'Football on energy-saving mode.']
+};
+function describe(m) {
+  let h = 7; for (const c of m.id) h = (h * 31 + c.charCodeAt(0)) >>> 0;
+  const one = (k, s) => TEXT[k][(h >>> s) % TEXT[k].length], f = figures(m), a = adv(m), up = (s) => s[0].toUpperCase() + s.slice(1);
+  // Few chances: don't praise the figure
+  const F = f.x ? 'an xG of ' + f.x + (f.sh ? ' and ' + f.sh + ' shots' : '') : f.sh ? f.sh + ' shots' : '', thin = f.xn && f.xn < 2, only = 'An xG of only ' + f.x + (f.sh ? ' from ' + f.sh + ' shots' : '');
+  const s1 = !F ? one(f.g + '0', 3) : thin ? (f.g === 'many' ? `${only}, but both sides make remarkably good use of it.` : f.g === 'some' ? `${only}, so the goals have to do the talking.` : `${only}, and it shows.`) : up(one(f.g, 3).replace('{F}', F));
+  const s2 = a === 'skip' && f.g === 'many' ? one('skipM', 7) : f.d > 1 ? one(a + '2', 7) : f.d ? one(a + '1', 7) : f.swing ? one(a + 'S', 7) : one(a === 'some' || a === 'skip' ? a + '00' : a + '0', 7);
+  return s1 + ' ' + s2;
+}
+const reason = (m) => m.sum || describe(m);
 const cls = (m) => m.rt == null ? 'up' + (pred(m) >= 7 ? ' t1' : '') : m.rt >= 7 ? 't1' : m.rt >= 4.5 ? 't2' : m.rt >= 3 ? 't3' : 't4';
 const pt = (v) => v == null ? '' : v >= 7 ? 't1' : v >= 4.5 ? '' : 't3';
 const tile = (m) => m.rt != null ? `<span class="tile ${cls(m)}">${m.rt.toFixed(1)}</span>` : `<span class="tile pr ${pt(pred(m))}"${pred(m) != null ? ` aria-label="Predicted ${pred(m).toFixed(1)}"` : ''}>${pred(m) != null ? pred(m).toFixed(1) : '–'}</span>`;
