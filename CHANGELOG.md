@@ -21,7 +21,7 @@ A new app on the same data; the daily task and the rating model are unchanged.
 - **New today:** matches added by the day's run are marked "New" on Watch; `runs.json` now lists their ids.
 - **Faster:** on a weak connection the matches stored on the phone are shown at once and the new ones follow; facts, portraits and comparisons are worked out once per data load; the team search only hides rows. Leftovers of the old app removed.
 - **Calmer cards:** match, team and league cards take a lighter shade of the background; only the rating is in the colour for good or weak, the Highlights button is white. On match cards the rating sits in a rounded box, like the small ones in the lists.
-- **White numbers:** good and weak matches have deeper colours in every theme, so all ratings are white. Golden boot is orange instead of yellow, Sunday league turquoise instead of peach. Team and league cards show their average in the same box.
+- **White numbers:** good and weak matches have deeper colours in every theme, so all ratings are white. Golden boot is orange instead of yellow. Team and league cards show their average in the same box.
 - **Dark and light:** every theme has a light version, chosen in a popup in Options (system default, light or dark; system default for new users), with the themes as circles below. New theme: Extra time (violet).
 - **Icons:** all from Lucide, now on the tabs as well.
 - **Undo:** saving and marking as watched show a short message with an undo button.

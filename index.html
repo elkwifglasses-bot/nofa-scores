@@ -28,7 +28,7 @@
 [data-scheme=kickoff]{--top:#1C1E44;--card:#31346F;--acc:#CC4790;--lo:#2E7CD1;--ui:#E3A8FF}
 [data-scheme=aurora]{--top:#0E2A2E;--card:#18484E;--acc:#14936A;--lo:#CF4B41;--ui:#5CF2B0}
 [data-scheme=gold]{--top:#162543;--card:#264172;--acc:#D9650F;--lo:#5F6FDB;--ui:#FFB27A}
-[data-scheme=dawn]{--top:#3A2033;--card:#5C3652;--acc:#12908F;--lo:#B9622F;--ui:#8FE0DC}
+[data-scheme=dawn]{--top:#3A2033;--card:#5C3652;--acc:#CE623A;--lo:#7D62D6;--ui:#FFC9B0}
 [data-scheme=away]{--top:#0E2B4B;--card:#1B4878;--acc:#2A83D3;--lo:#C9661B;--ui:#A5DBFF}
 [data-scheme=day]{--top:#24252D;--card:#3E404E;--acc:#7650D6;--lo:#C25F2B;--ui:#C3ADFF}
 /* The light version of each theme: white boxes on a tint of its colour; good and weak stay the same. Lines and tints are mixed with
@@ -37,7 +37,7 @@
 [data-mode=light][data-scheme=kickoff]{--bg:#EFEDF8;--card:#DFDBF3;--fg:#1D1A36;--ui:#B2387B}
 [data-mode=light][data-scheme=aurora]{--bg:#E8F2ED;--card:#CFE6DC;--fg:#10281F;--ui:#0E7855}
 [data-mode=light][data-scheme=gold]{--bg:#F7F0E6;--card:#F5E0C6;--fg:#2B1E10;--ui:#B34F06}
-[data-mode=light][data-scheme=dawn]{--bg:#F7ECEF;--card:#F0D8DF;--fg:#2F1722;--ui:#0B7473}
+[data-mode=light][data-scheme=dawn]{--bg:#F7ECEF;--card:#F0D8DF;--fg:#2F1722;--ui:#A8431D}
 [data-mode=light][data-scheme=away]{--bg:#E7F0F9;--card:#CCE0F4;--fg:#0E2238;--ui:#1C69B0}
 [data-mode=light][data-scheme=day]{--bg:#EEEFF2;--card:#DDDFE7;--fg:#1B1D28;--ui:#6540C4}
 html[data-mode=light] .teams button:not(.add){background:var(--card);--paper:var(--card)}html[data-mode=light] .flag-p{filter:drop-shadow(0 0 .7px rgba(20,28,50,.75))}html[data-mode=light] .cmp:not(.on) .flag{filter:grayscale(1) drop-shadow(0 0 .7px rgba(20,28,50,.75))}
@@ -147,7 +147,7 @@ body{--paper:var(--bg)}.panel,.teams button{--paper:var(--top)}.card{--paper:var
 .act{display:grid;grid-template-columns:minmax(0,1fr) 50px;gap:8px}
 .act .hl{min-height:50px;border-radius:12px;background:var(--fg);color:var(--bg);font-size:17px;font-weight:600;display:flex;align-items:center;justify-content:center;gap:10px}
 .bm{min-height:50px;border:2px solid var(--k);border-radius:12px;display:flex;align-items:center;justify-content:center;gap:10px;font-weight:600;width:100%}
-.bm[aria-pressed=true] path,.hl .ico path{fill:currentColor}
+.bm[aria-pressed=true] path,.hl .ico path,.dots3 circle{fill:currentColor}
 .vote button{min-height:46px;border:1.500px solid color-mix(in srgb,var(--k) 45%,transparent);border-radius:12px;font-weight:600;text-align:center}
 .vote [aria-pressed=true]{background:var(--k);color:var(--c)}
 .blk{margin-top:14px;padding-top:14px;border-top:1.500px solid color-mix(in srgb,var(--k) 28%,transparent)}
