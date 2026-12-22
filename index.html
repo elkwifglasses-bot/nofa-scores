@@ -578,22 +578,31 @@ const addPage = () => top('My teams') + `<div class="wrap"><input class="srch" i
 // ---- Facts from the ratings: one a day on Watch, one line on each team. Built from ratings, goals per match and drama over the
 // season, so they never give away a result. Computed once per data load ----
 let ST = null;
+const BIG = new Set(['Real Madrid', 'Barcelona', 'Atletico Madrid', 'Bayern', 'Dortmund', 'Liverpool', 'Man City', 'Man United', 'Arsenal', 'Chelsea', 'PSG', 'Juventus', 'Inter', 'Milan']);
 const avg = (a) => a.reduce((s, v) => s + v, 0) / (a.length || 1), share = (a) => Math.round(100 * a.filter(good).length / (a.length || 1));
 const hasDerby = (m) => m.x && m.x.derby || m.w.some((w) => /derby/i.test(w.join(' '))), hasDrama = (m) => m.w.some((w) => /^Drama/.test(w[0]));
 function stats() {
   if (ST) return ST;
   const T = new Map(), dom = rated.filter((m) => m.c !== 'cl').sort((a, b) => a.d < b.d ? -1 : 1);
-  dom.forEach((m) => [m.h, m.a].forEach((n) => { if (!T.has(n)) T.set(n, { n, ms: [] }); T.get(n).ms.push(m); }));
+  dom.forEach((m) => [m.h, m.a].forEach((n) => { if (!T.has(n)) T.set(n, { n, c: m.c, ms: [] }); T.get(n).ms.push(m); }));
   const L = [...T.values()].filter((t) => t.ms.length >= 8);
   L.forEach((t) => {
     const R = t.ms.map((m) => m.rt), H = t.ms.filter((m) => m.h === t.n).map((m) => m.rt), A = t.ms.filter((m) => m.a === t.n).map((m) => m.rt), a = avg(R);
     t.avg = a; t.swing = Math.sqrt(avg(R.map((v) => (v - a) ** 2))); t.home = H.length > 3 && A.length > 3 ? avg(H) - avg(A) : 0;
     t.goals = avg(t.ms.map((m) => goalsOf(m.s)).filter(Boolean).map((g) => g[0] + g[1])); t.drama = t.ms.filter(hasDrama).length / t.ms.length;
+    t.turns = t.ms.filter((m) => m.w.some((w) => /^Equalisers/.test(w[0]))).length / t.ms.length; t.peak = Math.max(...R) - a;
+    t.form = avg(R.slice(-6)) - avg(R.slice(0, -6)); // the last six matches against those before
+    const B = t.ms.filter((m) => BIG.has(m.h === t.n ? m.a : m.h)).map((m) => m.rt), O = t.ms.filter((m) => !BIG.has(m.h === t.n ? m.a : m.h)).map((m) => m.rt); t.big = B.length > 2 && O.length > 2 ? avg(B) - avg(O) : 0;
     t.best = t.dry = 0; let c = 0; t.ms.forEach((m) => { c = good(m) ? c + 1 : 0; t.best = Math.max(t.best, c); }); t.run = c;
     for (let i = R.length - 1; i >= 0 && R[i] < GOOD; i--) t.dry++;
   });
   // How far a team is from the others in each respect, in standard deviations
-  const Z = {}; ['avg', 'swing', 'home', 'goals', 'drama'].forEach((k) => { const a = avg(L.map((t) => t[k])), s = Math.sqrt(avg(L.map((t) => (t[k] - a) ** 2))) || 1; Z[k] = (t) => (t[k] - a) / s; });
+  const Z = {}; ['avg', 'swing', 'home', 'goals', 'drama', 'turns', 'peak', 'form', 'big'].forEach((k) => { const a = avg(L.map((t) => t[k])), s = Math.sqrt(avg(L.map((t) => (t[k] - a) ** 2))) || 1; Z[k] = (t) => (t[k] - a) / s; });
+  // Nicknames (t.k = trait, its sign decides between the two names): the strongest traits are handed out first, each name at most twice
+  // per league. One team per league at most is the all-rounder: the one that stands out least
+  const count = {}, P = L.flatMap((t) => Object.keys(Z).map((k) => ({ t, k, z: Z[k](t) }))).sort((a, b) => Math.abs(b.z) - Math.abs(a.z)), most = (t) => Math.max(...Object.values(Z).map((f) => Math.abs(f(t))));
+  new Set(L.map((t) => t.c)).forEach((c) => { const t = L.filter((x) => x.c === c && x.run < 3).sort((a, b) => most(a) - most(b))[0]; if (t && most(t) < 1.15) t.k = 'all'; });
+  P.forEach(({ t, k, z }) => { const id = t.c + k + (z > 0); if (t.k || t.run >= 3 || (count[id] || 0) > 1) return; t.k = k; count[id] = (count[id] || 0) + 1; });
   return ST = { T: new Map(L.map((t) => [t.n, t])), L, Z, dom };
 }
 // ---- Portraits: a nickname and a short description for each team and each league, from what sets them apart ----
@@ -606,13 +615,16 @@ function character(n) {
     swing: [['The lottery ticket', 'Great one week, dull the next: their ratings jump up and down, so check before you watch.'], ['The metronome', 'You know what you get, because their ratings hardly move from one match to the next.']],
     home: [['Better at home', `Something happens when their own fans are watching: home matches rate ${one1(t.home)} points higher than away matches.`], ['Better on the road', `They’re more fun as guests: away matches rate ${one1(t.home)} points higher than home matches.`]],
     goals: [['Goals included', `Somebody always finds the net: ${one1(t.goals)} goals per match on average, both teams together.`], ['The locksmiths', `Goals are kept under lock and key: only ${one1(t.goals)} per match on average, both teams together.`]],
-    drama: [['The drama department', `There’s usually a scene: red cards, penalties and the like in ${pct(t.drama)} of their matches.`], ['The quiet ones', `No scenes, please: red cards, penalties and the like in only ${pct(t.drama)} of their matches.`]] };
+    drama: [['The drama department', `There’s usually a scene: red cards, penalties and the like in ${pct(t.drama)} of their matches.`], ['The quiet ones', `No scenes, please: red cards, penalties and the like in only ${pct(t.drama)} of their matches.`]],
+    turns: [['The seesaw', `Nothing is settled for long: ${pct(t.turns)} of their matches change direction along the way.`], ['Straight ahead', `No detours: only ${pct(t.turns)} of their matches change direction along the way.`]],
+    peak: [['The one-hit wonder', `One match towers above all the others, ${one1(t.peak)} points better than their average.`], ['No fireworks', `Even their best match is only ${one1(t.peak)} points better than their average.`]],
+    form: [['On the up', `Better and better: their last six matches rate ${one1(t.form)} points higher than those before.`], ['Losing steam', `The start of the season was more fun: their last six matches rate ${one1(t.form)} points lower than those before.`]],
+    big: [['Made for big nights', `They need a big name on the other side: those matches rate ${one1(t.big)} points higher than the others.`], ['Friends of the small stage', `Best without big names: those matches rate ${one1(t.big)} points higher than the ones against Europe’s giants.`]] };
   const Z = Object.keys(W).map((k) => ({ k, z: S.Z[k](t) })).sort((a, b) => Math.abs(b.z) - Math.abs(a.z)), say = (x) => W[x.k][x.z > 0 ? 0 : 1];
   let name, out = [], rest = Z.filter((x) => Math.abs(x.z) >= .8), info = [];
   if (t.run >= 3) { name = 'On a run'; out.push(`${t.run} good matches in a row, and counting.`); }
-  else if (rest.length && Math.abs(rest[0].z) >= 1.15) { const f = say(rest.shift()); name = f[0]; out.push(f[1]); }
-  else if (t.dry >= 6) { name = 'Due a good one'; out.push(`None of their last ${t.dry} matches was rated 7.0 or higher. It can’t go on like this forever.`); }
-  else { name = 'The all-rounder'; out.push('A bit of everything: some fine evenings, some forgettable ones.'); }
+  else if (t.k === 'all') { name = 'The all-rounder'; out.push('A bit of everything: some fine evenings, some forgettable ones.'); rest = []; }
+  else { const x = Z.find((q) => q.k === t.k), f = say(x); rest = rest.filter((q) => q !== x); name = f[0]; out.push(f[1]); }
   rest.filter((x) => x.k !== 'avg').slice(0, 1).forEach((x) => out.push(say(x)[1]));
   const rk = S.L.filter((x) => x.avg > t.avg).length + 1, b = bestOf(t.ms);
   info.push(`With an average rating of ${one1(t.avg)}, they’re ${nth(rk)} of ${S.L.length} teams in the six leagues.`);
@@ -649,7 +661,6 @@ function leagueCharacter(c) {
   return { name: main[0], text: out.join(' '), info: info.join(' ') };
 }
 const portrait = (x) => x ? `<div class="box char"><h2>${esc(x.name)}</h2><p>${esc(x.text)}</p><p class="sub">${esc(x.info)}</p></div>` : '';
-const BIG = new Set(['Real Madrid', 'Barcelona', 'Atletico Madrid', 'Bayern', 'Dortmund', 'Liverpool', 'Man City', 'Man United', 'Arsenal', 'Chelsea', 'PSG', 'Juventus', 'Inter', 'Milan']);
 function facts() {
   const S = stats(), L = S.L, F = [], add = (ok, t) => { if (ok) F.push(t()); }, top = (k, dir = 1) => L.slice().sort((a, b) => dir * (b[k] - a[k]))[0], n = (t) => nm(t.n);
   if (L.length < 20) return F;
