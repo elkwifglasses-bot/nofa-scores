@@ -20,18 +20,18 @@
 @font-face{font-family:Asap;font-weight:400 600;font-display:swap;src:url(fonts/asap.woff) format('woff')}
 @font-face{font-family:'Asap Condensed';font-weight:600;font-display:swap;src:url(fonts/asap-condensed-600.woff) format('woff')}
 @font-face{font-family:'Asap Condensed';font-weight:700;font-display:swap;src:url(fonts/asap-condensed-700.woff) format('woff')}
-/* Each theme sets five things: top = boxes (the background is a darker version of it), acc = good matches and the big card,
+/* Each theme sets six things: top = boxes (the background is a darker version of it), card = the open card, acc = good matches,
    ink = text on acc, lo = weak matches, ui = the selected tab. Everything else is mixed from these. */
 :root{color-scheme:dark;--cd:'Asap Condensed','Arial Narrow',sans-serif}
 [data-scheme]{--fg:#F6F3FC;--bg:color-mix(in srgb,var(--top) 58%,#050614);--line:color-mix(in srgb,var(--top) 88%,#fff);--line2:color-mix(in srgb,var(--top) 72%,#fff);--mut:color-mix(in srgb,var(--top) 34%,#f4f2fb);
 --tr:var(--lo);--tri:#160F1C;--tw:color-mix(in srgb,var(--lo) 36%,var(--top));--twi:color-mix(in srgb,var(--lo) 38%,#fff)}
-[data-scheme=kickoff]{--top:#1C1E44;--acc:#FFA8D8;--ink:#261920;--lo:#6DB1FF;--ui:#E3A8FF}
-[data-scheme=aurora]{--top:#0E2A2E;--acc:#5CF2B0;--ink:#0E241A;--lo:#FF7D70;--ui:#5CF2B0}
-[data-scheme=gold]{--top:#162543;--acc:#FFC94D;--ink:#2B1F00;--lo:#96A4FF;--ui:#FFDD8F}
-[data-scheme=dawn]{--top:#3A2033;--acc:#FFAF8C;--ink:#33170F;--lo:#B69CFF;--ui:#FFC9B0}
-[data-scheme=away]{--top:#0E2B4B;--acc:#7CCBFF;--ink:#062038;--lo:#FFA458;--ui:#A5DBFF}
+[data-scheme=kickoff]{--top:#1C1E44;--card:#31346F;--acc:#FFA8D8;--ink:#261920;--lo:#6DB1FF;--ui:#E3A8FF}
+[data-scheme=aurora]{--top:#0E2A2E;--card:#18484E;--acc:#5CF2B0;--ink:#0E241A;--lo:#FF7D70;--ui:#5CF2B0}
+[data-scheme=gold]{--top:#162543;--card:#264172;--acc:#FFC94D;--ink:#2B1F00;--lo:#96A4FF;--ui:#FFDD8F}
+[data-scheme=dawn]{--top:#3A2033;--card:#5C3652;--acc:#FFAF8C;--ink:#33170F;--lo:#B69CFF;--ui:#FFC9B0}
+[data-scheme=away]{--top:#0E2B4B;--card:#1B4878;--acc:#7CCBFF;--ink:#062038;--lo:#FFA458;--ui:#A5DBFF}
 /* Boxing Day: 24 to 26 December only, comes on by itself */
-[data-scheme=xmas]{--top:#10291D;--acc:#FF7A88;--ink:#2A0A0E;--lo:#9CC3FF;--ui:#F2CF7A}
+[data-scheme=xmas]{--top:#10291D;--card:#1E4B35;--acc:#FF7A88;--ink:#2A0A0E;--lo:#9CC3FF;--ui:#F2CF7A}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
 html{overflow-x:clip;-webkit-text-size-adjust:100%;overflow-anchor:none}
@@ -115,18 +115,18 @@ body{--paper:var(--bg)}.panel,.teams button{--paper:var(--top)}.card{--paper:var
 .panel .more{border-top:1px solid var(--line)}
 .stack .panel+.panel{margin-top:0;border-top:1px solid var(--line)}.stack .panel+.panel:has(.card),.stack .panel:has(.card)+.panel{border-top-color:transparent}
 /* The open match */
-.card{position:relative;margin:14px 12px;border-radius:20px;--c:var(--line2);--k:var(--fg);background:var(--c);color:var(--k);overflow:hidden;box-shadow:0 6px 22px rgba(0,0,0,.35)}
-.card.t1{--c:var(--acc);--k:var(--ink)}.card.t3,.card.t4{--c:var(--lo);--k:var(--tri)}
-.card.up{--c:color-mix(in srgb,var(--top) 80%,#fff);--k:var(--fg)}.card.up.t1{--c:color-mix(in srgb,var(--acc) 30%,var(--top))}
+.card{position:relative;margin:14px 12px;border-radius:20px;--c:var(--card);--k:var(--fg);--hi:var(--fg);background:var(--c);color:var(--k);overflow:hidden;box-shadow:0 6px 22px rgba(0,0,0,.28)}
+/* The card is quiet; only the rating (--hi) tells good from weak */
+.card.t1,.char.t1{--hi:var(--acc)}.card.t3,.card.t4,.char.t3{--hi:var(--lo)}
 .card .top{display:block;width:100%;padding:16px 18px 0}
 .card .mt{display:flex;align-items:center;gap:8px;min-height:24px;padding-right:44px;font-size:15px;font-weight:600}
 .card .big2{display:flex;justify-content:space-between;align-items:flex-end;gap:10px;margin:14px 0}
 .card .t{display:grid;gap:6px;font:700 46px/42px var(--cd)}.card .t.long{font-size:36px}.card .t.xl{font-size:31px}.card .t>span{display:flex;align-items:center;gap:10px;white-space:nowrap}
-.card .r{font:700 80px/74px var(--cd)}.card.up .r small{display:block;margin-bottom:8px;font:600 14px/18px Asap,sans-serif;text-align:right}.card.up.t1 .r{color:var(--acc)}
+.card .r{font:700 80px/74px var(--cd);color:var(--hi)}.card.up .r small{display:block;margin-bottom:8px;font:600 14px/18px Asap,sans-serif;text-align:right}.card .r small{color:var(--fg)}
 .card .bd{padding:0 18px 16px}
 .card p{font-size:17px;line-height:24px;font-weight:500;margin-bottom:14px}.card p b{font-weight:600}
 .act{display:grid;grid-template-columns:minmax(0,1fr) 50px;gap:8px}
-.act .hl{min-height:50px;border-radius:12px;background:var(--k);color:var(--c);font-size:17px;font-weight:600;display:flex;align-items:center;justify-content:center;gap:10px}
+.act .hl{min-height:50px;border-radius:12px;background:var(--fg);color:var(--bg);font-size:17px;font-weight:600;display:flex;align-items:center;justify-content:center;gap:10px}
 .bm{min-height:50px;border:2px solid var(--k);border-radius:12px;display:flex;align-items:center;justify-content:center;gap:10px;font-weight:600;width:100%}
 .bm[aria-pressed=true] path{fill:currentColor}
 .vote button{min-height:46px;border:1.500px solid color-mix(in srgb,var(--k) 45%,transparent);border-radius:12px;font-weight:600;text-align:center}
@@ -165,11 +165,11 @@ header{display:flex;align-items:center;justify-content:space-between;padding:10p
 .tile.pr,.bx .p{--h:var(--fg);background:color-mix(in srgb,var(--h) 13%,transparent);color:var(--h)}
 .tile.pr.t1,.bx .p.t1{--h:var(--acc);background:color-mix(in srgb,var(--h) 24%,transparent)}.tile.pr.t3,.bx .p.t3{--h:var(--twi);background:color-mix(in srgb,var(--tr) 30%,transparent)}
 .sec{margin-top:30px}.pg+.wrap{padding-top:14px}.pg+.wrap>.sec:first-child{margin-top:8px}
-.char{margin:0 0 4px;padding:16px 18px 18px;border-radius:20px;--c:var(--line2);--k:var(--fg);--paper:var(--c);background:var(--c);color:var(--k);box-shadow:0 6px 22px rgba(0,0,0,.35)}.char.t1{--c:var(--acc);--k:var(--ink)}.char.t3{--c:var(--lo);--k:var(--tri)}
+.char{margin:0 0 4px;padding:16px 18px 18px;border-radius:20px;--c:var(--card);--k:var(--fg);--hi:var(--fg);--paper:var(--c);background:var(--c);color:var(--k);box-shadow:0 6px 22px rgba(0,0,0,.28)}
 .char .mt{display:flex;align-items:center;gap:8px;min-height:24px;font-size:15px;font-weight:600}.char .big2{display:flex;justify-content:space-between;align-items:flex-end;align-items:last baseline;gap:10px;margin:16px 0 14px}
 .char .t{display:flex;flex-direction:column;align-items:flex-start;gap:8px;font:700 46px/44px var(--cd)}.char .t.long{font-size:min(40px,10.2vw);line-height:1}.char .t>:first-child{width:56px;height:56px;margin:0 0 0 -3px}
-.char .r{flex:none;font:700 80px/74px var(--cd)}
-.char .r small{display:block;margin-bottom:2px;font:600 17px/20px Asap,sans-serif;text-align:right}.char h2{font:600 28px/32px var(--cd)}.char p{margin-top:4px;font-size:17px;line-height:24px;font-weight:500}.char .info{margin-top:12px;padding-top:12px;border-top:1px solid color-mix(in srgb,var(--k) 25%,transparent);font-size:15px;line-height:21px}
+.char .r{flex:none;font:700 80px/74px var(--cd);color:var(--hi)}
+.char .r small{color:var(--fg);display:block;margin-bottom:2px;font:600 17px/20px Asap,sans-serif;text-align:right}.char h2{font:600 28px/32px var(--cd)}.char p{margin-top:4px;font-size:17px;line-height:24px;font-weight:500}.char .info{margin-top:12px;padding-top:12px;border-top:1px solid color-mix(in srgb,var(--k) 25%,transparent);font-size:15px;line-height:21px}
 .pg h1{transition:opacity .2s}.pg h1.off{opacity:0}
 .char+.two{margin-top:18px!important}
 .box{display:flow-root;margin-inline:-12px;padding-inline:12px;background:var(--top);--paper:var(--top);--line:color-mix(in srgb,var(--top) 80%,#fff)}
@@ -703,7 +703,7 @@ function leagueCharacter(c) {
   info.push(`Best match so far: ${vs(b)} on ${short(b.d)}, rated ${one1(b.rt)}.`);
   return { name, lv, who: C[c], sign: FLAG[c], over: `<span>${pct(x.good)} good matches, ${nth(rk)} of ${X.length} competitions</span>`, avg: avg(x.ms.map((m) => m.rt)), text: what + ' ' + (so[lv] || so[0]), info: info.join(' ') };
 }
-// Coloured like a match card: bright for the more entertaining third (of leagues: the first two), grey in the middle, weak for the rest
+// The rating is coloured like on a match card: bright for the more entertaining third (of leagues: the first two), grey in the middle, weak for the rest
 const portrait = (x) => x ? `<div class="char ${['t1', '', 't3'][x.lv]}"><div class="mt">${x.over}</div><div class="big2"><span class="t ${/\S{8}/.test(x.who) || x.who.length > 12 ? 'long' : ''}">${x.sign}<span>${esc(x.who)}</span></span><span class="r"><small>avg.</small>${x.avg.toFixed(1)}</span></div><h2>${esc(x.name)}</h2><p>${esc(x.text)}</p><p class="info">${esc(x.info)}</p></div>` : '';
 // The header of such a page shows the name only once the card's own has scrolled away
 const title = () => { const c = $('.char .big2'), h = $('.pg h1'); if (h) h.classList.toggle('off', !!c && c.getBoundingClientRect().bottom > $('.pg').getBoundingClientRect().bottom); };
