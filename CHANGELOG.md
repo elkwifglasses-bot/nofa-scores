@@ -22,7 +22,7 @@ A new app on the same data; the daily task and the rating model are unchanged.
 - **Faster:** on a weak connection the matches stored on the phone are shown at once and the new ones follow; facts, portraits and comparisons are worked out once per data load; the team search only hides rows. Leftovers of the old app removed.
 - **Calmer cards:** match, team and league cards take a lighter shade of the background; only the rating is in the colour for good or weak, the Highlights button is white. On match cards the rating sits in a rounded box, like the small ones in the lists.
 - **White numbers:** good and weak matches have deeper colours in every theme, so all ratings are white. Golden boot is orange instead of yellow, Sunday league turquoise instead of peach. Team and league cards show their average in the same box.
-- **Dark and light:** every theme has a light version, with a switch in Options (dark, light or automatic, as the phone is set). New theme: Extra time (violet).
+- **Dark and light:** every theme has a light version, chosen under the theme in Options (dark, light or like the phone). New theme: Extra time (violet).
 - **Backup:** Options can save and load what the phone remembers (teams, saved and watched matches, colours).
 - **Previews** follow the new texts and end with a plan: keep the evening free, wait for the rating, or no need to plan around it.
 - **Font** is part of the app now, no longer loaded from Google. The older badge shapes are gone.
