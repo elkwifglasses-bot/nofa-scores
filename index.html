@@ -213,10 +213,10 @@ header{display:flex;align-items:center;justify-content:space-between;padding:10p
 .split3{display:flex;justify-content:space-between;color:var(--mut);font-size:15px}
 .pg{display:flex;align-items:center;gap:4px;padding:10px 12px 8px 6px;position:sticky;top:env(safe-area-inset-top,0px);z-index:3;background:var(--bg)}.pg h1{font:600 30px/34px var(--cd)}
 .srch{width:100%;height:50px;border-radius:12px;border:1px solid var(--line2);background:var(--top);padding:0 16px;margin-bottom:12px}
-/* Colours in Options: a circle each, half good, half weak; the chosen one with a ring and a tick */
+/* Colours in Options: a circle each, the chosen one with a ring and a tick */
 .cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px 8px;padding:4px 0}
 .cols button{display:grid;justify-items:center;gap:9px;padding:6px 0;font-size:15px;line-height:20px;font-weight:600;text-align:center}.cols span{color:var(--lbl)}
-.cols i{display:grid;place-items:center;width:62px;height:62px;border-radius:50%;background:linear-gradient(135deg,var(--acc) 49.5%,var(--lo) 50.5%)}
+.cols i{display:grid;place-items:center;width:62px;height:62px;border-radius:50%;background:var(--acc)}
 .cols [aria-pressed=true] i{box-shadow:0 0 0 4px var(--gap),0 0 0 7px var(--lbl)}.cols svg{width:26px;height:26px;padding:5px;border-radius:50%;background:#fff;color:#171B2D}
 /* A popup with a choice */
 dialog{width:min(340px,calc(100vw - 48px));padding:0;border:0;border-radius:26px;background:var(--top);color:var(--fg);box-shadow:0 18px 60px rgba(0,0,0,.45)}dialog::backdrop{background:rgba(0,0,0,.55)}
