@@ -43,8 +43,7 @@ a{color:inherit;text-decoration:none}
 h1,h2,h3,p{margin:0}
 #app{max-width:480px;margin:0 auto;min-height:100vh;padding-top:env(safe-area-inset-top,0px);padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
 nav{padding-bottom:env(safe-area-inset-bottom,0px);position:fixed;left:0;right:0;bottom:0;z-index:4;background:var(--bg);border-top:1px solid var(--line)}
-nav::before,.pg::after{content:'';position:absolute;left:0;right:0;height:26px;pointer-events:none}nav::before{bottom:100%;background:linear-gradient(to top,var(--bg),transparent)}
-.pg::after{top:100%;height:16px;background:linear-gradient(to bottom,var(--bg),transparent)}
+nav::before{content:'';position:absolute;left:0;right:0;height:26px;pointer-events:none;bottom:100%;background:linear-gradient(to top,var(--bg),transparent)}
 nav button{transition:color .2s}
 nav div{max-width:480px;margin:0 auto;display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
 nav button{height:60px;text-align:center;font-weight:600;color:var(--mut)}
@@ -167,9 +166,9 @@ header{display:flex;align-items:center;justify-content:space-between;padding:10p
 .tile.pr.t1,.bx .p.t1{--h:var(--acc);background:color-mix(in srgb,var(--h) 24%,transparent)}.tile.pr.t3,.bx .p.t3{--h:var(--twi);background:color-mix(in srgb,var(--tr) 30%,transparent)}
 .sec{margin-top:30px}.pg+.wrap{padding-top:14px}.pg+.wrap>.sec:first-child{margin-top:8px}
 .char{margin:0 0 4px;padding:16px 18px 18px;border-radius:20px;--c:var(--line2);--k:var(--fg);--paper:var(--c);background:var(--c);color:var(--k);box-shadow:0 6px 22px rgba(0,0,0,.35)}.char.t1{--c:var(--acc);--k:var(--ink)}.char.t3{--c:var(--lo);--k:var(--tri)}
-.char .mt{display:flex;align-items:center;gap:8px;min-height:24px;font-size:15px;font-weight:600}.char .big2{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:10px 0 14px}
-.char .t{display:flex;align-items:center;gap:10px;font:700 46px/44px var(--cd)}.char .t.long{font-size:38px;line-height:38px}.char .t.xl{font-size:min(33px,8.2vw);line-height:1.04}.char .t .flag{width:48px;height:48px;margin:0}
-.char .r{flex:none;font:700 80px/74px var(--cd)}.char .r small{display:block;margin-bottom:6px;font:600 14px/18px Asap,sans-serif;text-align:right}
+.char .mt{display:flex;align-items:center;gap:8px;min-height:24px;font-size:15px;font-weight:600}.char .big2{display:flex;justify-content:space-between;align-items:flex-end;align-items:last baseline;gap:10px;margin:16px 0 14px}
+.char .t{display:flex;flex-direction:column;align-items:flex-start;gap:8px;font:700 46px/44px var(--cd)}.char .t.long{font-size:min(40px,10.2vw);line-height:1}.char .t>:first-child{width:56px;height:56px;margin:0 0 0 -3px}
+.char .r{flex:none;font:700 80px/74px var(--cd)}
 .char h2{font:600 28px/32px var(--cd)}.char p{margin-top:4px;font-size:17px;line-height:24px;font-weight:500}.char .info{margin-top:12px;padding-top:12px;border-top:1px solid color-mix(in srgb,var(--k) 25%,transparent);font-size:15px;line-height:21px}
 .pg h1{transition:opacity .2s}.pg h1.off{opacity:0}
 .char+.two{margin-top:18px!important}
@@ -676,7 +675,7 @@ function leagueCharacter(c) {
   return { name, lv, who: C[c], sign: FLAG[c], over: `<span>${pct(x.good)} good matches, ${nth(rk)} of ${X.length} competitions</span>`, avg: avg(x.ms.map((m) => m.rt)), text: what + ' ' + (so[lv] || so[0]), info: info.join(' ') };
 }
 // Coloured like a match card: bright for the more entertaining third (of leagues: the first two), grey in the middle, weak for the rest
-const portrait = (x) => x ? `<div class="char ${['t1', '', 't3'][x.lv]}"><div class="mt">${x.over}</div><div class="big2"><span class="t ${x.who.length > 12 || /\S{9}/.test(x.who) ? 'xl' : x.who.length > 6 ? 'long' : ''}">${x.sign}<span>${esc(x.who)}</span></span><span class="r"><small>Average</small>${x.avg.toFixed(1)}</span></div><h2>${esc(x.name)}</h2><p>${esc(x.text)}</p><p class="info">${esc(x.info)}</p></div>` : '';
+const portrait = (x) => x ? `<div class="char ${['t1', '', 't3'][x.lv]}"><div class="mt">${x.over}</div><div class="big2"><span class="t ${/\S{8}/.test(x.who) || x.who.length > 12 ? 'long' : ''}">${x.sign}<span>${esc(x.who)}</span></span><span class="r">${x.avg.toFixed(1)}</span></div><h2>${esc(x.name)}</h2><p>${esc(x.text)}</p><p class="info">${esc(x.info)}</p></div>` : '';
 // The header of such a page shows the name only once the card's own has scrolled away
 const title = () => { const c = $('.char .big2'), h = $('.pg h1'); if (h) h.classList.toggle('off', !!c && c.getBoundingClientRect().bottom > $('.pg').getBoundingClientRect().bottom); };
 addEventListener('scroll', title, { passive: true });
