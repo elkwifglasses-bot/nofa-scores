@@ -16,6 +16,7 @@ A new app on the same data; the daily task and the rating model are unchanged.
 - **Colours:** Kick-off (default), Floodlights, Golden boot, Sunday league and Away kit; Boxing Day still comes on by itself from 24 to 26 December.
 - **Badges and flags** are pentagons, tilted like the logo.
 - **Bell:** opens the log of the daily updates.
+- **Start screen:** the pentagon starts grey, takes the theme's colour in front of the club badges and grows into the first match card (2.5 s; a tap skips it).
 - **Taken over from v1:** favourite teams and, where it still exists, the chosen colour scheme.
 
 ---

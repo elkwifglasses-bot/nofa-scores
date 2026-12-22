@@ -61,6 +61,17 @@ nav [aria-current]{color:var(--ui)}
 /* The strip behind the phone's status bar */
 body::before{content:'';position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:5;background:var(--bg)}
 html,body{overscroll-behavior-x:none}
+/* Start screen of the installed app: takes over from Android's own (same background, same place and size of the logo), then the
+   pentagon grows into the first match card */
+#splash{position:fixed;inset:0;z-index:100;overflow:hidden;--sz:169px;--dy:-21px}#splash[hidden]{display:none}
+html:has(#splash:not([hidden])){overflow:hidden;scrollbar-width:none}html:has(#splash:not([hidden]))::-webkit-scrollbar{display:none}
+#splash .b0{position:absolute;inset:0;background:var(--bg);animation:s0 .7s ease-out .1s both}
+#splash .b1{position:absolute;inset:0;opacity:.34;animation:s1 1s ease-out .15s both;-webkit-mask-image:radial-gradient(ellipse 80% 54% at 50% 50%,transparent 42%,rgba(0,0,0,.35) 68%,#000 100%);mask-image:radial-gradient(ellipse 80% 54% at 50% 50%,transparent 42%,rgba(0,0,0,.35) 68%,#000 100%)}
+#splash .b1 svg{position:absolute}
+#splash .lg{position:absolute;inset:0;background:var(--acc);animation:s2 .65s ease-in-out .45s both}
+#splash .ht{position:absolute;left:calc(50% - var(--sz)/2);top:calc(50% - var(--sz)/2 + var(--dy));width:var(--sz);height:var(--sz);overflow:visible}
+#splash p{position:absolute;left:0;right:0;top:calc(50% + var(--sz)/2 + var(--dy) + 26px);text-align:center;font:600 30px/33px var(--cd);animation:s3 .5s cubic-bezier(.2,.7,.2,1) .45s both}
+@keyframes s0{from{background:#0E1012}}@keyframes s1{from{opacity:0}}@keyframes s2{from{background:#9A9DA6}}@keyframes s3{from{opacity:0;transform:translateY(10px)}}
 .start{min-height:86vh;display:grid;place-items:center;color:var(--acc)}
 .logo svg{color:var(--acc);overflow:visible}.ics{display:flex}.ics .ic{width:46px}.dot{position:absolute;top:8px;right:9px;width:10px;height:10px;border-radius:50%;border:2px solid var(--bg);background:var(--acc)}.dot.bad{background:#FF5E6C}
 /* Daily updates, behind the bell */
@@ -178,7 +189,23 @@ header{display:flex;align-items:center;justify-content:space-between;padding:10p
 </style>
 <script>
 // The chosen colours, before the page draws
-try{var s=(JSON.parse(localStorage.getItem("nofa-app"))||{}).scheme;if(s)document.documentElement.dataset.scheme=s}catch(e){}
+try{var o=JSON.parse(localStorage.getItem("nofa-app"))||{},n=new Date(),s=n.getMonth()===11&&n.getDate()>=24&&n.getDate()<=26&&o.noXmas!==n.getFullYear()?"xmas":o.scheme;if(s)document.documentElement.dataset.scheme=s}catch(e){}
+</script>
+<div id="splash" aria-hidden="true" hidden><div class="b0"></div><div class="b1"></div><div class="lg"></div><svg class="ht" viewBox="0 0 24 24"><g class="xhat" transform="rotate(7.5 10.4 2.4)"><path d="M4.6 0.9C5.4-4.5 9-7.6 13-7.4C16.3-7.2 18.8-5 20.3-2.4C18.5-3.6 16.2-4.2 14.6-3C15.6-1.6 16.2-.3 16.4.9Z" fill="#D7263D"/><path d="M13-7.4C16.3-7.2 18.8-5 20.3-2.4C18.5-3.6 16.6-4.3 15-3.4C14.6-5.2 13.9-6.5 13-7.4Z" fill="#A81C2E"/><rect x="2.6" y="0" width="15.6" height="3.4" rx="1.7" fill="#F4F1EA"/><circle cx="20.3" cy="-2.2" r="1.9" fill="#F4F1EA"/></g></svg><p>football scores<br>differently</p></div>
+<script>
+// Only when the installed app starts fresh; ?splash=1 shows it in a browser. Not after the reload that brings in a new version
+var SPL = (function () {
+  var quiet; try { quiet = sessionStorage.getItem('nofa-quiet'); sessionStorage.removeItem('nofa-quiet'); } catch (e) {}
+  if (quiet || !(matchMedia('(display-mode: standalone)').matches || /[?&]splash=1/.test(location.search))) return null;
+  var sp = document.getElementById('splash'), lg = sp.querySelector('.lg'), N = 160, NS = 'http://www.w3.org/2000/svg';
+  sp.hidden = false;
+  // N points along an outline, evenly spread
+  var pts = function (d) { var e = document.createElementNS(NS, 'path'), L, out = []; e.setAttribute('d', d); L = e.getTotalLength(); for (var i = 0; i < N; i++) { var q = e.getPointAtLength(L * i / N); out.push([q.x, q.y]); } return out; };
+  var poly = function (P) { return 'polygon(' + P.map(function (q) { return q[0].toFixed(1) + 'px ' + q[1].toFixed(1) + 'px'; }).join() + ')'; };
+  var W = innerWidth, H = innerHeight, k = 169 / 24, logo = pts('M16.9 3.3 17.5 4.3 18.1 5.2 18.7 6.2 19.3 7.2 19.8 8.3 20.3 9.3 20.8 10.4 21.2 11.6 21.6 12.7 21.9 13.9 22.2 15 22.5 16.2 21.9 16.7 21.2 17.2 20.6 17.7 19.9 18.2 19.1 18.7 18.3 19.2 17.5 19.7 16.7 20.3 15.8 20.8 14.9 21.3 14 21.9 13 22.5 12.1 21.7 11.3 20.9 10.3 20.1 9.4 19.3 8.5 18.5 7.5 17.8 6.5 17 5.5 16.3 4.5 15.5 3.5 14.8 2.5 14.1 1.5 13.4 1.7 12.3 2 11.2 2.2 10.1 2.4 9.1 2.6 8 2.8 7 3 6.1 3.2 5.1 3.4 4.2 3.5 3.3 3.7 2.4 3.9 1.6 5 1.6 6.2 1.5 7.4 1.6 8.5 1.6 9.6 1.7 10.7 1.8 11.8 2 12.9 2.2 13.9 2.4 14.9 2.7 15.9 3Z').map(function (q) { return [W / 2 + (q[0] - 12) * k, H / 2 - 21 + (q[1] - 12) * k]; });
+  lg.style.clipPath = poly(logo);
+  return { sp: sp, lg: lg, pts: pts, poly: poly, logo: logo, N: N, at: performance.now() };
+})();
 </script>
 <div id="app"><div class="start" role="status" aria-label="Loading matches"><svg width="104" height="104" viewBox="0 0 24 24" overflow="visible" aria-hidden="true"><path d="M16.9 3.3 17.5 4.3 18.1 5.2 18.7 6.2 19.3 7.2 19.8 8.3 20.3 9.3 20.8 10.4 21.2 11.6 21.6 12.7 21.9 13.9 22.2 15 22.5 16.2 21.9 16.7 21.2 17.2 20.6 17.7 19.9 18.2 19.1 18.7 18.3 19.2 17.5 19.7 16.7 20.3 15.8 20.8 14.9 21.3 14 21.9 13 22.5 12.1 21.7 11.3 20.9 10.3 20.1 9.4 19.3 8.5 18.5 7.5 17.8 6.5 17 5.5 16.3 4.5 15.5 3.5 14.8 2.5 14.1 1.5 13.4 1.7 12.3 2 11.2 2.2 10.1 2.4 9.1 2.6 8 2.8 7 3 6.1 3.2 5.1 3.4 4.2 3.5 3.3 3.7 2.4 3.9 1.6 5 1.6 6.2 1.5 7.4 1.6 8.5 1.6 9.6 1.7 10.7 1.8 11.8 2 12.9 2.2 13.9 2.4 14.9 2.7 15.9 3Z" fill="currentColor"/><g class="xhat" transform="rotate(7.5 10.4 2.4)"><path d="M4.6 0.9C5.4-4.5 9-7.6 13-7.4C16.3-7.2 18.8-5 20.3-2.4C18.5-3.6 16.2-4.2 14.6-3C15.6-1.6 16.2-.3 16.4.9Z" fill="#D7263D"/><path d="M13-7.4C16.3-7.2 18.8-5 20.3-2.4C18.5-3.6 16.6-4.3 15-3.4C14.6-5.2 13.9-6.5 13-7.4Z" fill="#A81C2E"/><rect x="2.6" y="0" width="15.6" height="3.4" rx="1.7" fill="#F4F1EA"/><circle cx="20.3" cy="-2.2" r="1.9" fill="#F4F1EA"/></g></svg></div></div>
 <div id="snow2" aria-hidden="true"></div>
@@ -719,7 +746,31 @@ async function load() {
     draw();
   } catch (e) { if (!lastData) app.innerHTML = '<div class="pad" style="padding-top:30vh"><div class="empty"><b>The matches didn’t load</b>Check your connection and open the app again.</div></div>'; }
 }
-load();
+// ---- Start screen: club badges behind the logo; it stays 2.5 s (longer only while the matches are still loading, at most 5 s; a tap ends it) ----
+if (SPL) {
+  const all = Object.keys(PSPEC).sort((a, b) => bh(a + 'x') - bh(b + 'x')), X = 58, Y = 52, cols = Math.ceil(innerWidth / X) + 2, rows = Math.ceil(innerHeight / Y) + 1;
+  let h = '';
+  for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++) { const [c, ...n] = all[(y * (cols + 5) + x) % all.length].split('|'); h += badgePentagon(c, n.join('|'), 44).replace('<svg ', `<svg style="left:${x * X - (y % 2 ? 0 : X / 2) - 14}px;top:${y * Y - 16}px" `); }
+  SPL.sp.querySelector('.b1').innerHTML = h;
+}
+let left = !SPL;
+function lift() {
+  if (left) return; left = true;
+  const { sp, lg, pts, poly, logo, N } = SPL, c = $('.card'), ease = 'cubic-bezier(.6,0,.2,1)', out = (e, d, ms) => e.animate([{ opacity: 1 }, { opacity: 0 }], { duration: ms, delay: d, easing: 'ease-out', fill: 'both' });
+  const rest = ['.b0', '.b1', 'p', '.ht'].map((s) => sp.querySelector(s));
+  if (!c || calm()) { out(sp, 0, 300).onfinish = () => sp.remove(); return; }
+  // The card's outline, starting at the point that lies best to the logo's first one
+  const b = c.getBoundingClientRect(), R = 20, box = pts(`M${b.right - R} ${b.top}a${R} ${R} 0 0 1 ${R} ${R}V${b.bottom - R}a${R} ${R} 0 0 1 ${-R} ${R}H${b.left + R}a${R} ${R} 0 0 1 ${-R} ${-R}V${b.top + R}a${R} ${R} 0 0 1 ${R} ${-R}Z`);
+  const mid = (P) => [0, 1].map((i) => P.reduce((s, q) => s + q[i], 0) / N), ang = (q, m) => Math.atan2(q[1] - m[1], q[0] - m[0]), a0 = ang(logo[0], mid(logo)), mb = mid(box);
+  let s0 = 0, bestD = 9; box.forEach((q, i) => { const d = Math.abs(Math.atan2(Math.sin(ang(q, mb) - a0), Math.cos(ang(q, mb) - a0))); if (d < bestD) { bestD = d; s0 = i; } });
+  const goal = box.slice(s0).concat(box.slice(0, s0));
+  c.style.visibility = 'hidden'; setTimeout(() => { c.style.visibility = ''; }, 490); // the pentagon stands in for the card until it has its shape
+  out(rest[2], 0, 160); out(rest[3], 0, 160); out(rest[1], 0, 300); out(rest[0], 200, 320);
+  lg.animate([{ clipPath: poly(logo) }, { clipPath: poly(goal), backgroundColor: getComputedStyle(c).backgroundColor }], { duration: 520, easing: ease, fill: 'forwards' });
+  out(lg, 500, 220).onfinish = () => sp.remove();
+}
+if (SPL) { SPL.sp.addEventListener('click', () => { if (lastData) lift(); }); setTimeout(lift, 5000); }
+load().then(() => { if (SPL) setTimeout(lift, Math.max(0, 2500 - (performance.now() - SPL.at))); });
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') load(); });
 // Boxing Day: flakes with their own size, speed and drift, and a drift of snow on the tab bar
 {
@@ -732,7 +783,7 @@ document.addEventListener('visibilitychange', () => { if (document.visibilitySta
 // Updates: looked for on every start and every return; when a new version takes over, reload once so it shows right away
 if ('serviceWorker' in navigator) {
   const had = !!navigator.serviceWorker.controller; let done = false;
-  navigator.serviceWorker.addEventListener('controllerchange', () => { if (had && !done) { done = true; location.reload(); } });
+  navigator.serviceWorker.addEventListener('controllerchange', () => { if (had && !done) { done = true; try { sessionStorage.setItem('nofa-quiet', '1'); } catch (e) {} location.reload(); } });
   addEventListener('load', () => navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then((g) => { document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') g.update().catch(() => {}); }); }).catch(() => {}));
 }
 }
