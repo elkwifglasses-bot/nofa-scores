@@ -14,6 +14,7 @@ A new app on the same data; the daily task and the rating model are unchanged.
 - **Match card:** a match opens in place as one big card and the page moves so that it's fully visible. "I've watched it", the score and the breakdown sit behind the three dots.
 - **Good and weak matches** stand out equally; everything in between is grey.
 - **Colours:** Kick-off (default), Floodlights, Golden boot, Sunday league and Away kit; Boxing Day still comes on by itself from 24 to 26 December.
+- **Font:** Asap, and Asap Condensed for headlines, names and ratings.
 - **Badges and flags** are pentagons, tilted like the logo.
 - **Bell:** opens the log of the daily updates.
 - **Logo and app icon:** the same rounded pentagon as the badges and flags; the app icon is grey on dark instead of green.

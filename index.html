@@ -14,11 +14,11 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="nofa scores">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Asap+Condensed:wght@600;700&family=Asap:wght@400;500;600&display=swap">
 <style>
 /* Each theme sets five things: top = boxes (the background is a darker version of it), acc = good matches and the big card,
    ink = text on acc, lo = weak matches, ui = the selected tab. Everything else is mixed from these. */
-:root{color-scheme:dark;--cd:'Barlow Condensed','Arial Narrow',sans-serif}
+:root{color-scheme:dark;--cd:'Asap Condensed','Arial Narrow',sans-serif}
 [data-scheme]{--fg:#F6F3FC;--bg:color-mix(in srgb,var(--top) 58%,#050614);--line:color-mix(in srgb,var(--top) 88%,#fff);--line2:color-mix(in srgb,var(--top) 72%,#fff);--mut:color-mix(in srgb,var(--top) 34%,#f4f2fb);
 --tr:var(--lo);--tri:#160F1C;--tw:color-mix(in srgb,var(--lo) 36%,var(--top));--twi:color-mix(in srgb,var(--lo) 38%,#fff)}
 [data-scheme=kickoff]{--top:#1C1E44;--acc:#FFA8D8;--ink:#261920;--lo:#6DB1FF;--ui:#E3A8FF}
@@ -31,7 +31,7 @@
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
 html{overflow-x:clip;-webkit-text-size-adjust:100%;overflow-anchor:none}
-body{margin:0;transition:background-color .3s;background:var(--bg);color:var(--fg);font:16px/1.4 Barlow,system-ui,sans-serif;-webkit-tap-highlight-color:transparent;overflow-x:clip}
+body{margin:0;transition:background-color .3s;background:var(--bg);color:var(--fg);font:16px/1.4 Asap,system-ui,sans-serif;-webkit-tap-highlight-color:transparent;overflow-x:clip}
 button,input{font:inherit;color:inherit}
 button{background:none;border:0;padding:0;text-align:left;cursor:pointer}
 a{color:inherit;text-decoration:none}
@@ -101,7 +101,7 @@ body{--paper:var(--bg)}.panel,.teams button{--paper:var(--top)}.card{--paper:var
 .lh span:last-child{margin-left:auto;font-weight:400;font-size:15px;color:var(--mut)}
 .row{display:flex;align-items:center;gap:12px;width:100%;min-height:72px;padding:11px 20px;border-top:1px solid var(--line)}
 .panel>.row:first-child,.lh+.row,.card+.row{border-top:0}
-.row>.x{flex:1}.row .nm{display:block;font:600 22px/25px var(--cd)}
+.row>.x{flex:1}.row .nm{display:block;word-spacing:.09em;font:600 22px/25px var(--cd)}
 .row small{display:block;margin-top:2px;font-size:14px;line-height:18px;color:var(--mut)}
 .row.seen .nm,.row.seen .tile{opacity:.5}
 .row .tm{flex:none;width:44px;font-weight:600}
@@ -120,7 +120,7 @@ body{--paper:var(--bg)}.panel,.teams button{--paper:var(--top)}.card{--paper:var
 .card .mt{display:flex;align-items:center;gap:8px;min-height:24px;padding-right:44px;font-size:15px;font-weight:600}
 .card .big2{display:flex;justify-content:space-between;align-items:flex-end;gap:10px;margin:14px 0}
 .card .t{display:grid;gap:6px;font:700 46px/42px var(--cd)}.card .t.long{font-size:36px}.card .t.xl{font-size:31px}.card .t>span{display:flex;align-items:center;gap:10px;white-space:nowrap}
-.card .r{font:700 80px/74px var(--cd)}.card.up .r small{display:block;margin-bottom:8px;font:600 14px/18px Barlow,sans-serif;text-align:right}.card.up.t1 .r{color:var(--acc)}
+.card .r{font:700 80px/74px var(--cd)}.card.up .r small{display:block;margin-bottom:8px;font:600 14px/18px Asap,sans-serif;text-align:right}.card.up.t1 .r{color:var(--acc)}
 .card .bd{padding:0 18px 16px}
 .card p{font-size:17px;line-height:24px;font-weight:500;margin-bottom:14px}.card p b{font-weight:600}
 .act{display:grid;grid-template-columns:minmax(0,1fr) 50px;gap:8px}
@@ -155,7 +155,7 @@ header{display:flex;align-items:center;justify-content:space-between;padding:10p
 .lgr .flag-p{width:27px;height:27px;margin:-1px 0 -1px -1px}
 .lgr .a{display:flex;align-items:center;gap:10px;margin-bottom:13px;font-weight:600;font-size:17px}.lgr .a svg:last-child{color:var(--mut)}
 .lgr .cnt{margin-left:auto;font-weight:400;font-size:15px;color:var(--mut)}.lgr .cnt b{color:var(--fg);font-weight:600}
-.bx{display:flex;flex-wrap:wrap;gap:5px}.bx i{display:grid;place-items:center;width:26px;height:26px;border-radius:7px;background:var(--line2);font:400 13px/1 Barlow,sans-serif}
+.bx{display:flex;flex-wrap:wrap;gap:5px}.bx i{display:grid;place-items:center;width:26px;height:26px;border-radius:7px;background:var(--line2);font:400 13px/1 Asap,sans-serif}
 .bx .t1{background:var(--acc)}.bx .t3,.bx .t4{background:var(--lo)}
 .lgr.off{opacity:.55}.lgr.off .a{margin:0}
 .sh .bx{margin-top:12px}.rd{margin:14px -12px 0}.rd .panel{margin-inline:0}
@@ -175,11 +175,11 @@ header{display:flex;align-items:center;justify-content:space-between;padding:10p
 .chart button{width:31px;min-height:60px;display:flex;flex-direction:column;justify-content:flex-end;gap:4px;text-align:center;font-size:14px;line-height:20px;color:var(--mut)}
 .chart i{display:block;width:31px;height:31px;border-radius:6px;background:var(--acc)}
 .chart button span{min-height:20px}.chart [aria-pressed=true]{color:var(--fg)}.chart [aria-pressed=true] i{background:var(--fg)}
-.cmp{display:grid;grid-template-columns:32px 130px minmax(0,1fr) 44px;gap:10px;align-items:center;width:100%;min-height:46px;padding:0 8px;font-weight:500}
+.cmp{display:grid;grid-template-columns:32px 144px minmax(0,1fr) 44px;gap:10px;align-items:center;width:100%;min-height:46px;padding:0 8px;font-weight:500}
 .cmp{color:var(--mut)}.cmp i{display:block;height:16px;border-radius:4px;background:var(--line2)}.cmp.on{color:var(--fg);font-weight:600;cursor:default}.cmp.on i{background:var(--acc)}.cmp:not(.on) .flag{filter:grayscale(1) brightness(.95);opacity:.6}.cmp>span{white-space:nowrap}.cmp b{font:700 22px/1 var(--cd);text-align:right}
 .teams{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .teams button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:104px;border-radius:14px;background:var(--top);font:600 22px/24px var(--cd);text-align:center;padding:6px}
-.teams .add{background:none;border:1px dashed var(--mut);font:600 16px Barlow,sans-serif;color:var(--mut)}
+.teams .add{background:none;border:1px dashed var(--mut);font:600 16px Asap,sans-serif;color:var(--mut)}
 .split{display:flex;gap:3px;height:28px;margin:14px 0 6px}.split i{border-radius:4px}
 .split3{display:flex;justify-content:space-between;color:var(--mut);font-size:15px}
 .pg{display:flex;align-items:center;gap:4px;padding:10px 12px 8px 6px;position:sticky;top:env(safe-area-inset-top,0px);z-index:3;background:var(--bg)}.pg h1{font:600 30px/34px var(--cd)}
@@ -383,7 +383,7 @@ const badgeShapes = (c, n, sz) => {
   const shp = BOUT[s.o], id = 'bq' + (buid++), t = s.code, w = t.length * 6.6 + 7;
   return '<svg class="bdg" width="' + sz + '" height="' + sz + '" viewBox="0 0 40 40" aria-hidden="true"><defs><clipPath id="' + id + '">' + shp + '</clipPath></defs>' + (s.o === 'C2' ? '<circle cx="20" cy="20" r="18.3" fill="none" stroke="currentColor" stroke-width="1.6"/>' : '') +
     '<g clip-path="url(#' + id + ')"><rect width="40" height="40" fill="currentColor" opacity="' + s.base + '"/><g opacity="' + s.acc + '">' + BPAT[s.p]('currentColor') + '</g></g>' + shp.replace('/>', ' fill="none" stroke="currentColor" stroke-width="1.8"/>') +
-    '<rect x="' + (20 - w / 2) + '" y="13.2" width="' + w + '" height="13.6" rx="3.5" fill="currentColor"/><text x="20" y="20" dy=".36em" text-anchor="middle" font-family="Barlow, sans-serif" font-weight="600" font-size="' + (t.length > 3 ? 8.4 : 10) + '" style="fill:var(--paper)">' + t + '</text></svg>';
+    '<rect x="' + (20 - w / 2) + '" y="13.2" width="' + w + '" height="13.6" rx="3.5" fill="currentColor"/><text x="20" y="20" dy=".36em" text-anchor="middle" font-family="Asap, sans-serif" font-weight="600" font-size="' + (t.length > 3 ? 8.4 : 10) + '" style="fill:var(--paper)">' + t + '</text></svg>';
 };
 
 // The nofa set: every club gets the pentagon of the nofa logo, tilted like it, a little less (26 degrees), filled, with big initials and one clear pattern behind them.
@@ -397,7 +397,7 @@ const badgePentagon = (c, n, sz) => {
   const s = PSPEC[c + '|' + n] || ORDER.map((x) => PSPEC[x + '|' + n]).find(Boolean) || { p: 0, o: .3, code: String(n).replace(/[<>&"']/g, '').slice(0, 3).toUpperCase() };
   const id = 'bp' + (buid++), l = s.code.length;
   return '<svg class="bdg" width="' + sz + '" height="' + sz + '" viewBox="0 0 40 40" aria-hidden="true"><defs><clipPath id="' + id + '">' + PENT + '</clipPath></defs>' + PENT.replace('/>', ' fill="currentColor" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/>') +
-    '<g clip-path="url(#' + id + ')" opacity="' + s.o + '" style="fill:var(--paper)"><g transform="rotate(26 20 20)">' + PPAT[s.p] + '</g></g><text x="20" y="20" dy=".35em" text-anchor="middle" font-family="Barlow Condensed, Arial Narrow, sans-serif" font-weight="700" font-size="' + [20, 20, 20, 17, 13.5, 11.5][Math.min(l, 5)] + '" style="fill:var(--paper)">' + s.code + '</text></svg>';
+    '<g clip-path="url(#' + id + ')" opacity="' + s.o + '" style="fill:var(--paper)"><g transform="rotate(26 20 20)">' + PPAT[s.p] + '</g></g><text x="20" y="20" dy=".35em" text-anchor="middle" font-family="Asap Condensed, Arial Narrow, sans-serif" font-weight="700" font-size="' + [20, 20, 20, 17, 13.5, 11.5][Math.min(l, 5)] + '" style="fill:var(--paper)">' + s.code + '</text></svg>';
 };
 let badgeSet = 'pentagon';
 const badge = (c, n, sz) => (badgeSet === 'shapes' ? badgeShapes : badgePentagon)(c, n, sz);
