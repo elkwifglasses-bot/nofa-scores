@@ -146,6 +146,7 @@ body{--paper:var(--bg)}.panel,.teams button{--paper:var(--top)}.card{--paper:var
 .card p{font-size:17px;line-height:24px;font-weight:500;margin-bottom:14px}.card p b{font-weight:600}
 .act{display:grid;grid-template-columns:minmax(0,1fr) 50px;gap:8px}
 .act .hl{min-height:50px;border-radius:12px;background:var(--fg);color:var(--bg);font-size:17px;font-weight:600;display:flex;align-items:center;justify-content:center;gap:10px}
+.act .no{background:color-mix(in srgb,var(--avg) 55%,transparent);color:var(--k);font-weight:500}
 .bm{min-height:50px;border:2px solid var(--k);border-radius:12px;display:flex;align-items:center;justify-content:center;gap:10px;font-weight:600;width:100%}
 .bm[aria-pressed=true] path,.hl .ico path,.dots3 circle{fill:currentColor}
 .vote button{min-height:46px;border:1.500px solid color-mix(in srgb,var(--k) 45%,transparent);border-radius:12px;font-weight:600;text-align:center}
@@ -542,7 +543,7 @@ function big(k, m) {
   const save = (t) => `<button class="bm" data-a="save" data-v="${id}" aria-pressed="${sv}" aria-label="${sv ? 'Saved' : 'Save for later'}">${mark}${t ? (sv ? 'Saved' : 'Save for later') : ''}</button>`;
   const links = `<div class="lks">All matches:${[m.h, m.a].filter((n) => !page || page.n !== n).map((n) => `<button data-a="team" data-v="${esc(n)}" data-c="${m.c}">${esc(nm(n))}</button>`).join('')}${page && page.k === 'league' ? '' : `<button data-a="league" data-v="${m.c}">${C[m.c]}</button>`}</div>`;
   if (up) return s + save(true) + links + '</div></div>';
-  s += u ? `<div class="act"><a class="hl" href="${esc(u)}" target="_blank" rel="noopener" data-a="hl" data-v="${id}">${icon('play', 18)}Highlights</a>${save(false)}</div>` : save(true);
+  s += `<div class="act">${u ? `<a class="hl" href="${esc(u)}" target="_blank" rel="noopener" data-a="hl" data-v="${id}">${icon('play', 18)}Highlights</a>` : '<span class="hl no">No highlights</span>'}${save(false)}</div>`;
   if (card.score) s += `<div class="blk"><div class="fs">Final score<b>${esc(m.s)}</b></div></div>`;
   if (x && (x.v == null || card.rate)) s += `<div class="blk"><h3>Was ${m.rt.toFixed(1)} fair?</h3><div class="three vote">${['Too high', 'Fair', 'Too low'].map((l, i) => `<button data-a="vote" data-v="${i}" data-m="${id}" aria-pressed="${x.v === i}">${l}</button>`).join('')}</div></div>`;
   else if (x) s += `<p class="note">Watched. You found the rating ${['too high', 'fair', 'too low'][x.v]}.</p>`;
