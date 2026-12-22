@@ -17,6 +17,9 @@ A new app on the same data; the daily task and the rating model are unchanged.
 - **Font:** Asap, and Asap Condensed for headlines, names and ratings.
 - **Badges and flags** are pentagons, tilted like the logo.
 - **Teasers instead of reports:** the text on a played match says what kind of match it is (goals, xG, shots, drama) and leads up to the advice: full match, highlights or skip. No number of goals, single events, table positions or timing. Recent good matches have their own text, all others get one built from their figures.
+- **Backup:** Options can save and load what the phone remembers (teams, saved and watched matches, colours).
+- **Previews** follow the new texts and end with a plan: keep the evening free, wait for the rating, or no need to plan around it.
+- **Font** is part of the app now, no longer loaded from Google. The older badge shapes are gone.
 - **Bell:** opens the log of the daily updates.
 - **Logo and app icon:** the same rounded pentagon as the badges and flags; the app icon is grey on dark instead of green.
 - **Start screen:** the pentagon starts grey, takes the theme's colour in front of the club badges and grows into the first match card (2.5 s; a tap skips it).

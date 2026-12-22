@@ -309,7 +309,7 @@ def cmd_previews(a):
         S, err = json.load(open(a.file)), []
         for i, t in S.items():
             if i not in fx: err.append(i + ': no such fixture'); continue
-            c, f = fx[i]; err += text_errors(i, t, 35, 60, [P[c].get(f['h']), P[c].get(f['a'])], BANNED_PV)
+            c, f = fx[i]; err += text_errors(i, t, 15, 34, [], BANNED_PV + BANNED_SUM)
         if err: die(err)
         for i, t in S.items(): fx[i][1]['pv'] = t
         store_fx(F); print('%d previews stored.' % len(S)); return
@@ -327,7 +327,9 @@ def cmd_previews(a):
             'avg_rating': (lambda v: round(sum(v) / len(v), 1) if v else None)([m['rt'] for m in rows if t in (m['h'], m['a'])]),
             'goals_per_match_both_teams': (lambda v: round(sum(v) / len(v), 1) if v else None)([sum(goals(m['s'])) for m in rows if t in (m['h'], m['a'])])}
         met = [m['rt'] for m in rows if {m['h'], m['a']} == {f['h'], f['a']}]
-        out.append({'id': i, 'round': f.get('r'), 'kickoff': f.get('t'), f['h']: info(f['h']), f['a']: info(f['a']),
+        v = pred.get(i)
+        out.append({'id': i, 'prediction': v, 'advice': 'his team, he watches it anyway' if fav(f) else 'keep the evening free' if (v or 0) >= 7 else 'wait for the rating' if (v or 0) >= 5.5 else 'no need to plan around it',
+                    'day': dt.date.fromisoformat(f['d']).strftime('%A'), 'round': f.get('r'), 'kickoff': f.get('t'), f['h']: info(f['h']), f['a']: info(f['a']),
                     'earlier_meetings_this_season_ratings': met, 'teams_in_table': len(P[c]),
                     'league_avg_rating': round(sum(m['rt'] for m in rows) / len(rows), 1)})
     print('PREVIEWS TO WRITE: %d' % len(out)); [print(json.dumps(o, ensure_ascii=False)) for o in out]

@@ -13,9 +13,13 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="nofa scores">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Asap+Condensed:wght@600;700&family=Asap:wght@400;500;600&display=swap">
+<link rel="preload" href="fonts/asap.woff" as="font" type="font/woff" crossorigin>
+<link rel="preload" href="fonts/asap-condensed-600.woff" as="font" type="font/woff" crossorigin>
+<link rel="preload" href="fonts/asap-condensed-700.woff" as="font" type="font/woff" crossorigin>
 <style>
+@font-face{font-family:Asap;font-weight:400 600;font-display:swap;src:url(fonts/asap.woff) format('woff')}
+@font-face{font-family:'Asap Condensed';font-weight:600;font-display:swap;src:url(fonts/asap-condensed-600.woff) format('woff')}
+@font-face{font-family:'Asap Condensed';font-weight:700;font-display:swap;src:url(fonts/asap-condensed-700.woff) format('woff')}
 /* Each theme sets five things: top = boxes (the background is a darker version of it), acc = good matches and the big card,
    ink = text on acc, lo = weak matches, ui = the selected tab. Everything else is mixed from these. */
 :root{color-scheme:dark;--cd:'Asap Condensed','Arial Narrow',sans-serif}
@@ -102,7 +106,7 @@ body{--paper:var(--bg)}.panel,.teams button{--paper:var(--top)}.card{--paper:var
 .row{display:flex;align-items:center;gap:12px;width:100%;min-height:72px;padding:11px 20px;border-top:1px solid var(--line)}
 .panel>.row:first-child,.lh+.row,.card+.row{border-top:0}
 .row>.x{flex:1}.row .nm{display:block;word-spacing:.09em;font:600 22px/25px var(--cd)}
-.row small{display:block;margin-top:2px;font-size:14px;line-height:18px;color:var(--mut)}
+.row small{display:block;font-weight:400;margin-top:2px;font-size:14px;line-height:18px;color:var(--mut)}
 .row.seen .nm,.row.seen .tile{opacity:.5}
 .row .tm{flex:none;width:44px;font-weight:600}
 .row .no{flex:none;width:22px;font:700 22px/1 var(--cd);color:var(--mut)}
@@ -125,7 +129,6 @@ body{--paper:var(--bg)}.panel,.teams button{--paper:var(--top)}.card{--paper:var
 .card p{font-size:17px;line-height:24px;font-weight:500;margin-bottom:14px}.card p b{font-weight:600}
 .act{display:grid;grid-template-columns:minmax(0,1fr) 50px;gap:8px}
 .act .hl{min-height:50px;border-radius:12px;background:var(--k);color:var(--c);font-size:17px;font-weight:600;display:flex;align-items:center;justify-content:center;gap:10px}
-.act .hl[disabled]{opacity:.55;cursor:default}
 .bm{min-height:50px;border:2px solid var(--k);border-radius:12px;display:flex;align-items:center;justify-content:center;gap:10px;font-weight:600;width:100%}
 .bm[aria-pressed=true] path{fill:currentColor}
 .card .duo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:8px}
@@ -321,21 +324,7 @@ const kickOf = (m) => { const t = m.t || FXT.get(m.id); return typeof t === 'str
 const predOf = (m) => PRED.get(m.id);
 </script>
 <script>
-// League flags, copied from the live nofa scores app
-const svgf = (inner, label) => '<svg class="flag' + (label === 'Switzerland' ? ' flag-ch' : '') + '" viewBox="0 0 30 20" preserveAspectRatio="none" role="img" aria-label="' + label + '">' + inner + '</svg>';
-const FLAG = {
-  sl: svgf('<rect x="5" width="20" height="20" rx="1.5" fill="#DA291C"/><rect x="13" y="4" width="4" height="12" fill="#fff"/><rect x="9" y="8" width="12" height="4" fill="#fff"/>', 'Switzerland'),
-  pl: svgf('<rect width="30" height="20" fill="#fff"/><rect x="12.5" width="5" height="20" fill="#CE1124"/><rect y="7.5" width="30" height="5" fill="#CE1124"/>', 'England'),
-  ll: svgf('<rect width="30" height="20" fill="#AA151B"/><rect y="5" width="30" height="10" fill="#F1BF00"/>', 'Spain'),
-  sa: svgf('<rect width="10" height="20" fill="#009246"/><rect x="10" width="10" height="20" fill="#fff"/><rect x="20" width="10" height="20" fill="#CE2B37"/>', 'Italy'),
-  bl: svgf('<rect width="30" height="6.67" fill="#000"/><rect y="6.67" width="30" height="6.67" fill="#DD0000"/><rect y="13.33" width="30" height="6.67" fill="#FFCE00"/>', 'Germany'),
-  cl: svgf('<rect width="30" height="20" rx="2" fill="#1B2A5C"/><path d="M10.5 4h9v4.2a4.5 4.5 0 0 1-9 0z" fill="#D9DEE6"/><path d="M10.6 5.2H8.4v1.6a2.6 2.6 0 0 0 2.6 2.4M19.4 5.2h2.2v1.6a2.6 2.6 0 0 1-2.6 2.4" fill="none" stroke="#D9DEE6" stroke-width="1.1"/><rect x="14.2" y="12.5" width="1.6" height="2.4" fill="#D9DEE6"/><rect x="11.5" y="14.8" width="7" height="1.8" rx=".6" fill="#D9DEE6"/>', 'Champions League'),
-  l1: svgf('<rect width="10" height="20" fill="#0055A4"/><rect x="10" width="10" height="20" fill="#fff"/><rect x="20" width="10" height="20" fill="#EF4135"/>', 'France'),
-};
-</script>
-<script>
-// Club badges: the geometric designs of the live nofa scores app (shapes, patterns and initials unchanged),
-// drawn in the text colour of the place they stand in, so they fit every scheme and card
+// Clubs: initials (and an old shape code, not used any more)
 const BDEF = {
   cl: 'AEK Athens:AEK:C,Bodo/Glimt:BOD:S,Club Brugge:CLB:S,Fenerbahce:FB:C,Feyenoord:FEY:C,Galatasaray:GS:S,LASK:LASK:S,PSV:PSV:C,Porto:FCP:S,Sabah:SAB:C,Shakhtar:SHA:O,Slavia Praha:SKS:C,Slovan Bratislava:SLO:C,Sporting CP:SCP:S,Viking:VIK:Q',
   pl: 'Arsenal:ARS:S,Aston Villa:AVL:S,Bournemouth:BOU:C,Brentford:BRE:C,Brighton:BHA:C,Chelsea:CHE:C,Coventry:COV:S,Crystal Palace:CRY:S,Everton:EVE:S,Fulham:FUL:S,Hull:HUL:S,Ipswich:IPS:S,Leeds:LEE:S,Liverpool:LIV:S,Man City:MCI:C,Man United:MUN:S,Newcastle:NEW:C,Nott\'m Forest:NFO:S,Sunderland:SUN:S,Tottenham:TOT:Q',
@@ -346,46 +335,7 @@ const BDEF = {
   sl: 'FC Basel:FCB:S,FC Zurich:FCZ:S,Grasshoppers:GC:C,Lausanne:LS:C,Lugano:LUG:S,Luzern:FCL:C,Servette:SFC:S,Sion:SIO:S,St. Gallen:FCSG:Q,Thun:THU:S,Vaduz:VAD:S,YB:YB:C',
 };
 const bh = (s) => { let x = 2166136261; for (const ch of s) { x ^= ch.charCodeAt(0); x = Math.imul(x, 16777619) >>> 0; } return x; };
-const BOUT = { C: '<circle cx="20" cy="20" r="18"/>', C2: '<circle cx="20" cy="20" r="14.5"/>', H: '<path d="M20 2 L36 11 V29 L20 38 L4 29 V11Z"/>',
-  S1: '<path d="M6 5 H34 V19 C34 28 28 34 20 37.5 C12 34 6 28 6 19 Z"/>', S2: '<path d="M6 5 H34 V22 A14 14 0 0 1 6 22 Z"/>',
-  S3: '<path d="M6 5 H34 V27 Q34 31 30 31 H24 L20 36.5 L16 31 H10 Q6 31 6 27Z"/>', S4: '<path d="M6 6 Q13 9 20 4 Q27 9 34 6 V19 C34 28 28 34 20 37.5 C12 34 6 28 6 19 Z"/>',
-  S5: '<path d="M5 6 H35 V24 L20 37 L5 24Z"/>', O: '<ellipse cx="20" cy="20" rx="14.5" ry="18.5"/>', Q: '<rect x="5" y="5" width="30" height="30" rx="7"/>',
-  Q2: '<path d="M11 4 H29 L36 11 V29 L29 36 H11 L4 29 V11Z"/>', D: '<path d="M20 2 L38 20 L20 38 L2 20Z"/>' };
-const BFAM = { C: ['C', 'C2', 'H'], S: ['S1', 'S2', 'S3', 'S4', 'S5'], O: ['O'], Q: ['Q', 'Q2'], D: ['D'] };
-const BG = [.08, .18, .3, .46, .64]; // strength of the shades, instead of the greys of the live app
-const BPAT = [
-  () => '', (a) => '<rect x="20" width="20" height="40" fill="' + a + '"/>', (a) => '<rect x="20" width="20" height="20" fill="' + a + '"/><rect y="20" width="20" height="20" fill="' + a + '"/>',
-  (a) => [8, 18, 28].map((x) => '<rect x="' + x + '" width="5" height="40" fill="' + a + '"/>').join(''),
-  (a) => [6, 13, 20, 27, 34].map((x) => '<rect x="' + x + '" width="2.2" height="40" fill="' + a + '"/>').join(''),
-  (a) => [8, 18, 28].map((y) => '<rect y="' + y + '" width="40" height="5" fill="' + a + '"/>').join(''),
-  (a) => '<rect y="15" width="40" height="10" fill="' + a + '"/>', (a) => '<rect x="15" width="10" height="40" fill="' + a + '"/>',
-  (a) => '<path d="M0 6 L6 0 L40 34 L34 40Z" fill="' + a + '"/>', (a) => '<path d="M0 26 L20 14 L40 26 V34 L20 22 L0 34Z" fill="' + a + '"/>',
-  (a) => { let s = ''; for (let i = 0; i < 5; i++) for (let j = 0; j < 5; j++) if ((i + j) % 2) s += '<rect x="' + i * 8 + '" y="' + j * 8 + '" width="8" height="8" fill="' + a + '"/>'; return s; },
-  (a) => '<rect x="16.5" width="7" height="40" fill="' + a + '"/><rect y="16.5" width="40" height="7" fill="' + a + '"/>',
-  (a) => '<path d="M0 4 L4 0 L20 16 L36 0 L40 4 L24 20 L40 36 L36 40 L20 24 L4 40 L0 36 L16 20Z" fill="' + a + '"/>',
-  (a) => '<circle cx="20" cy="20" r="11" fill="none" stroke="' + a + '" stroke-width="4"/>', (a) => '<rect width="40" height="13" fill="' + a + '"/>',
-  (a) => '<rect y="20" width="40" height="20" fill="' + a + '"/>', (a) => '<path d="M0 0 H40 L0 40Z" fill="' + a + '"/>', (a) => '<path d="M8 0 H32 L20 30Z" fill="' + a + '"/>',
-  (a) => [[12, 12], [28, 12], [12, 28], [28, 28], [20, 20]].map(([x, y]) => '<circle cx="' + x + '" cy="' + y + '" r="3.2" fill="' + a + '"/>').join(''),
-  (a) => '<path d="M0 40 L20 8 L40 40Z" fill="' + a + '"/>'];
-const BSPEC = {};
-Object.entries(BDEF).forEach(([lg, s]) => {
-  const cs = s.split(',').map((x) => x.split(':')), off = bh(lg) % BPAT.length;
-  cs.slice().sort((x, y) => bh(x[0]) - bh(y[0])).forEach(([n, code, f], i) => {
-    const k = bh(n), fam = BFAM[f]; let p = (off + i * 7) % BPAT.length;
-    if (f === 'D' && [1, 2, 15, 16].includes(p)) p = (p + 3) % BPAT.length;
-    if (f === 'C' && p === 10) p = (p + 4) % BPAT.length;
-    const bi = k % 3; BSPEC[lg + '|' + n] = { o: fam[(k >>> 5) % fam.length], p, base: BG[bi], acc: BG[Math.min(bi + 1 + ((k >>> 3) % 2), 4)], code };
-  });
-});
 let buid = 0;
-const badgeShapes = (c, n, sz) => {
-  const s = BSPEC[c + '|' + n] || ORDER.map((x) => BSPEC[x + '|' + n]).find(Boolean) || { o: 'C', p: 0, base: BG[1], acc: BG[2], code: String(n).replace(/^(FC|AC|AS|SC|RC|CA)\s+/i, '').replace(/[<>&"']/g, '').slice(0, 3).toUpperCase() };
-  const shp = BOUT[s.o], id = 'bq' + (buid++), t = s.code, w = t.length * 6.6 + 7;
-  return '<svg class="bdg" width="' + sz + '" height="' + sz + '" viewBox="0 0 40 40" aria-hidden="true"><defs><clipPath id="' + id + '">' + shp + '</clipPath></defs>' + (s.o === 'C2' ? '<circle cx="20" cy="20" r="18.3" fill="none" stroke="currentColor" stroke-width="1.6"/>' : '') +
-    '<g clip-path="url(#' + id + ')"><rect width="40" height="40" fill="currentColor" opacity="' + s.base + '"/><g opacity="' + s.acc + '">' + BPAT[s.p]('currentColor') + '</g></g>' + shp.replace('/>', ' fill="none" stroke="currentColor" stroke-width="1.8"/>') +
-    '<rect x="' + (20 - w / 2) + '" y="13.2" width="' + w + '" height="13.6" rx="3.5" fill="currentColor"/><text x="20" y="20" dy=".36em" text-anchor="middle" font-family="Asap, sans-serif" font-weight="600" font-size="' + (t.length > 3 ? 8.4 : 10) + '" style="fill:var(--paper)">' + t + '</text></svg>';
-};
-
 // The nofa set: every club gets the pentagon of the nofa logo, tilted like it, a little less (26 degrees), filled, with big initials and one clear pattern behind them.
 // Patterns are dealt out within a league, so no two of its clubs share the same one; they follow no real crest.
 const PENT = '<path d="M20 3.5 L37.200 16 L30.600 36 H9.400 L2.800 16Z" transform="translate(0 -1.500) rotate(26 20 21.500)"/>';
@@ -399,15 +349,13 @@ const badgePentagon = (c, n, sz) => {
   return '<svg class="bdg" width="' + sz + '" height="' + sz + '" viewBox="0 0 40 40" aria-hidden="true"><defs><clipPath id="' + id + '">' + PENT + '</clipPath></defs>' + PENT.replace('/>', ' fill="currentColor" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/>') +
     '<g clip-path="url(#' + id + ')" opacity="' + s.o + '" style="fill:var(--paper)"><g transform="rotate(26 20 20)">' + PPAT[s.p] + '</g></g><text x="20" y="20" dy=".35em" text-anchor="middle" font-family="Asap Condensed, Arial Narrow, sans-serif" font-weight="700" font-size="' + [20, 20, 20, 17, 13.5, 11.5][Math.min(l, 5)] + '" style="fill:var(--paper)">' + s.code + '</text></svg>';
 };
-let badgeSet = 'pentagon';
-const badge = (c, n, sz) => (badgeSet === 'shapes' ? badgeShapes : badgePentagon)(c, n, sz);
+const badge = badgePentagon;
 
 // League flags in the same pentagon, in their own colours
 const PENT_SOFT = 'M25.5 2.8 Q28.7 2.2 30.2 5.0 L38.1 19.9 Q39.6 22.8 37.4 25.1 L25.7 37.2 Q23.4 39.5 20.6 38.1 L5.4 30.7 Q2.5 29.3 3.0 26.1 L5.3 9.4 Q5.8 6.2 8.9 5.7Z';
-const FLAG_BOX = Object.assign({}, FLAG);
 const flagPent = (inner, label) => '<svg class="flag flag-p" viewBox="0 0 40 40" role="img" aria-label="' + label + '"><defs><clipPath id="pf"><path d="' + PENT_SOFT + '"/></clipPath></defs><g clip-path="url(#pf)"><g transform="translate(0 -1)">' + inner + '</g></g>' + '</svg>';
 const band = (x, y, w, h, c) => '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" fill="' + c + '"/>';
-const FLAG_PENT = {
+const FLAG = {
   sl: flagPent(band(0, -2, 40, 46, '#DA291C') + band(16.5, 11, 7, 21, '#fff') + band(9.5, 18, 21, 7, '#fff'), 'Switzerland'),
   pl: flagPent(band(0, -2, 40, 46, '#fff') + band(16.5, -2, 7, 46, '#CE1124') + band(0, 17.5, 40, 7, '#CE1124'), 'England'),
   ll: flagPent(band(0, -2, 40, 46, '#AA151B') + band(0, 14, 40, 13, '#F1BF00'), 'Spain'),
@@ -416,7 +364,6 @@ const FLAG_PENT = {
   l1: flagPent(band(0, -2, 14.5, 46, '#0055A4') + band(14.5, -2, 11, 46, '#fff') + band(25.5, -2, 15, 46, '#EF4135'), 'France'),
   cl: flagPent(band(0, -2, 40, 46, '#3450B4') + '<g transform="translate(-4 4) scale(1.6)"><path d="M10.5 4h9v4.200a4.500 4.500 0 0 1-9 0z" fill="#D9DEE6"/><rect x="14.200" y="12.500" width="1.600" height="2.400" fill="#D9DEE6"/><rect x="11.500" y="14.800" width="7" height="1.800" rx=".6" fill="#D9DEE6"/></g>', 'Champions League'),
 };
-const useSet = (s) => { badgeSet = s; Object.assign(FLAG, s === 'shapes' ? FLAG_BOX : FLAG_PENT); };
 // The mark of your own teams: the small pentagon, filled, or as an outline where it can be switched on
 const mine5 = (sz, on = true) => '<svg class="m5" width="' + sz + '" height="' + sz + '" viewBox="0 0 40 40" aria-hidden="true"><path d="' + PENT_SOFT + '"' + (on ? ' fill="currentColor"' : ' transform="translate(2.500 2.500) scale(.875)" fill="none" stroke="currentColor" stroke-width="4.500" stroke-linejoin="round"') + '/></svg>';
 </script>
@@ -447,7 +394,7 @@ if (!SCH.some(([k]) => k === me.scheme)) me.scheme = ['green', 'forest'].include
 const xmasNow = () => { const d = new Date(); return d.getMonth() === 11 && d.getDate() >= 24 && d.getDate() <= 26; };
 const theme = () => xmasNow() && me.noXmas !== new Date().getFullYear() ? 'xmas' : me.scheme;
 const paint = () => {
-  document.documentElement.dataset.scheme = theme(); useSet(me.badges || 'pentagon');
+  document.documentElement.dataset.scheme = theme();
   // The phone's status bar in the background colour (the same mix as --bg)
   const t = getComputedStyle(document.documentElement).getPropertyValue('--top').trim(), mix = [1, 3, 5].map((i, n) => Math.round(parseInt(t.slice(i, i + 2), 16) * .58 + [5, 6, 20][n] * .42).toString(16).padStart(2, '0')).join('');
   document.querySelector('meta[name=theme-color]').content = '#' + mix;
@@ -500,6 +447,13 @@ function describe(m) {
   return s1 + ' ' + s2;
 }
 const reason = (m) => m.sum || describe(m);
+// A match to come: what to expect (pv = written for it, otherwise from the figures behind the prediction) and whether to plan for it
+const plan = (m) => { const v = pred(m); return isFav(m) ? 'Your team, so you’ll be watching anyway.' : v >= 7 ? 'Keep the evening free.' : v >= 5.5 ? 'Wait for the rating.' : 'No need to plan around it.'; };
+function ahead(m) {
+  const p = PRED.get(m.id); if (!p) return 'Too early to say much about this one.';
+  const d = (p.gH + p.gA) / 2 - p.lgG, s = p.parts.includes('derby') ? ' It’s a derby, so tempers are included.' : p.parts.some((x) => /^both/.test(x)) ? ' There’s a lot at stake for both.' : p.parts.length ? ' There’s something at stake as well.' : '';
+  return (d > .3 ? 'Their matches usually bring more goals than the league average.' : d < -.3 ? 'Their matches usually bring fewer goals than the league average.' : 'Their matches bring about as many goals as the league average.') + s;
+}
 const cls = (m) => m.rt == null ? 'up' + (pred(m) >= 7 ? ' t1' : '') : m.rt >= 7 ? 't1' : m.rt >= 4.5 ? 't2' : m.rt >= 3 ? 't3' : 't4';
 const pt = (v) => v == null ? '' : v >= 7 ? 't1' : v >= 4.5 ? '' : 't3';
 const tile = (m) => m.rt != null ? `<span class="tile ${cls(m)}">${m.rt.toFixed(1)}</span>` : `<span class="tile pr ${pt(pred(m))}"${pred(m) != null ? ` aria-label="Predicted ${pred(m).toFixed(1)}"` : ''}>${pred(m) != null ? pred(m).toFixed(1) : '–'}</span>`;
@@ -520,15 +474,15 @@ function item(ctx, m, o = {}) {
 }
 function big(k, m) {
   const x = me.seen[m.id], up = m.rt == null, sv = me.saved.includes(m.id), long = Math.max(nm(m.h).length, nm(m.a).length) - 1, u = link(m), id = esc(m.id), val = up ? pred(m) : m.rt;
-  const text = up ? String(m.pv || '').split(/(?<=[.!?]) +/).slice(0, 2).join(' ') || 'Predicted from both teams’ matches so far and what is at stake.' : reason(m);
+  const text = up ? m.pv || ahead(m) : reason(m);
   const day = up ? dayName(m.d) + (kickOf(m) ? ', ' + kickOf(m) : '') : short(m.d);
   let s = `<div class="card ${cls(m)}" data-k="${esc(k)}"><button class="top" data-a="open" data-v="${esc(k)}" aria-expanded="true"><span class="mt">${FLAG[m.c]}<span>${C[m.c]}, ${day}</span></span><span class="big2"><span class="t ${long > 9 ? 'xl' : long > 5 ? 'long' : ''}">${[m.h, m.a].map((n) => `<span>${badge(m.c, n, 40)}${esc(nm(n))}</span>`).join('')}</span><span class="r">${up ? '<small>Predicted</small>' : ''}${val == null ? '–' : val.toFixed(1)}</span></span></button>
   ${up ? '' : `<button class="dots3" data-a="menu" aria-label="More" aria-expanded="${!!card.menu}"><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg></button>`}${card.menu ? menu(m, x) : ''}<div class="bd">`;
-  s += `<p>${esc(text)} ${up ? '' : `<b>${verdict(m)}</b>`}</p>`;
+  s += `<p>${esc(text)} <b>${up ? plan(m) : verdict(m)}</b></p>`;
   const save = (t) => `<button class="bm" data-a="save" data-v="${id}" aria-pressed="${sv}" aria-label="${sv ? 'Saved' : 'Save for later'}">${mark}${t ? (sv ? 'Saved' : 'Save for later') : ''}</button>`;
   const links = `<div class="lks">All matches:${[m.h, m.a].filter((n) => !page || page.n !== n).map((n) => `<button data-a="team" data-v="${esc(n)}" data-c="${m.c}">${esc(nm(n))}</button>`).join('')}${page && page.k === 'league' ? '' : `<button data-a="league" data-v="${m.c}">${C[m.c]}</button>`}</div>`;
   if (up) return s + save(true) + links + '</div></div>';
-  s += `<div class="act">${u ? `<a class="hl" href="${esc(u)}" target="_blank" rel="noopener" data-a="hl" data-v="${id}"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 1.500v13l11-6.500z" fill="currentColor"/></svg>Highlights</a>` : '<button class="hl" disabled>No highlights</button>'}${save(false)}</div>`;
+  s += u ? `<div class="act"><a class="hl" href="${esc(u)}" target="_blank" rel="noopener" data-a="hl" data-v="${id}"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 1.500v13l11-6.500z" fill="currentColor"/></svg>Highlights</a>${save(false)}</div>` : save(true);
   if (card.score) s += `<div class="blk"><div class="fs">Final score<b>${esc(m.s)}</b></div></div>`;
   if (x && (x.v == null || card.rate)) s += `<div class="blk"><h3>Was ${m.rt.toFixed(1)} fair?</h3><div class="three vote">${['Too high', 'Fair', 'Too low'].map((l, i) => `<button data-a="vote" data-v="${i}" data-m="${id}" aria-pressed="${x.v === i}">${l}</button>`).join('')}</div></div>`;
   else if (x) s += `<p class="note">Watched. You found the rating ${['too high', 'fair', 'too low'][x.v]}.</p>`;
@@ -615,7 +569,7 @@ function teamPage() {
   + `<div class="sec" style="margin-top:24px"><div class="sh"><h2>${ms.filter(good).length} of ${ms.length} good</h2><p>One square per match, newest on the right</p></div><div class="box"><div style="padding:0 8px">${dots(ms)}</div></div></div>`
   + (up.length ? sec('Upcoming', '', panel(up.map((m) => item('u', m, { meta: dayName(m.d) + (kickOf(m) ? ', ' + kickOf(m) : '') })).join(''))) : '') + sec('Played', '', panel(ms.map((m) => item('p', m, { meta: round(m) + ', ' + short(m.d) })).join(''))) + '</div>';
 }
-const optPage = () => top('Options') + `<div class="wrap">${sec('Colours', '', panel((xmasNow() ? [['xmas', 'Boxing Day']] : []).concat(SCH).map(([k, l]) => `<button class="row" data-a="scheme" data-v="${k}"><span class="pv" data-scheme="${k}" aria-hidden="true"><b>8.0</b><span><i></i><i></i><i></i></span></span><span class="x" style="font-weight:600">${l}</span><span style="color:var(--mut)">${theme() === k ? 'Selected' : ''}</span></button>`).join('')))}${sec('Badges and flags', '', panel([['pentagon', 'Pentagons'], ['shapes', 'Shapes']].map(([k, l]) => `<button class="row" data-a="badges" data-v="${k}"><span style="display:flex;gap:6px">${['Liverpool', 'Inter'].map((n) => (k === 'shapes' ? badgeShapes : badgePentagon)('', n, 34)).join('')}</span>${(k === 'shapes' ? FLAG_BOX : FLAG_PENT).sl}<span class="x" style="font-weight:600">${l}</span><span style="color:var(--mut)">${badgeSet === k ? 'Selected' : ''}</span></button>`).join('')))}<p class="sub" style="padding:18px 8px">Test version with matches up to ${short(rated.reduce((x, m) => m.d > x ? m.d : x, '0'))}. What you save or mark stays on this device.</p></div>`;
+const optPage = () => top('Options') + `<div class="wrap">${sec('Colours', '', panel((xmasNow() ? [['xmas', 'Boxing Day']] : []).concat(SCH).map(([k, l]) => `<button class="row" data-a="scheme" data-v="${k}"><span class="pv" data-scheme="${k}" aria-hidden="true"><b>8.0</b><span><i></i><i></i><i></i></span></span><span class="x" style="font-weight:600">${l}</span><span style="color:var(--mut)">${theme() === k ? 'Selected' : ''}</span></button>`).join('')))}${sec('Backup', 'Your teams, saved and watched matches are stored only on this phone', panel('<button class="row" data-a="backup"><span class="x" style="font-weight:600">Save a backup<small>A small file in your downloads</small></span></button><button class="row" data-a="restore"><span class="x" style="font-weight:600">Load a backup<small>Adds to what is already here</small></span></button>'))}${page.msg ? `<p class="sub" role="status" style="padding:14px 8px">${esc(page.msg)}</p>` : ''}</div>`;
 const teamList = (q) => { const k = (s) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(), T = new Map(); rated.forEach((m) => [m.h, m.a].forEach((n) => { if (!T.has(n) || m.c !== 'cl') T.set(n, m.c); })); return [...T].filter(([n]) => k(n + ' ' + nm(n)).includes(k(q))).sort((a, b) => ORDER.indexOf(a[1]) - ORDER.indexOf(b[1]) || nm(a[0]).localeCompare(nm(b[0]))).map(([n, c]) => `<button class="row" data-a="fav" data-v="${esc(n)}">${badge(c, n, 30)}<span class="x nm">${esc(nm(n))}</span><span style="display:grid;color:${me.fav.includes(n) ? 'var(--fg)' : 'var(--mut)'}">${mine5(24, me.fav.includes(n))}</span></button>`).join('') || '<p class="sub">No team found.</p>'; };
 const addPage = () => top('Add a team') + `<div class="wrap"><input class="srch" id="q" type="search" placeholder="Search a team" aria-label="Search a team" value="${esc(page.q || '')}"><div class="panel" id="tl" style="margin-top:4px">${teamList(page.q || '')}</div></div>`;
 
@@ -637,6 +591,32 @@ function logPage() {
   return top('Daily updates') + `<div class="wrap">${sec('Last update', '', `<div class="up1">${sign(state === 'ok' ? (skip ? 'skip' : 'ok') : 'bad')}<div><b>${head}</b><p>${runDay(r)}, ${hm(r.end || r.start)}</p>${runLgs(r)}</div></div>`)}`
     + (RUNS.length > 1 ? sec('Earlier', '', panel(RUNS.slice(1, 15).map((x) => { const k = runN(x); return `<div class="lg1">${sign(!x.ok ? 'bad' : k ? 'ok' : 'skip')}<div><div class="hd">${runDay(x)}<span>${hm(x.end || x.start)}</span><span>${!x.ok ? 'Failed' : k ? many(k) : 'No matches'}</span></div>${runLgs(x)}</div></div>`; }).join(''))) : '') + '</div>';
 }
+
+// ---- Backup of what this phone remembers: a file to save, and to load on another phone or after installing again ----
+function backup() {
+  const a = document.createElement('a'), u = URL.createObjectURL(new Blob([JSON.stringify({ app: 'nofa scores', saved: today(), me })], { type: 'application/json' }));
+  a.href = u; a.download = 'nofa-scores-backup-' + today() + '.json'; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 10000);
+  page.msg = 'Backup saved to your downloads.'; draw();
+}
+function restore() {
+  const f = Object.assign(document.createElement('input'), { type: 'file', accept: '.json,application/json' });
+  f.onchange = async () => {
+    let m = null; try { const b = JSON.parse(await f.files[0].text()); if (b.app === 'nofa scores' && b.me && typeof b.me === 'object') m = b.me; } catch (e) {}
+    if (page && page.k === 'opts') page.msg = 'That isn’t a nofa scores backup.';
+    if (m) {
+      const list = (x) => (Array.isArray(x) ? x : []).filter((s) => typeof s === 'string'), S = m.seen && typeof m.seen === 'object' ? m.seen : {};
+      me.fav = [...new Set(me.fav.concat(list(m.fav)))]; me.saved = [...new Set(me.saved.concat(list(m.saved)))];
+      let n = 0; Object.entries(S).forEach(([id, x]) => { if (!x || typeof x !== 'object') return; n++; const o = me.seen[id] || {}, v = o.v ?? ([0, 1, 2].includes(x.v) ? x.v : null); me.seen[id] = Object.assign({ at: o.at || +x.at || Date.now() }, v == null ? {} : { v }); });
+      if (SCH.some(([k]) => k === m.scheme)) me.scheme = m.scheme;
+      keep(); paint();
+      if (page && page.k === 'opts') page.msg = `Backup loaded: ${list(m.fav).length} teams, ${list(m.saved).length} saved and ${n} watched matches.`;
+    }
+    draw();
+  };
+  f.click();
+}
+// Ask the phone not to clear this data when it runs low on storage (granted silently to installed apps)
+try { if (navigator.storage && navigator.storage.persist && matchMedia('(display-mode: standalone)').matches) navigator.storage.persist().catch(() => {}); } catch (e) {}
 
 // ---- Draw and react ----
 function draw(up) {
@@ -749,10 +729,10 @@ const A = {
     if (close) { const c = $('.chart'); c.after(a); const fade = !calm() && a.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 200, fill: 'forwards' }); move([{ el: a, a: h, b: 0 }], Math.min(y, Math.max(0, document.documentElement.scrollHeight - h - innerHeight)), () => { if (fade) fade.cancel(); a.remove(); }); return; }
     const el = $('.rd'), H = el.offsetHeight; reveal([...el.querySelectorAll('.lh,.row')], 6); move([{ el, a: h, b: H }], y);
   }, best: () => more('[data-v^="b|"],[data-k^="b|"]', () => { page.best = (page.best || 5) + 10; }), teams: () => more('.tr', () => { page.all = !page.all; }), seenall: () => more('[data-v^="v|"],[data-k^="v|"]', () => { seenAll = true; }),
-  save: (v) => { flip(me.saved, v); draw(); }, fav: (v) => { flip(me.fav, v); draw(); }, badges: (v) => { me.badges = v; keep(); paint(); draw(); melt(); }, scheme: (v) => { if (v === 'xmas') delete me.noXmas; else { me.scheme = v; if (xmasNow()) me.noXmas = new Date().getFullYear(); } keep(); paint(); draw(); melt(); },
+  save: (v) => { flip(me.saved, v); draw(); }, fav: (v) => { flip(me.fav, v); draw(); }, scheme: (v) => { if (v === 'xmas') delete me.noXmas; else { me.scheme = v; if (xmasNow()) me.noXmas = new Date().getFullYear(); } keep(); paint(); draw(); melt(); },
   seen: (v) => grow(() => { me.seen[v] = { at: Date.now() }; keep(); }), unseen: (v) => grow(() => { delete me.seen[v]; keep(); card.rate = false; }),
   vote: (v, el) => grow(() => { me.seen[el.dataset.m].v = +v; keep(); card.rate = false; }), rate: () => grow(() => { card.rate = true; }), score: () => grow(() => { card.score = !card.score; }), why: () => grow(() => { card.why = !card.why; }),
-  hl: () => {}
+  hl: () => {}, backup: () => backup(), restore: () => restore()
 };
 document.addEventListener('click', (e) => { const el = e.target.closest('[data-a]'), a = el && el.dataset.a; if (card.menu && a !== 'menu' && !e.target.closest('.menu')) { card.menu = false; draw(); if (a !== 'hl') return; } if (el && A[a]) A[a](el.dataset.v, el); });
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && card.menu) { card.menu = false; draw(); } });

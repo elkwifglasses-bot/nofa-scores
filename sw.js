@@ -1,10 +1,10 @@
 // nofa scores offline cache.
 // The page itself comes from the cache first, so the app paints at once (Android's start screen hands over sooner);
 // a fresh copy is fetched in the background every time and is used from the next start. Data files: network first.
-// Fonts (Google Fonts, other origin): cache first, refreshed in the background. Icons etc.: the same.
-const CACHE = 'nofa-v31';
-const SHELL = ['./', 'index.html', 'manifest.webmanifest', 'icons/favicon.svg', 'icons/apple-touch-icon.png', 'icons/icon-192.png', 'icons/icon-512.png'];
-const FONT_HOSTS = ['fonts.googleapis.com', 'fonts.gstatic.com'];
+// Fonts and icons: cache first, refreshed in the background.
+const CACHE = 'nofa-v32';
+const SHELL = ['./', 'index.html', 'manifest.webmanifest', 'icons/favicon.svg', 'icons/apple-touch-icon.png', 'icons/icon-192.png', 'icons/icon-512.png',
+  'fonts/asap.woff', 'fonts/asap-condensed-600.woff', 'fonts/asap-condensed-700.woff'];
 
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL.map((u) => new Request(u, { cache: 'reload' })))).then(() => self.skipWaiting()));
@@ -27,10 +27,7 @@ const cacheFirst = (e, key) => caches.match(key).then((hit) => {
 self.addEventListener('fetch', (e) => {
   const url = new URL(e.request.url);
   if (e.request.method !== 'GET') return;
-  if (url.origin !== location.origin) {
-    if (FONT_HOSTS.includes(url.hostname)) e.respondWith(cacheFirst(e, e.request));
-    return;
-  }
+  if (url.origin !== location.origin) return;
   // The app page: cached copy first (refreshed in the background for the next start); network when nothing is cached yet
   if (e.request.mode === 'navigate' || url.pathname.endsWith('/') || url.pathname.endsWith('/index.html')) {
     const net = fresh(e.request, e.request);
