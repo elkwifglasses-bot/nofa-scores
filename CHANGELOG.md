@@ -27,6 +27,7 @@ A new app on the same data; the daily task and the rating model are unchanged.
 - **Undo:** saving and marking as watched show a short message with an undo button.
 - **Easier to tap and read:** rounds in the chart are 44 px wide, the "New" tag is larger.
 - **Top bar:** logo, bell and options are on all three tabs and stay in place while scrolling; a thin line separates the bar from the page.
+- **My taste:** after 20 verdicts Mine says what you value more or less than the model, and a switch adjusts all ratings by up to 1.2 points. Calculated on the phone; `data/` stays as it is.
 - **Backup:** Options can save and load what the phone remembers (teams, saved and watched matches, colours).
 - **Previews** follow the new texts and end with a plan: keep the evening free, wait for the rating, or no need to plan around it.
 - **Font** is part of the app now, no longer loaded from Google. The older badge shapes are gone.

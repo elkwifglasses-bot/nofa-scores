@@ -220,6 +220,8 @@ body{--paper:var(--bg)}.panel,.teams button{--paper:var(--top)}.card{--paper:var
 .cols button{display:grid;justify-items:center;gap:9px;padding:6px 0;font-size:15px;line-height:20px;font-weight:600;text-align:center}.cols span{color:var(--lbl)}
 .cols i{display:grid;place-items:center;width:62px;height:62px;border-radius:50%;background:var(--acc)}
 .cols [aria-pressed=true] i{box-shadow:0 0 0 4px var(--gap),0 0 0 7px var(--lbl)}.cols svg{width:26px;height:26px;padding:5px;border-radius:50%;background:#fff;color:#171B2D}
+.taste{padding:0 8px}.taste p{font-size:17px;line-height:24px}.taste .sub{font-size:15px}.taste+.panel{margin-top:14px}
+.sw{flex:none;width:52px;height:32px;border-radius:16px;background:var(--line2);transition:background-color .2s}.sw::after{content:'';display:block;width:24px;height:24px;margin:4px;border-radius:50%;background:#fff;transition:transform .2s}[aria-checked=true] .sw{background:var(--acc)}[aria-checked=true] .sw::after{transform:translateX(20px);background:var(--ink)}
 /* A popup with a choice */
 dialog{width:min(340px,calc(100vw - 48px));padding:0;border:0;border-radius:26px;background:var(--top);color:var(--fg);box-shadow:0 18px 60px rgba(0,0,0,.45)}dialog::backdrop{background:rgba(0,0,0,.55)}
 dialog[open]{animation:ask .2s cubic-bezier(.2,.7,.2,1)}@keyframes ask{from{opacity:0;transform:scale(.95)}}
@@ -462,7 +464,7 @@ const link = (m) => /^[\w-]{11}$/.test(m.v || '') ? 'https://www.youtube.com/wat
 // ---- What to do with a match (advice) and the text that leads up to it. The text says what kind of match it is: goals, expected
 // goals, shots, drama. It never says how many goals, which event, for whom or when. sum = written for the match, otherwise built from
 // the figures. ----
-const adv = (m) => { const f = isFav(m); return m.rt >= FULL || f && m.rt >= GOOD ? 'full' : m.rt >= GOOD ? 'hl' : m.rt >= 4.5 ? 'some' : 'skip'; };
+const adv = (m, v = m.rt) => { const f = isFav(m); return v >= FULL || f && v >= GOOD ? 'full' : v >= GOOD ? 'hl' : v >= 4.5 ? 'some' : 'skip'; };
 const verdict = (m) => { const a = adv(m), f = isFav(m);
   return a === 'full' ? (m.rt >= FULL ? 'Worth all 90 minutes.' : 'For your team, take all 90 minutes.')
     : a === 'skip' ? (f ? 'Even for your team, the highlights will do.' : 'You can skip this one.')
@@ -499,7 +501,7 @@ function describe(m) {
   const s2 = a === 'skip' && f.g === 'many' ? one('skipM', 7) : f.d > 1 ? one(a + '2', 7) : f.d ? one(a + '1', 7) : f.swing ? one(a + 'S', 7) : one(a === 'some' || a === 'skip' ? a + '00' : a + '0', 7);
   return s1 + ' ' + s2;
 }
-const reason = (m) => m.sum || describe(m);
+const reason = (m) => m.sum && adv(m) === adv(m, m.r0) ? m.sum : describe(m); // the stored text leads up to the advice for the model's rating
 // A match to come: what to expect (pv = written for it, otherwise from the figures behind the prediction) and whether to plan for it
 const plan = (m) => { const v = pred(m); return isFav(m) ? 'Your team, so you’ll be watching anyway.' : v >= 7 ? 'Keep the evening free.' : v >= 5.5 ? 'Wait for the rating.' : 'No need to plan around it.'; };
 function ahead(m) {
@@ -542,7 +544,7 @@ function big(k, m) {
   if (card.score) s += `<div class="blk"><div class="fs">Final score<b>${esc(m.s)}</b></div></div>`;
   if (x && (x.v == null || card.rate)) s += `<div class="blk"><h3>Was ${m.rt.toFixed(1)} fair?</h3><div class="three vote">${['Too high', 'Fair', 'Too low'].map((l, i) => `<button data-a="vote" data-v="${i}" data-m="${id}" aria-pressed="${x.v === i}">${l}</button>`).join('')}</div></div>`;
   else if (x) s += `<p class="note">Watched. You found the rating ${['too high', 'fair', 'too low'][x.v]}.</p>`;
-  if (card.why) s += `<div class="blk brk"><h3>Why ${m.rt.toFixed(1)}?</h3>${(m.w || []).map((p) => { const l = String(p[0]).replace(/ \(.*\)$/, ''); return `<div><span>${esc(PART[l] || l)}</span><span>${esc(p[1])}</span></div>`; }).join('')}</div>`;
+  if (card.why) s += `<div class="blk brk"><h3>Why ${m.rt.toFixed(1)}?</h3>${(m.w || []).map((p) => { const l = String(p[0]).replace(/ \(.*\)$/, ''); return `<div><span>${esc(PART[l] || l)}</span><span>${esc(p[1])}</span></div>`; }).join('')}${m.rt !== m.r0 ? `<div><span>Your taste</span><span>${(m.rt > m.r0 ? '+' : '-') + Math.abs(m.rt - m.r0).toFixed(1)}</span></div>` : ''}</div>`;
   return s + links + '</div></div>';
 }
 // Everything that is not needed every time sits behind the three dots
@@ -568,7 +570,7 @@ const topTen = () => memo('ten|' + today(), findTen);
 function findTen() {
   const t = today(), y = +t.slice(0, 4) - (t.slice(5) < '07' ? 1 : 0), cut = y + '-12-20';
   if (t <= cut || t >= y + 1 + '-02-15' || rated.some((m) => m.c === 'sl' && m.d > cut)) return null;
-  const L = rated.filter((m) => m.d > y + '-07-01' && m.d <= cut).sort(byRt).slice(0, 10);
+  const L = rated.filter((m) => m.d > y + '-07-01' && m.d <= cut).sort((a, b) => b.r0 - a.r0 || (a.d < b.d ? 1 : -1)).slice(0, 10).sort(byRt);
   return L.length === 10 ? L : null;
 }
 const tenDone = (L) => L.filter(seen).length;
@@ -585,7 +587,7 @@ function tenPage() {
 // The bar at the top of the three tabs; it stays where it is when the tab changes
 const bar = () => `<span class="logo" style="--x:0">${LOGO}nofa scores</span><span class="ics"><button class="ic" data-a="page" data-v="log" aria-label="Daily updates${runState() === 'bad' ? ', the last one failed' : ''}">${icon('bell', 23)}${RUNS.length ? `<i class="dot ${runState()}"></i>` : ''}</button><button class="ic" data-a="page" data-v="opts" aria-label="Options">${icon('sliders', 22)}</button></span>`;
 function watch() {
-  return `${tenBox()}<div class="pad" style="padding-top:20px;padding-bottom:10px"><h1 class="big">${over ? 'Best of the season' : 'Worth watching'}</h1><p class="sub">${over ? 'The best matches you haven’t watched yet' : 'The best matches of the last 7 days' + (week.some(isNew) ? `, <b>${week.filter(isNew).length} new today</b>` : '')}</p></div><div class="wrap stack">${week.map((m) => panel(item('w', m, { flag: true, meta: C[m.c] + ', ' + short(m.d) }))).join('') || '<div class="empty"><b>Nothing left to watch</b>You’ve seen every good match of the season.</div>'}</div>${soon().length ? `<div class="wrap">${sec('Coming up', 'The most promising of the next 7 days', panel(soon().map((m) => item('c', m, { flag: true, meta: when(m) })).join('')))}</div>` : ''}${factOfDay() ? `<div class="wrap">${sec('Did you know?', '', `<p class="fact">${esc(factOfDay())}</p>`)}</div>` : ''}`;
+  return `${tenBox()}<div class="pad" style="padding-top:20px;padding-bottom:10px"><h1 class="big">${over ? 'Best of the season' : 'Worth watching'}</h1><p class="sub">${over ? 'The best matches you haven’t watched yet' : (me.taste && TASTE ? 'The best of the last 7 days for your taste' : 'The best matches of the last 7 days') + (week.some(isNew) ? `, <b>${week.filter(isNew).length} new today</b>` : '')}</p></div><div class="wrap stack">${week.map((m) => panel(item('w', m, { flag: true, meta: C[m.c] + ', ' + short(m.d) }))).join('') || '<div class="empty"><b>Nothing left to watch</b>You’ve seen every good match of the season.</div>'}</div>${soon().length ? `<div class="wrap">${sec('Coming up', 'The most promising of the next 7 days', panel(soon().map((m) => item('c', m, { flag: true, meta: when(m) })).join('')))}</div>` : ''}${factOfDay() ? `<div class="wrap">${sec('Did you know?', '', `<p class="fact">${esc(factOfDay())}</p>`)}</div>` : ''}`;
 }
 
 // ---- Leagues: one line per league with a coloured box for each match of the last 7 days, best first ----
@@ -628,6 +630,43 @@ function teamStats(ms) {
   return [...T.values()].sort((a, b) => b.avg - a.avg);
 }
 const dots = (ms) => `<span class="dots" aria-hidden="true">${ms.slice().sort((a, b) => a.d < b.d ? -1 : 1).map((m) => `<i class="${good(m) ? 'g' : m.rt < 4.5 ? 'b' : ''}"></i>`).join('')}</span>`;
+// ---- My taste: what your verdicts (too high, fair, too low) say about you, and ratings adjusted to it ----
+// Every rating is a sum of parts. From NEED verdicts on, a cautious fit (ridge regression, all on this phone) looks for the parts you
+// value more or less than the model does. m.r0 is the model's rating, m.rt the one shown
+const openNow = () => ORDER.flatMap((k) => openFixtures(k)).filter((m) => m.d && m.d >= plus(today(), -1));
+const NEED = 20, STEP = .8, MAXT = 1.2; // STEP: how many points "too high" or "too low" stand for; MAXT: the largest adjustment
+const PARTS = [['goals', /^Goals/, 'many goals'], ['chances', /^Chances/, 'many chances'], ['turns', /^(Equalisers|Comeback)/, 'twists and turns'], ['late', /^Late goals/, 'late goals'], ['drama', /^Drama/, 'drama like red cards and penalties'], ['tight', /^(Tight game|Close match|Lopsided|One-sided)/, 'a close scoreline'], ['stakes', /^Stakes/, 'a lot at stake']];
+const partsOf = (m) => PARTS.map(([, re]) => m.w.reduce((s, w) => s + (re.test(w[0]) ? parseFloat(w[1]) || 0 : 0), 0));
+let TASTE = null, tasteOld = false;
+const verdicts = () => D.filter((m) => m.r0 != null && me.seen[m.id] && me.seen[m.id].v != null);
+function learn() {
+  const V = verdicts(); if (V.length < NEED) return null;
+  const A = D.filter((m) => m.r0 != null).map(partsOf), mu = PARTS.map((_, i) => avg(A.map((a) => a[i]))), sd = PARTS.map((_, i) => Math.sqrt(avg(A.map((a) => (a[i] - mu[i]) ** 2))) || 1);
+  const z = (m) => [1].concat(partsOf(m).map((v, i) => (v - mu[i]) / sd[i])), n = PARTS.length + 1;
+  // (X'X + L) b = X'y, solved by elimination; y = what you would have given minus what the model gave
+  const G = Array.from({ length: n }, (_, i) => Array.from({ length: n + 1 }, (_, j) => i === j ? (i ? 11 : 4) : 0));
+  V.forEach((m) => { const x = z(m), s = me.seen[m.id], y = (s.s ?? m.r0) - m.r0 + (s.v - 1) * STEP; for (let i = 0; i < n; i++) { for (let j = 0; j < n; j++) G[i][j] += x[i] * x[j]; G[i][n] += x[i] * y; } });
+  for (let i = 0; i < n; i++) for (let k = 0; k < n; k++) if (k !== i) { const f = G[k][i] / G[i][i]; for (let j = i; j <= n; j++) G[k][j] -= f * G[i][j]; }
+  const b = G.map((g, i) => g[n] / g[i]);
+  return { b, n: V.length, adj: (m) => Math.max(-MAXT, Math.min(MAXT, z(m).reduce((s, v, i) => s + v * b[i], 0))) };
+}
+// Sets the ratings shown. After a verdict this waits until the next tab, so nothing moves while you are looking at it
+function personal() {
+  tasteOld = false; TASTE = learn();
+  D.forEach((m) => { if (m.r0 != null) m.rt = me.taste && TASTE ? Math.round(Math.max(0, Math.min(10, m.r0 + TASTE.adj(m))) * 10) / 10 : m.r0; });
+  ST = null; PRED = new Map(); buildPred(); open = openNow();
+}
+// Only what is clearly more than chance is put into words: the fewer verdicts, the stronger it has to be
+function tasteText() {
+  const T = Math.max(.1, 1 / Math.sqrt(TASTE.n + 7)), L = TASTE.b.slice(1).map((v, i) => ({ v, t: PARTS[i][2] })).filter((x) => Math.abs(x.v) >= T).sort((a, b) => Math.abs(b.v) - Math.abs(a.v)).slice(0, 2), of = (k) => L.filter((x) => k * x.v > 0).map((x) => x.t).join(' and '), b0 = TASTE.b[0];
+  const s = [of(1) && `You enjoy ${of(1)} more than the ratings do.`, of(-1) && `You care less about ${of(-1)}.`, Math.abs(b0) >= Math.max(.2, T) && (b0 > 0 ? 'Overall, you’re more generous.' : 'Overall, you’re stricter.')].filter(Boolean);
+  return s.join(' ') || (TASTE.n < 40 ? 'No clear pattern yet. The more matches you judge, the clearer it gets.' : 'Your taste is very close to the ratings.');
+}
+function tasteSec() {
+  const n = verdicts().length;
+  if (n < NEED || !TASTE && !(TASTE = learn())) return sec('My taste', '', `<div class="taste"><p>Say whether a rating was fair after you’ve watched a match. After ${NEED} verdicts, the app knows your taste and can adjust the ratings to it.</p><div class="split"><i style="flex:${n};background:var(--acc)"></i><i style="flex:${NEED - n};background:var(--line2)"></i></div><p class="sub">${n} of ${NEED} verdicts</p></div>`);
+  return sec('My taste', `Based on ${n} verdicts`, `<div class="taste"><p>${tasteText()}</p></div>` + panel(`<button class="row" role="switch" data-a="taste" aria-checked="${!!me.taste}"><span class="x" style="font-weight:600">Adjust ratings to my taste<small>By ${MAXT.toFixed(1)} points at most</small></span><span class="sw" aria-hidden="true"></span></button>`));
+}
 // ---- Mine ----
 function mine() {
   const held = (m, ctx) => card.k === ctx + '|' + m.id, sv = me.saved.map((id) => byId.get(id)).filter((m) => m && (!seen(m) || held(m, 's')));
@@ -636,7 +675,7 @@ function mine() {
   const n = v[0] + v[1] + v[2], lab = ['too high', 'fair', 'too low'], col = ['var(--tr)', 'var(--acc)', 'var(--fg)'];
   return '<div class="wrap" style="margin-top:-10px">' + sec('My teams', '', `<div class="teams">${me.fav.map((t) => `<button data-a="team" data-v="${esc(t)}">${badge('', t, 38)}<span>${esc(nm(t))}</span></button>`).join('')}<button class="add" data-a="page" data-v="add">Add or remove</button></div>`)
   + sec('Saved for later', '', sv.length ? panel(sv.map((m) => item('s', m, { flag: true, meta: dayName(m.d) })).join('')) : '<div class="empty"><b>Nothing saved yet</b>Open a match and tap the bookmark.</div>')
-  + sec('Watched', W.length ? `${W.length} ${W.length === 1 ? 'match' : 'matches'}` : '', !W.length ? '<div class="empty"><b>No matches yet</b>Mark a match as watched from the three dots on its card, then say whether the rating was fair.</div>' : (n ? `<div style="padding:0 8px 18px"><p style="font-size:17px">You agreed with the rating ${v[1]} ${v[1] === 1 ? 'time' : 'times'} out of ${n}.</p><div class="split">${v.map((x, i) => x ? `<i style="flex:${x};background:${col[i]}"></i>` : '').join('')}</div><div class="split3">${v.map((x, i) => `<span>${x} ${lab[i]}</span>`).join('')}</div></div>` : '') + panel(W.slice(0, seenAll ? 9999 : 5).map(([m, x]) => item('v', m, { flag: true, meta: short(m.d) + (x.v != null ? ' · ' + lab[x.v] : '') })).join('').replace(/ · Watched/g, '') + (W.length > 5 && !seenAll ? '<button class="more" data-a="seenall">Show all</button>' : ''))) + '</div>';
+  + tasteSec() + sec('Watched', W.length ? `${W.length} ${W.length === 1 ? 'match' : 'matches'}` : '', !W.length ? '<div class="empty"><b>No matches yet</b>Mark a match as watched from the three dots on its card, then say whether the rating was fair.</div>' : (n ? `<div style="padding:0 8px 18px"><p style="font-size:17px">You agreed with the rating ${v[1]} ${v[1] === 1 ? 'time' : 'times'} out of ${n}.</p><div class="split">${v.map((x, i) => x ? `<i style="flex:${x};background:${col[i]}"></i>` : '').join('')}</div><div class="split3">${v.map((x, i) => `<span>${x} ${lab[i]}</span>`).join('')}</div></div>` : '') + panel(W.slice(0, seenAll ? 9999 : 5).map(([m, x]) => item('v', m, { flag: true, meta: short(m.d) + (x.v != null ? ' · ' + lab[x.v] : '') })).join('').replace(/ · Watched/g, '') + (W.length > 5 && !seenAll ? '<button class="more" data-a="seenall">Show all</button>' : ''))) + '</div>';
 }
 
 // ---- Pages behind a tap: a team, adding teams, options ----
@@ -835,9 +874,11 @@ function restore() {
     if (m) {
       const list = (x) => (Array.isArray(x) ? x : []).filter((s) => typeof s === 'string'), S = m.seen && typeof m.seen === 'object' ? m.seen : {};
       me.fav = [...new Set(me.fav.concat(list(m.fav)))]; me.saved = [...new Set(me.saved.concat(list(m.saved)))];
-      let n = 0; Object.entries(S).forEach(([id, x]) => { if (!x || typeof x !== 'object') return; n++; const o = me.seen[id] || {}, v = o.v ?? ([0, 1, 2].includes(x.v) ? x.v : null); me.seen[id] = Object.assign({ at: o.at || +x.at || Date.now() }, v == null ? {} : { v }); });
+      let n = 0; Object.entries(S).forEach(([id, x]) => { if (!x || typeof x !== 'object') return; n++; const o = me.seen[id] || {}, v = o.v ?? ([0, 1, 2].includes(x.v) ? x.v : null); me.seen[id] = Object.assign({ at: o.at || +x.at || Date.now() }, v == null ? {} : { v }, v != null && isFinite(x.s) && x.s != null && o.v == null ? { s: +x.s } : {}); });
       if (SCH.some(([k]) => k === m.scheme)) me.scheme = m.scheme;
       if (typeof m.light === 'boolean' || m.light === 'auto') me.light = m.light;
+      if (typeof m.taste === 'boolean') me.taste = m.taste;
+      personal();
       keep(); paint();
       if (page && page.k === 'opts') page.msg = `Backup loaded: ${list(m.fav).length} teams, ${list(m.saved).length} saved and ${n} watched matches.`;
     }
@@ -959,8 +1000,9 @@ function toast(text, fn) {
 }
 const hush = () => { clearTimeout(toastT); $('#toast').classList.remove('on'); };
 const A = {
+  taste: () => { me.taste = !me.taste; keep(); personal(); draw(); melt(); },
   undo: () => { if (undo) undo(); undo = null; },
-  tab: (v) => { const n = depth(); if (n && history.state && history.state.deep) { unwinding = true; history.go(-n); } const T = ['watch', 'leagues', 'mine'], dx = page ? -18 : 18 * Math.sign(T.indexOf(v) - T.indexOf(tab)); tab = v; page = null; reset(); if (v === 'watch') pickWeek(); draw(true); enter(dx); },
+  tab: (v) => { const n = depth(); if (n && history.state && history.state.deep) { unwinding = true; history.go(-n); } const T = ['watch', 'leagues', 'mine'], dx = page ? -18 : 18 * Math.sign(T.indexOf(v) - T.indexOf(tab)); tab = v; page = null; reset(); if (tasteOld) personal(); if (v === 'watch') pickWeek(); draw(true); enter(dx); },
   league: (v) => go({ k: 'league', c: v }), other: (v) => { page = { k: 'league', c: v, from: page.from, y: page.y, card: page.card }; card = { k: null }; draw(true); enter(0); },
   open: (v) => swap(v), menu: () => { card.menu = !card.menu; draw(); },
   page: (v) => go({ k: v }), team: (v, el) => go({ k: 'team', n: v, c: el.dataset.c }), tcomp: (v) => { page.c = v; card = { k: null }; draw(); enter(0); },
@@ -975,7 +1017,7 @@ const A = {
   save: (v) => toast(me.saved.includes(v) ? 'Removed from Saved for later' : 'Saved for later', () => { flip(me.saved, v); draw(); }), fav: (v, el) => { flip(me.fav, v); el.lastElementChild.outerHTML = favMark(v); }, scheme: (v) => { if (v === 'xmas') delete me.noXmas; else { me.scheme = v; if (xmasNow()) me.noXmas = new Date().getFullYear(); } keep(); paint(); draw(); melt(); },
   askmode: askMode, mode: (v) => { me.light = v === 'auto' ? v : v === 'light'; if (v === 'light' && theme() === 'xmas') me.noXmas = new Date().getFullYear(); keep(); paint(); draw(); melt(); },
   seen: (v) => toast('Marked as watched', () => grow(() => { me.seen[v] = { at: Date.now() }; keep(); })), unseen: (v) => toast('No longer marked as watched', () => grow(() => { delete me.seen[v]; keep(); card.rate = false; })),
-  vote: (v, el) => grow(() => { me.seen[el.dataset.m].v = +v; keep(); card.rate = false; }), rate: () => grow(() => { card.rate = true; }), score: () => grow(() => { card.score = !card.score; }), why: () => grow(() => { card.why = !card.why; }),
+  vote: (v, el) => grow(() => { const x = me.seen[el.dataset.m], m = byId.get(el.dataset.m); x.v = +v; if (m && m.rt !== m.r0) x.s = m.rt; else delete x.s; tasteOld = true; keep(); card.rate = false; }), rate: () => grow(() => { card.rate = true; }), score: () => grow(() => { card.score = !card.score; }), why: () => grow(() => { card.why = !card.why; }),
   hl: () => {}, backup: () => backup(), restore: () => restore()
 };
 document.addEventListener('click', (e) => { const el = e.target.closest('[data-a]'), a = el && el.dataset.a; if (card.menu && a !== 'menu' && !e.target.closest('.menu')) { card.menu = false; draw(); if (a !== 'hl') return; } if (el && A[a]) A[a](el.dataset.v, el); });
@@ -995,8 +1037,8 @@ function apply(T) {
   D = (Array.isArray(a.matches) ? a.matches : []).filter((m) => m && typeof m.id === 'string' && m.h && m.a && C[m.c] && isDay(m.d)).map((m) => { const rt = num(m.rt); return { ...m, h: String(m.h), a: String(m.a), rt: rt != null && rt >= 0 && rt <= 10 ? rt : null, r: num(m.r), w: Array.isArray(m.w) ? m.w.filter(Array.isArray) : [] }; });
   FX = {}; Object.values(b || {}).forEach((x) => { if (x && C[x.c] && Array.isArray(x.matches)) FX[x.c] = { ...x, r: num(x.r), matches: x.matches.filter((f) => f && f.h && f.a && (f.d == null || isDay(f.d))).map((f) => ({ ...f, h: String(f.h), a: String(f.a), r: num(f.r) ?? undefined })) }; });
   RUNS = (c && Array.isArray(c.runs) ? c.runs : []).filter((r) => r && r.start).sort((x, y) => x.start < y.start ? 1 : -1);
-  buildPred();
-  ST = null; rated = D.filter((m) => m.rt != null); open = ORDER.flatMap((k) => openFixtures(k)).filter((m) => m.d && m.d >= plus(today(), -1));
+  D.forEach((m) => { m.r0 = m.rt; });
+  rated = D.filter((m) => m.rt != null); personal();
   byId = new Map(rated.concat(open).map((m) => [m.id, m]));
   lastData = sig; drawnOn = today(); paint();
   if (first) { A.tab('watch'); return; }
