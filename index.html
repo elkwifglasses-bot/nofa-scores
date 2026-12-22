@@ -201,7 +201,7 @@ body{--paper:var(--bg)}.panel,.teams button{--paper:var(--top)}.card{--paper:var
 .tr .a{display:flex;align-items:center;gap:10px;margin-bottom:9px}.tr .nm{font:600 22px/25px var(--cd)}
 .tr .cnt{margin-left:auto;white-space:nowrap;color:var(--mut);font-size:15px}.tr .cnt b{color:var(--fg);font-weight:600}
 .dots{display:flex;gap:3px;flex-wrap:wrap}.dots i{width:13px;height:13px;border-radius:3px;background:color-mix(in srgb,var(--top) 78%,var(--mix))}.dots .g{background:var(--acc)}.dots .b{background:var(--lo)}
-.all{display:grid;grid-template-columns:repeat(20,minmax(0,1fr));gap:3px;padding:0 8px}.all i{aspect-ratio:1;border-radius:4px}.key{display:flex;justify-content:space-between;padding:14px 8px 0;font-size:15px;color:var(--mut)}.key span{display:flex;align-items:center;gap:7px}.key b{color:var(--fg);font-weight:600}.key i{width:14px;height:14px;border-radius:4px}
+.all{display:grid;grid-template-columns:repeat(20,minmax(0,1fr));gap:3px;padding:0 8px}.all i{aspect-ratio:1;border-radius:4px}.key{display:flex;gap:8px;padding:14px 8px 0}.key button{flex:1 1 auto;padding:0 6px;display:flex;align-items:center;justify-content:center;gap:7px;font-size:15px;font-weight:400;white-space:nowrap}.key b{font-weight:600}.key i{flex:none;width:14px;height:14px;border-radius:4px}.key :disabled{opacity:.45;cursor:default}
 .all i,.key i{background:var(--avg)}.all .g,.key .g{background:var(--acc)}.all .b,.key .b{background:var(--lo)}
 .chart{--g:color-mix(in srgb,var(--top) 86%,var(--mix));margin:0 8px;padding-top:3px;overflow-x:auto;scrollbar-width:none;background:linear-gradient(var(--g),var(--g)) 0 100%/100% 0 no-repeat,repeating-linear-gradient(to top,transparent 0 21px,var(--g) 21px 22px,transparent 22px 40px)}.chart::-webkit-scrollbar{display:none}
 .chart>div{display:flex;width:max-content;min-width:100%;justify-content:flex-end;align-items:flex-end}
@@ -613,10 +613,14 @@ function chart(all) {
   return `<div class="chart"><div>${R.map((n) => { const x = all.filter((m) => m.r === n), g = x.filter(good).length; return `<button data-a="rnd" data-v="${n}" aria-pressed="${n === page.r}" aria-label="${esc(round(x[0]))}: ${g} of ${x.length} good">${'<i></i>'.repeat(g)}<span>${page.c === 'cl' && KO[n] ? KO[n][0] : n}</span></button>`; }).join('')}</div></div>`
     + (cur.length ? `<div class="rd">${panel(cur.map((m) => item('r', m, { meta: short(m.d) })).join(''), `<div class="lh"><span>${round(cur[0])}</span><span>${cur.filter(good).length} of ${cur.length} good</span></div>`)}</div>` : '');
 }
-// Every match of the season as a square, sorted from good to weak
-function season(all) {
-  const G = [['g', 'good', all.filter(good)], ['', 'average', all.filter((m) => !good(m) && m.rt >= 4.5)], ['b', 'weak', all.filter((m) => m.rt < 4.5)]];
-  return sec('The season so far', `One square per match, ${all.length} in total`, `<div class="all" aria-hidden="true">${G.map(([k, , ms]) => `<i class="${k}"></i>`.repeat(ms.length)).join('')}</div><div class="key">${G.map(([k, l, ms]) => `<span><i class="${k}"></i><b>${ms.length}</b> ${l}</span>`).join('')}</div>`);
+// Every match of the season as a square: a league's sorted from good to weak, a team's by date. The counts below open a list,
+// the matches you haven't watched first; its order (page.gids) is set by the tap, so it stays when one is marked as watched
+const kind = (m) => good(m) ? 'g' : m.rt < 4.5 ? 'b' : 'm', KIND = [['g', 'good'], ['m', 'average'], ['b', 'weak']];
+const group = (ms, k) => ms.filter((m) => kind(m) === k).sort((a, b) => seen(a) - seen(b) || byRt(a, b)).map((m) => m.id);
+function season(ms, team) {
+  const all = team ? ms.slice().sort((a, b) => a.d < b.d ? -1 : 1) : KIND.flatMap(([k]) => ms.filter((m) => kind(m) === k)), L = (page.gids || []).map((id) => byId.get(id)).filter(Boolean), n = page.gn || 5;
+  return sec('The season so far', `One square per match, ${team ? 'newest last' : ms.length + ' in total'}`, `<div class="all" aria-hidden="true">${all.map((m) => `<i class="${kind(m)}"></i>`).join('')}</div><div class="seg key">${KIND.map(([k, l]) => { const c = ms.filter((m) => kind(m) === k).length; return `<button data-a="grp" data-v="${k}" data-c="${ms[0] ? ms[0].c : ''}" aria-pressed="${page.grp === k}"${c ? '' : ' disabled'}><i class="${k}"></i><span><b>${c}</b> ${l}</span></button>`; }).join('')}</div>`
+    + (page.grp && L.length ? `<div class="rd gl">${panel(L.slice(0, n).map((m) => item('g', m, { meta: round(m) + ', ' + short(m.d) })).join('') + (L.length > n ? '<button class="more" data-a="grpmore">Show more</button>' : ''))}</div>` : ''));
 }
 function leaguePage() {
   const c = page.c, all = rated.filter((m) => m.c === c), t = today(), now = week7(c), next = open.filter((m) => m.c === c && m.d >= t && m.d <= plus(t, 6)).sort(best), top5 = all.slice().sort(byRt), tm = memo('teams|' + c, () => teamStats(all)), nB = page.best || 5;
@@ -691,7 +695,7 @@ function teamPage() {
   const n = page.n, mineT = (m) => m.h === n || m.a === n, cs = [...new Set(rated.concat(open).filter(mineT).map((m) => m.c))].sort((a, b) => (a === 'cl') - (b === 'cl'));
   const c = cs.includes(page.c) ? page.c : cs[0], ms = rated.filter((m) => m.c === c && mineT(m)).sort((a, b) => a.d < b.d ? 1 : -1), up = open.filter((m) => m.c === c && mineT(m));
   return top(`<span style="display:flex;align-items:center;gap:12px">${badge(c, n, 36)}${esc(nm(n))}</span>`) + `<div class="wrap">${portrait(memo('team|' + n, () => character(n)))}${cs.length > 1 ? `<div class="two seg" style="margin-top:10px">${cs.map((k) => `<button data-a="tcomp" data-v="${k}" aria-pressed="${k === c}">${C[k]}</button>`).join('')}</div>` : ''}`
-  + `<div class="sec" style="margin-top:24px"><div class="sh"><h2>${ms.filter(good).length} of ${ms.length} good</h2><p>One square per match, newest on the right</p></div><div class="box"><div style="padding:0 8px">${dots(ms)}</div></div></div>`
+  + season(ms, true)
   + (up.length ? sec('Upcoming', '', panel(up.map((m) => item('u', m, { meta: dayName(m.d) + (kickOf(m) ? ', ' + kickOf(m) : '') })).join(''))) : '') + sec('Played', '', panel(ms.map((m) => item('p', m, { meta: round(m) + ', ' + short(m.d) })).join(''))) + '</div>';
 }
 // Light, dark or as the phone is set, for all themes: chosen in a popup, applied with OK
@@ -1012,14 +1016,21 @@ const A = {
   tab: (v) => { const n = depth(); if (n && history.state && history.state.deep) { unwinding = true; history.go(-n); } const T = ['watch', 'leagues', 'mine'], dx = page ? -18 : 18 * Math.sign(T.indexOf(v) - T.indexOf(tab)); tab = v; page = null; reset(); if (tasteOld) personal(); if (v === 'watch') pickWeek(); draw(true); enter(dx); },
   league: (v) => go({ k: 'league', c: v }), other: (v) => { page = { k: 'league', c: v, from: page.from, y: page.y, card: page.card }; card = { k: null }; draw(true); enter(0); },
   open: (v) => swap(v), menu: () => { card.menu = !card.menu; draw(); },
-  page: (v) => go({ k: v }), team: (v, el) => go({ k: 'team', n: v, c: el.dataset.c }), tcomp: (v) => { page.c = v; card = { k: null }; draw(); enter(0); },
+  page: (v) => go({ k: v }), team: (v, el) => go({ k: 'team', n: v, c: el.dataset.c }), tcomp: (v) => { page.c = v; page.grp = page.gids = null; card = { k: null }; draw(); enter(0); },
   back: () => { if (history.state && history.state.deep) history.back(); else goBack(); },
+  grp: (v, btn) => {
+    if (stop) stop();
+    const a = $('.gl'), h = a ? a.offsetHeight : 0, y = scrollY, close = page.grp === v, mine = (m) => m.c === btn.dataset.c && (page.k === 'league' || m.h === page.n || m.a === page.n);
+    page.grp = close ? null : v; page.gn = 5; page.gids = close ? null : group(rated.filter(mine), v); card = { k: null }; draw();
+    if (close) { $('.key').after(a); const fade = !calm() && a.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 200, fill: 'forwards' }); move([{ el: a, a: h, b: 0 }], Math.min(y, Math.max(0, document.documentElement.scrollHeight - h - innerHeight)), () => { if (fade) fade.cancel(); a.remove(); }); return; }
+    const el = $('.gl'), H = el.offsetHeight; reveal([...el.querySelectorAll('.row')], 6); move([{ el, a: h, b: H }], y);
+  }, grpmore: () => more('[data-v^="g|"],[data-k^="g|"]', () => { page.gn = (page.gn || 5) + 10; }),
   rnd: (v) => {
     if (stop) stop();
-    const a = $('.rd'), h = a ? a.offsetHeight : 0, y = scrollY, close = page.r === +v;
+    const a = $('.rd:not(.gl)'), h = a ? a.offsetHeight : 0, y = scrollY, close = page.r === +v;
     page.r = close ? null : +v; card = { k: null }; draw();
     if (close) { const c = $('.chart'); c.after(a); const fade = !calm() && a.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 200, fill: 'forwards' }); move([{ el: a, a: h, b: 0 }], Math.min(y, Math.max(0, document.documentElement.scrollHeight - h - innerHeight)), () => { if (fade) fade.cancel(); a.remove(); }); return; }
-    const el = $('.rd'), H = el.offsetHeight; reveal([...el.querySelectorAll('.lh,.row')], 6); move([{ el, a: h, b: H }], y);
+    const el = $('.rd:not(.gl)'), H = el.offsetHeight; reveal([...el.querySelectorAll('.lh,.row')], 6); move([{ el, a: h, b: H }], y);
   }, best: () => more('[data-v^="b|"],[data-k^="b|"]', () => { page.best = (page.best || 5) + 10; }), teams: () => more('.tr', () => { page.all = !page.all; }), seenall: () => more('[data-v^="v|"],[data-k^="v|"]', () => { seenAll = true; }),
   save: (v) => toast(me.saved.includes(v) ? 'Removed from Saved for later' : 'Saved for later', () => { flip(me.saved, v); draw(); }), fav: (v, el) => { flip(me.fav, v); el.lastElementChild.outerHTML = favMark(v); }, scheme: (v) => { if (v === 'xmas') delete me.noXmas; else { me.scheme = v; if (xmasNow()) me.noXmas = new Date().getFullYear(); } keep(); paint(); draw(); melt(); },
   askmode: askMode, mode: (v) => { me.light = v === 'auto' ? v : v === 'light'; if (v === 'light' && theme() === 'xmas') me.noXmas = new Date().getFullYear(); keep(); paint(); draw(); melt(); },
