@@ -169,7 +169,7 @@ header{display:flex;align-items:center;justify-content:space-between;padding:10p
 .char .mt{display:flex;align-items:center;gap:8px;min-height:24px;font-size:15px;font-weight:600}.char .big2{display:flex;justify-content:space-between;align-items:flex-end;align-items:last baseline;gap:10px;margin:16px 0 14px}
 .char .t{display:flex;flex-direction:column;align-items:flex-start;gap:8px;font:700 46px/44px var(--cd)}.char .t.long{font-size:min(40px,10.2vw);line-height:1}.char .t>:first-child{width:56px;height:56px;margin:0 0 0 -3px}
 .char .r{flex:none;font:700 80px/74px var(--cd)}
-.char h2{font:600 28px/32px var(--cd)}.char p{margin-top:4px;font-size:17px;line-height:24px;font-weight:500}.char .info{margin-top:12px;padding-top:12px;border-top:1px solid color-mix(in srgb,var(--k) 25%,transparent);font-size:15px;line-height:21px}
+.char .r small{display:block;margin-bottom:2px;font:600 17px/20px Asap,sans-serif;text-align:right}.char h2{font:600 28px/32px var(--cd)}.char p{margin-top:4px;font-size:17px;line-height:24px;font-weight:500}.char .info{margin-top:12px;padding-top:12px;border-top:1px solid color-mix(in srgb,var(--k) 25%,transparent);font-size:15px;line-height:21px}
 .pg h1{transition:opacity .2s}.pg h1.off{opacity:0}
 .char+.two{margin-top:18px!important}
 .box{display:flow-root;margin-inline:-12px;padding-inline:12px;background:var(--top);--paper:var(--top);--line:color-mix(in srgb,var(--top) 80%,#fff)}
@@ -675,7 +675,7 @@ function leagueCharacter(c) {
   return { name, lv, who: C[c], sign: FLAG[c], over: `<span>${pct(x.good)} good matches, ${nth(rk)} of ${X.length} competitions</span>`, avg: avg(x.ms.map((m) => m.rt)), text: what + ' ' + (so[lv] || so[0]), info: info.join(' ') };
 }
 // Coloured like a match card: bright for the more entertaining third (of leagues: the first two), grey in the middle, weak for the rest
-const portrait = (x) => x ? `<div class="char ${['t1', '', 't3'][x.lv]}"><div class="mt">${x.over}</div><div class="big2"><span class="t ${/\S{8}/.test(x.who) || x.who.length > 12 ? 'long' : ''}">${x.sign}<span>${esc(x.who)}</span></span><span class="r">${x.avg.toFixed(1)}</span></div><h2>${esc(x.name)}</h2><p>${esc(x.text)}</p><p class="info">${esc(x.info)}</p></div>` : '';
+const portrait = (x) => x ? `<div class="char ${['t1', '', 't3'][x.lv]}"><div class="mt">${x.over}</div><div class="big2"><span class="t ${/\S{8}/.test(x.who) || x.who.length > 12 ? 'long' : ''}">${x.sign}<span>${esc(x.who)}</span></span><span class="r"><small>avg.</small>${x.avg.toFixed(1)}</span></div><h2>${esc(x.name)}</h2><p>${esc(x.text)}</p><p class="info">${esc(x.info)}</p></div>` : '';
 // The header of such a page shows the name only once the card's own has scrolled away
 const title = () => { const c = $('.char .big2'), h = $('.pg h1'); if (h) h.classList.toggle('off', !!c && c.getBoundingClientRect().bottom > $('.pg').getBoundingClientRect().bottom); };
 addEventListener('scroll', title, { passive: true });
