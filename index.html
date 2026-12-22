@@ -52,12 +52,17 @@ button{background:none;border:0;padding:0;text-align:left;cursor:pointer}
 a{color:inherit;text-decoration:none}
 :focus-visible{outline:2px solid var(--fg);outline-offset:2px}
 h1,h2,h3,p{margin:0}
-#app{max-width:480px;margin:0 auto;min-height:100vh;padding-top:env(safe-area-inset-top,0px);padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
+#app{max-width:480px;margin:0 auto;min-height:100vh;padding-top:env(safe-area-inset-top,0px);padding-bottom:calc(88px + env(safe-area-inset-bottom,0px))}
 nav{padding-bottom:env(safe-area-inset-bottom,0px);position:fixed;left:0;right:0;bottom:0;z-index:4;background:var(--bg);border-top:1px solid var(--line)}
 nav::before{content:'';position:absolute;left:0;right:0;height:26px;pointer-events:none;bottom:100%;background:linear-gradient(to top,var(--bg),transparent)}
 nav button{transition:color .2s}
+/* A short message above the tabs, with undo */
+#toast{position:fixed;left:50%;bottom:calc(78px + env(safe-area-inset-bottom,0px));z-index:6;width:min(456px,calc(100% - 24px));transform:translate(-50%,12px);opacity:0;visibility:hidden;transition:opacity .2s,transform .2s,visibility .2s}
+#toast.on{opacity:1;transform:translate(-50%,0);visibility:visible}
+#toast div{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:52px;padding-left:18px;border-radius:14px;background:var(--fg);color:var(--bg);font-weight:500;box-shadow:0 8px 26px rgba(0,0,0,.35)}
+#toast button{min-width:76px;height:52px;padding:0 18px;text-align:center;font-weight:700;text-decoration:underline;text-underline-offset:4px}
 nav div{max-width:480px;margin:0 auto;display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
-nav button{height:60px;text-align:center;font-weight:600;color:var(--mut)}
+nav button{height:64px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:14px;line-height:18px;font-weight:600;color:var(--mut)}
 nav [aria-current]{color:var(--ui)}
 .pad{padding-inline:20px}
 .h{font:600 24px/28px var(--cd)}
@@ -98,7 +103,7 @@ html[data-scheme=xmas] #snow2,html[data-scheme=xmas] #snowcap{display:block}
 #snow2{position:fixed;inset:0;z-index:4;pointer-events:none;overflow:hidden}
 #snow2 i{position:absolute;top:-10px;border-radius:50%;background:#fff;animation:fall linear infinite}
 @keyframes fall{to{transform:translate3d(var(--dx),calc(100vh + 20px),0)}}
-#snowcap{position:fixed;left:0;right:0;bottom:calc(54px + env(safe-area-inset-bottom,0px));height:22px;z-index:5;pointer-events:none;background:var(--snowcap) repeat-x 0 100%/1600px 22px}
+#snowcap{position:fixed;left:0;right:0;bottom:calc(58px + env(safe-area-inset-bottom,0px));height:22px;z-index:5;pointer-events:none;background:var(--snowcap) repeat-x 0 100%/1600px 22px}
 @media (prefers-reduced-motion:reduce){html[data-scheme=xmas] #snow2{display:none}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
@@ -120,7 +125,7 @@ body{--paper:var(--bg)}.panel,.teams button{--paper:var(--top)}.card{--paper:var
 .row .tm{flex:none;width:44px;font-weight:600}
 .row .no{flex:none;width:22px;font:700 22px/1 var(--cd);color:var(--mut)}
 .star{display:inline-block;margin-left:6px;vertical-align:.06em}.m5{display:inline-block;flex:none}
-.new{display:inline-block;padding:0 7px;border-radius:6px;background:var(--acc);color:var(--ink);font:600 13px/18px Asap,sans-serif}.row .new{margin-right:7px}.card .mt:has(.new){padding-right:20px;gap:7px}.sub b{color:var(--ui);font-weight:600}
+.new{display:inline-block;padding:0 7px;border-radius:6px;background:color-mix(in srgb,var(--acc) 82%,#000);color:var(--ink);font:600 14px/20px Asap,sans-serif}.row .new{margin-right:7px}.card .mt:has(.new){padding-right:20px;gap:7px}.sub b{color:var(--ui);font-weight:600}
 .tile{flex:none;width:56px;height:38px;border-radius:10px;display:grid;place-items:center;font:700 24px/1 var(--cd);background:var(--avg);color:var(--ink)}
 .t1{background:var(--acc);color:var(--ink)}.t3,.t4{background:var(--lo);color:var(--tri)}
 .more{width:100%;min-height:46px;color:var(--mut);font-size:15px;font-weight:600;text-align:center}
@@ -142,7 +147,7 @@ body{--paper:var(--bg)}.panel,.teams button{--paper:var(--top)}.card{--paper:var
 .act{display:grid;grid-template-columns:minmax(0,1fr) 50px;gap:8px}
 .act .hl{min-height:50px;border-radius:12px;background:var(--fg);color:var(--bg);font-size:17px;font-weight:600;display:flex;align-items:center;justify-content:center;gap:10px}
 .bm{min-height:50px;border:2px solid var(--k);border-radius:12px;display:flex;align-items:center;justify-content:center;gap:10px;font-weight:600;width:100%}
-.bm[aria-pressed=true] path{fill:currentColor}
+.bm[aria-pressed=true] path,.hl .ico path{fill:currentColor}
 .vote button{min-height:46px;border:1.500px solid color-mix(in srgb,var(--k) 45%,transparent);border-radius:12px;font-weight:600;text-align:center}
 .vote [aria-pressed=true]{background:var(--k);color:var(--c)}
 .blk{margin-top:14px;padding-top:14px;border-top:1.500px solid color-mix(in srgb,var(--k) 28%,transparent)}
@@ -194,10 +199,10 @@ header{display:flex;align-items:center;justify-content:space-between;padding:10p
 .tr .a{display:flex;align-items:center;gap:10px;margin-bottom:9px}.tr .nm{font:600 22px/25px var(--cd)}
 .tr .cnt{margin-left:auto;white-space:nowrap;color:var(--mut);font-size:15px}.tr .cnt b{color:var(--fg);font-weight:600}
 .dots{display:flex;gap:3px;flex-wrap:wrap}.dots i{width:13px;height:13px;border-radius:3px;background:color-mix(in srgb,var(--top) 78%,var(--mix))}.dots .g{background:var(--acc)}.dots .b{background:var(--lo)}
-.chart{--g:color-mix(in srgb,var(--top) 86%,var(--mix));margin:0 8px;padding-top:3px;overflow-x:auto;scrollbar-width:none;background:linear-gradient(var(--g),var(--g)) 0 100%/100% 0 no-repeat,repeating-linear-gradient(to top,transparent 0 21px,var(--g) 21px 22px,transparent 22px 35px)}.chart::-webkit-scrollbar{display:none}
-.chart>div{display:flex;gap:4px;width:max-content;min-width:100%;justify-content:flex-end;align-items:flex-end}
-.chart button{width:31px;min-height:60px;display:flex;flex-direction:column;justify-content:flex-end;gap:4px;text-align:center;font-size:14px;line-height:20px;color:var(--mut)}
-.chart i{display:block;width:31px;height:31px;border-radius:6px;background:var(--acc)}
+.chart{--g:color-mix(in srgb,var(--top) 86%,var(--mix));margin:0 8px;padding-top:3px;overflow-x:auto;scrollbar-width:none;background:linear-gradient(var(--g),var(--g)) 0 100%/100% 0 no-repeat,repeating-linear-gradient(to top,transparent 0 21px,var(--g) 21px 22px,transparent 22px 40px)}.chart::-webkit-scrollbar{display:none}
+.chart>div{display:flex;width:max-content;min-width:100%;justify-content:flex-end;align-items:flex-end}
+.chart button{width:44px;min-height:60px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:4px;text-align:center;font-size:14px;line-height:20px;color:var(--mut)}
+.chart i{display:block;width:36px;height:36px;border-radius:7px;background:var(--acc)}
 .chart button span{min-height:20px}.chart [aria-pressed=true]{color:var(--fg)}.chart [aria-pressed=true] i{background:var(--fg)}
 .cmp{display:grid;grid-template-columns:32px 144px minmax(0,1fr) 44px;gap:10px;align-items:center;width:100%;min-height:46px;padding:0 8px;font-weight:500}
 .cmp{color:var(--mut)}.cmp i{display:block;height:16px;border-radius:4px;background:var(--line2)}.cmp.on{color:var(--fg);font-weight:600;cursor:default}.cmp.on i{background:var(--acc)}.cmp:not(.on) .flag{filter:grayscale(1) brightness(.95);opacity:.6}.cmp>span{white-space:nowrap}.cmp b{font:700 22px/1 var(--cd);text-align:right}
@@ -239,7 +244,8 @@ var SPL = (function () {
 <script>document.querySelector('.start').innerHTML = brand(104);</script>
 <div id="snow2" aria-hidden="true"></div>
 <div id="snowcap" aria-hidden="true"></div>
-<nav aria-label="Sections"><div><button data-a="tab" data-v="watch">Watch</button><button data-a="tab" data-v="leagues">Leagues</button><button data-a="tab" data-v="mine">Mine</button></div></nav>
+<div id="toast" role="status" aria-live="polite"></div>
+<nav aria-label="Sections"><div><button data-a="tab" data-v="watch"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m17 2-5 5-5-5"/><rect width="20" height="15" x="2" y="7" rx="2"/></svg>Watch</button><button data-a="tab" data-v="leagues"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 14.66V17a1 1 0 0 1-1 1 2 2 0 0 0-2 2v2"/><path d="M14 14.66V17a1 1 0 0 0 1 1 2 2 0 0 1 2 2v2"/><path d="M17.916 10H19.5A2.5 2.5 0 0 0 22 7.5V5a1 1 0 0 0-1-1h-3"/><path d="M4 22h16"/><path d="M6 9a6 6 0 0 0 12 0V3a1 1 0 0 0-1-1H7a1 1 0 0 0-1 1z"/><path d="M6.084 10H4.5A2.5 2.5 0 0 1 2 7.5V5a1 1 0 0 1 1-1h3"/></svg>Leagues</button><button data-a="tab" data-v="mine"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="5"/><path d="M20 21a8 8 0 0 0-16 0"/></svg>Mine</button></div></nav>
 
 <script>
 // The daily task writes the files in data/ (see README.md)
@@ -397,6 +403,18 @@ const dayName = (s) => { const t = today(); return s === t ? 'Today' : s === plu
 const round = (m) => m.c === 'cl' && KO[m.r] ? KO[m.r][1] : (m.c === 'cl' ? 'Matchday ' : 'Round ') + m.r;
 
 // ---- What this phone remembers ----
+// Icons: Lucide (lucide.dev, ISC licence, see icons/LUCIDE-LICENSE)
+const LUCIDE = {
+  bell: '<path d="M10.268 21a2 2 0 0 0 3.464 0"/><path d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326"/>',
+  sliders: '<path d="M10 5H3"/><path d="M12 19H3"/><path d="M14 3v4"/><path d="M16 17v4"/><path d="M21 12h-9"/><path d="M21 19h-5"/><path d="M21 5h-7"/><path d="M8 10v4"/><path d="M8 12H3"/>',
+  left: '<path d="m15 18-6-6 6-6"/>',
+  right: '<path d="m9 18 6-6-6-6"/>',
+  bookmark: '<path d="M17 3a2 2 0 0 1 2 2v15a1 1 0 0 1-1.496.868l-4.512-2.578a2 2 0 0 0-1.984 0l-4.512 2.578A1 1 0 0 1 5 20V5a2 2 0 0 1 2-2z"/>',
+  dots: '<circle cx="12" cy="12" r="1"/><circle cx="12" cy="5" r="1"/><circle cx="12" cy="19" r="1"/>',
+  play: '<path d="M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z"/>',
+  check: '<path d="M20 6 9 17l-5-5"/>',
+};
+const icon = (n, sz = 24, w = 2) => `<svg class="ico" width="${sz}" height="${sz}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${LUCIDE[n]}</svg>`;
 const KEY = 'nofa-app', LOGO = brand(24);
 let fresh = false; // nothing stored yet
 let me = { seen: {}, saved: [], fav: ['Liverpool', 'FC Basel'], scheme: 'kickoff' };
@@ -479,7 +497,7 @@ const cls = (m) => m.rt == null ? 'up' + (pred(m) >= 7 ? ' t1' : '') : m.rt >= 7
 const pt = (v) => v == null ? '' : v >= 7 ? 't1' : v >= 4.5 ? '' : 't3';
 const tile = (m) => m.rt != null ? `<span class="tile ${cls(m)}">${m.rt.toFixed(1)}</span>` : `<span class="tile pr ${pt(pred(m))}"${pred(m) != null ? ` aria-label="Predicted ${pred(m).toFixed(1)}"` : ''}>${pred(m) != null ? pred(m).toFixed(1) : '–'}</span>`;
 const st = (n) => me.fav.includes(n) && !(page && page.k === 'team' && page.n === n) ? `<span class="star" role="img" aria-label="your team">${mine5(13)}</span>` : '';
-const mark = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18l-6-5-6 5z"/></svg>';
+const mark = icon('bookmark', 22, 2.2);
 const PART = { 'Base': 'Starting score', 'Tight game': 'Close match', 'Lopsided': 'One-sided', 'Top-end compression': 'High-score cap' };
 
 let byId = new Map(), rated = [], open = [], tab = 'watch', page = null, seenAll = false, week = [], over = false;
@@ -501,12 +519,12 @@ function big(k, m) {
   const text = up ? m.pv || ahead(m) : reason(m);
   const day = up ? dayName(m.d) + (kickOf(m) ? ', ' + kickOf(m) : '') : short(m.d);
   let s = `<div class="card ${cls(m)}" data-k="${esc(k)}"><button class="top" data-a="open" data-v="${esc(k)}" aria-expanded="true"><span class="mt">${FLAG[m.c]}<span>${C[m.c]}, ${day}</span>${newTag(k, m)}</span><span class="big2"><span class="t ${long > 9 ? 'xl' : long > 5 ? 'long' : ''}">${[m.h, m.a].map((n) => `<span>${badge(m.c, n, 40)}${esc(nm(n))}</span>`).join('')}</span><span class="r">${up ? '<small>predicted</small>' : ''}<b>${val == null ? '–' : val.toFixed(1)}</b></span></span></button>
-  ${up ? '' : `<button class="dots3" data-a="menu" aria-label="More" aria-expanded="${!!card.menu}"><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg></button>`}${card.menu ? menu(m, x) : ''}<div class="bd">`;
+  ${up ? '' : `<button class="dots3" data-a="menu" aria-label="More" aria-expanded="${!!card.menu}">${icon('dots', 24, 3)}</button>`}${card.menu ? menu(m, x) : ''}<div class="bd">`;
   s += `<p>${esc(text)} <b>${up ? plan(m) : verdict(m)}</b></p>`;
   const save = (t) => `<button class="bm" data-a="save" data-v="${id}" aria-pressed="${sv}" aria-label="${sv ? 'Saved' : 'Save for later'}">${mark}${t ? (sv ? 'Saved' : 'Save for later') : ''}</button>`;
   const links = `<div class="lks">All matches:${[m.h, m.a].filter((n) => !page || page.n !== n).map((n) => `<button data-a="team" data-v="${esc(n)}" data-c="${m.c}">${esc(nm(n))}</button>`).join('')}${page && page.k === 'league' ? '' : `<button data-a="league" data-v="${m.c}">${C[m.c]}</button>`}</div>`;
   if (up) return s + save(true) + links + '</div></div>';
-  s += u ? `<div class="act"><a class="hl" href="${esc(u)}" target="_blank" rel="noopener" data-a="hl" data-v="${id}"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 1.500v13l11-6.500z" fill="currentColor"/></svg>Highlights</a>${save(false)}</div>` : save(true);
+  s += u ? `<div class="act"><a class="hl" href="${esc(u)}" target="_blank" rel="noopener" data-a="hl" data-v="${id}">${icon('play', 18)}Highlights</a>${save(false)}</div>` : save(true);
   if (card.score) s += `<div class="blk"><div class="fs">Final score<b>${esc(m.s)}</b></div></div>`;
   if (x && (x.v == null || card.rate)) s += `<div class="blk"><h3>Was ${m.rt.toFixed(1)} fair?</h3><div class="three vote">${['Too high', 'Fair', 'Too low'].map((l, i) => `<button data-a="vote" data-v="${i}" data-m="${id}" aria-pressed="${x.v === i}">${l}</button>`).join('')}</div></div>`;
   else if (x) s += `<p class="note">Watched. You found the rating ${['too high', 'fair', 'too low'][x.v]}.</p>`;
@@ -544,14 +562,14 @@ const tenRow = (n) => `<span class="ten" aria-hidden="true">${Array.from({ lengt
 function tenBox() {
   const L = topTen(); if (!L) return '';
   const n = tenDone(L);
-  return `<div class="wrap tenbox"><div class="panel"><button data-a="page" data-v="ten"><span class="a"><span class="nm">Winter break top ten</span><span class="cnt"><b>${n}</b> of 10 watched</span><svg width="9" height="15" viewBox="0 0 9 15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1.500 1.500 7.500 7.500l-6 6"/></svg></span>${tenRow(n)}</button></div></div>`;
+  return `<div class="wrap tenbox"><div class="panel"><button data-a="page" data-v="ten"><span class="a"><span class="nm">Winter break top ten</span><span class="cnt"><b>${n}</b> of 10 watched</span>${icon('right', 20, 2.4)}</span>${tenRow(n)}</button></div></div>`;
 }
 function tenPage() {
   const L = topTen() || [], n = tenDone(L);
   return top('Winter break top ten') + `<div class="wrap"><div class="tenhead"><p>${n === 10 ? 'All ten watched. The new year can come.' : 'The best matches of the season so far. Can you watch all ten before the Super League is back?'}</p>${tenRow(n)}<p><b>${n}</b> of 10 watched</p></div>${panel(L.map((m, i) => item('x', m, { no: i + 1, meta: C[m.c] + ', ' + short(m.d) })).join(''))}</div>`;
 }
 function watch() {
-  return `<header><span class="logo" style="--x:0">${LOGO}nofa scores</span><span class="ics"><button class="ic" data-a="page" data-v="log" aria-label="Daily updates${runState() === 'bad' ? ', the last one failed' : ''}"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.940 1.940 0 0 0 3.400 0"/></svg>${RUNS.length ? `<i class="dot ${runState()}"></i>` : ''}</button><button class="ic" data-a="page" data-v="opts" aria-label="Options"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 8h9M19 8h1M4 16h1M11 16h9"/><circle cx="16" cy="8" r="2.500"/><circle cx="8" cy="16" r="2.500"/></svg></button></span></header>
+  return `<header><span class="logo" style="--x:0">${LOGO}nofa scores</span><span class="ics"><button class="ic" data-a="page" data-v="log" aria-label="Daily updates${runState() === 'bad' ? ', the last one failed' : ''}">${icon('bell', 23)}${RUNS.length ? `<i class="dot ${runState()}"></i>` : ''}</button><button class="ic" data-a="page" data-v="opts" aria-label="Options">${icon('sliders', 22)}</button></span></header>
   ${tenBox()}<div class="pad" style="margin:6px 0 10px"><h1 class="big">${over ? 'Best of the season' : 'Worth watching'}</h1><p class="sub">${over ? 'The best matches you haven’t watched yet' : 'The best matches of the last 7 days' + (week.some(isNew) ? `, <b>${week.filter(isNew).length} new today</b>` : '')}</p></div><div class="wrap stack">${week.map((m) => panel(item('w', m, { flag: true, meta: C[m.c] + ', ' + short(m.d) }))).join('') || '<div class="empty"><b>Nothing left to watch</b>You’ve seen every good match of the season.</div>'}</div>${soon().length ? `<div class="wrap">${sec('Coming up', 'The most promising of the next 7 days', panel(soon().map((m) => item('c', m, { flag: true, meta: when(m) })).join('')))}</div>` : ''}${factOfDay() ? `<div class="wrap">${sec('Did you know?', '', `<p class="fact">${esc(factOfDay())}</p>`)}</div>` : ''}`;
 }
 
@@ -561,7 +579,7 @@ const box = (m) => { const v = val(m), up = m.rt == null; return `<i class="${up
 const boxes = (ms) => `<span class="bx" aria-hidden="true">${ms.map(box).join('')}</span>`;
 // The rated matches of a league from the last 7 days, and what is already rated today
 const week7 = (c) => { const t = today(), a = plus(t, -7); return rated.filter((m) => m.c === c && m.d >= a && m.d <= t).sort(best); };
-const right = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.500" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>';
+const right = icon('right', 20, 2.4);
 function leagues() {
   return `<div class="pad" style="padding-top:18px;padding-bottom:14px"><h1 class="big">Leagues</h1><p class="sub">The last 7 days, one box per match</p></div><div class="wrap">${ORDER.map((c) => { const ms = week7(c), n = ms.filter(good).length; return `<div class="panel"><button class="lgr ${ms.length ? '' : 'off'}" data-a="league" data-v="${c}"><span class="a">${FLAG[c]}<span>${C[c]}</span><span class="cnt">${ms.length ? (n ? `<b>${n}</b> of ${ms.length} good` : 'none of ' + ms.length + ' good') : 'No matches'}</span>${right}</span>${ms.length ? boxes(ms) : ''}</button></div>`; }).join('')}</div>`;
 }
@@ -607,7 +625,7 @@ function mine() {
 }
 
 // ---- Pages behind a tap: a team, adding teams, options ----
-const top = (t) => `<div class="pg"><button class="ic" data-a="back" aria-label="Back" style="color:var(--fg)"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.400" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><h1>${t}</h1></div>`;
+const top = (t) => `<div class="pg"><button class="ic" data-a="back" aria-label="Back" style="color:var(--fg)">${icon('left', 26, 2.4)}</button><h1>${t}</h1></div>`;
 function teamPage() {
   const n = page.n, mineT = (m) => m.h === n || m.a === n, cs = [...new Set(rated.concat(open).filter(mineT).map((m) => m.c))].sort((a, b) => (a === 'cl') - (b === 'cl'));
   const c = cs.includes(page.c) ? page.c : cs[0], ms = rated.filter((m) => m.c === c && mineT(m)).sort((a, b) => a.d < b.d ? 1 : -1), up = open.filter((m) => m.c === c && mineT(m));
@@ -770,7 +788,7 @@ const runDay = (r) => { const d = new Date(r.start); return isNaN(d) ? '' : dayN
 const runN = (r) => Object.values(r.added || {}).reduce((s, n) => s + (+n || 0), 0);
 const runState = () => { const r = RUNS[0]; return !r ? 'none' : !r.ok || !(Date.now() - new Date(r.end || r.start) < 30 * 3600000) ? 'bad' : 'ok'; };
 const runLgs = (r) => runN(r) ? `<div class="lgs">${ORDER.filter((c) => +(r.added || {})[c]).map((c) => `<span role="img" aria-label="${C[c]}: ${+r.added[c]}">${FLAG[c]}${+r.added[c]}</span>`).join('')}</div>` : '';
-const tick = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 13l4.500 4.500L19 7.500"/></svg>';
+const tick = icon('check', 18, 3);
 const sign = (k) => `<span class="stt ${k}" aria-hidden="true">${k === 'ok' ? tick : k === 'bad' ? '!' : '–'}</span>`;
 function logPage() {
   const r = RUNS[0], state = runState(), n = r ? runN(r) : 0, many = (k) => k + (k === 1 ? ' new rating' : ' new ratings');
@@ -907,7 +925,18 @@ const depth = () => { let n = 0; for (let p = page; p; p = p.from) n++; return n
 let unwinding = false;
 addEventListener('popstate', () => { if (unwinding) { unwinding = false; return; } if (page) goBack(); });
 const goBack = () => { if (stop) stop(); const p = page; page = p.from; card = p.card; draw(); scrollTo(0, p.y); enter(-24); };
+// What was done, with a way back: undo restores saved and watched matches as they were before
+let toastT = 0, undo = null;
+function toast(text, fn) {
+  const was = JSON.stringify([me.saved, me.seen]);
+  fn();
+  undo = () => { [me.saved, me.seen] = JSON.parse(was); keep(); hush(); grow(() => { card.rate = false; }); };
+  $('#toast').innerHTML = `<div><span>${text}</span><button data-a="undo">Undo</button></div>`; $('#toast').classList.add('on');
+  clearTimeout(toastT); toastT = setTimeout(hush, 6000);
+}
+const hush = () => { clearTimeout(toastT); $('#toast').classList.remove('on'); };
 const A = {
+  undo: () => { if (undo) undo(); undo = null; },
   tab: (v) => { const n = depth(); if (n && history.state && history.state.deep) { unwinding = true; history.go(-n); } const T = ['watch', 'leagues', 'mine'], dx = page ? -18 : 18 * Math.sign(T.indexOf(v) - T.indexOf(tab)); tab = v; page = null; reset(); if (v === 'watch') pickWeek(); draw(true); enter(dx); },
   league: (v) => go({ k: 'league', c: v }), other: (v) => { page = { k: 'league', c: v, from: page.from, y: page.y, card: page.card }; card = { k: null }; draw(true); enter(0); },
   open: (v) => swap(v), menu: () => { card.menu = !card.menu; draw(); },
@@ -920,9 +949,9 @@ const A = {
     if (close) { const c = $('.chart'); c.after(a); const fade = !calm() && a.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 200, fill: 'forwards' }); move([{ el: a, a: h, b: 0 }], Math.min(y, Math.max(0, document.documentElement.scrollHeight - h - innerHeight)), () => { if (fade) fade.cancel(); a.remove(); }); return; }
     const el = $('.rd'), H = el.offsetHeight; reveal([...el.querySelectorAll('.lh,.row')], 6); move([{ el, a: h, b: H }], y);
   }, best: () => more('[data-v^="b|"],[data-k^="b|"]', () => { page.best = (page.best || 5) + 10; }), teams: () => more('.tr', () => { page.all = !page.all; }), seenall: () => more('[data-v^="v|"],[data-k^="v|"]', () => { seenAll = true; }),
-  save: (v) => { flip(me.saved, v); draw(); }, fav: (v, el) => { flip(me.fav, v); el.lastElementChild.outerHTML = favMark(v); }, scheme: (v) => { if (v === 'xmas') delete me.noXmas; else { me.scheme = v; if (xmasNow()) me.noXmas = new Date().getFullYear(); } keep(); paint(); draw(); melt(); },
+  save: (v) => toast(me.saved.includes(v) ? 'Removed from Saved for later' : 'Saved for later', () => { flip(me.saved, v); draw(); }), fav: (v, el) => { flip(me.fav, v); el.lastElementChild.outerHTML = favMark(v); }, scheme: (v) => { if (v === 'xmas') delete me.noXmas; else { me.scheme = v; if (xmasNow()) me.noXmas = new Date().getFullYear(); } keep(); paint(); draw(); melt(); },
   mode: (v) => { me.light = v === 'auto' ? v : v === 'light'; if (v === 'light' && theme() === 'xmas') me.noXmas = new Date().getFullYear(); keep(); paint(); draw(); melt(); },
-  seen: (v) => grow(() => { me.seen[v] = { at: Date.now() }; keep(); }), unseen: (v) => grow(() => { delete me.seen[v]; keep(); card.rate = false; }),
+  seen: (v) => toast('Marked as watched', () => grow(() => { me.seen[v] = { at: Date.now() }; keep(); })), unseen: (v) => toast('No longer marked as watched', () => grow(() => { delete me.seen[v]; keep(); card.rate = false; })),
   vote: (v, el) => grow(() => { me.seen[el.dataset.m].v = +v; keep(); card.rate = false; }), rate: () => grow(() => { card.rate = true; }), score: () => grow(() => { card.score = !card.score; }), why: () => grow(() => { card.why = !card.why; }),
   hl: () => {}, backup: () => backup(), restore: () => restore()
 };
