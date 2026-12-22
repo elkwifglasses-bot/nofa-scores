@@ -622,9 +622,9 @@ function leaguePage() {
   const c = page.c, all = rated.filter((m) => m.c === c), t = today(), now = week7(c), next = open.filter((m) => m.c === c && m.d >= t && m.d <= plus(t, 6)).sort(best), top5 = all.slice().sort(byRt), tm = memo('teams|' + c, () => teamStats(all)), nB = page.best || 5;
   const list = (ctx, ms) => ms.map((m) => item(ctx, m, { meta: when(m) })).join(''), good7 = (ms) => ms.filter(good).length + ' of ' + ms.length + ' good';
   return top(`<span style="display:flex;align-items:center;gap:12px">${FLAG[c]}${C[c]}</span>`) + `<div class="wrap">` + portrait(memo('league|' + c, () => leagueCharacter(c)))
-  + sec('Last 7 days', now.length ? good7(now) : 'No matches', now.length ? panel(list('l', now)) : '')
+  + season(all) + sec('Last 7 days', now.length ? good7(now) : 'No matches', now.length ? panel(list('l', now)) : '')
   + sec('Next 7 days', next.length ? 'Predicted ratings' : 'No matches', next.length ? panel(list('n', next)) : '')
-  + season(all) + sec('Good matches per round', 'Tap a round to see its matches', chart(all))
+  + sec('Good matches per round', 'Tap a round to see its matches', chart(all))
   + sec('Best of the season', '', panel(top5.slice(0, nB).map((m, i) => item('b', m, { no: i + 1, meta: round(m) + ', ' + short(m.d) })).join('') + (top5.length > nB ? '<button class="more" data-a="best">Show more</button>' : '')))
   + sec('Teams to watch', 'Sorted by average rating, one square per match', panel(tm.slice(0, page.all ? tm.length : 5).map((r) => `<button class="tr" data-a="team" data-v="${esc(r.n)}" data-c="${r.c}"><span class="a">${badge(r.c, r.n, 28)}<span class="nm">${esc(nm(r.n))}${st(r.n)}</span><span class="cnt">${r.g} of ${r.ms.length} good, avg. <b>${r.avg.toFixed(1)}</b></span></span>${dots(r.ms)}</button>`).join('') + `<button class="more" data-a="teams">${page.all ? 'Show fewer' : 'Show all ' + tm.length + ' teams'}</button>`))
   + compare(c) + '</div>';
