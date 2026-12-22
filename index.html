@@ -21,13 +21,13 @@
 @font-face{font-family:'Asap Condensed';font-weight:600;font-display:swap;src:url(fonts/asap-condensed-600.woff) format('woff')}
 @font-face{font-family:'Asap Condensed';font-weight:700;font-display:swap;src:url(fonts/asap-condensed-700.woff) format('woff')}
 /* Each theme sets five things: top = boxes (the background is a darker version of it), card = the open card, acc = good matches,
-   lo = weak matches (both deep enough for white numbers), ui = the selected tab. Everything else is mixed from these. */
+   lo = weak matches, ink = the numbers on both (white unless set), ui = the selected tab. Everything else is mixed from these. */
 :root{color-scheme:dark;--cd:'Asap Condensed','Arial Narrow',sans-serif}
 [data-scheme]{--fg:#F6F3FC;--mix:#fff;--avg:var(--line2);--sh:rgba(0,0,0,.28);--bg:color-mix(in srgb,var(--top) 58%,#050614);--line:color-mix(in srgb,var(--top) 88%,var(--mix));--line2:color-mix(in srgb,var(--top) 72%,var(--mix));--mut:color-mix(in srgb,var(--top) 34%,#f4f2fb);
---tr:var(--lo);--ink:#fff;--tri:#fff;--acl:color-mix(in srgb,var(--acc) 48%,var(--mix));--tw:color-mix(in srgb,var(--lo) 36%,var(--top));--twi:color-mix(in srgb,var(--lo) 38%,var(--mix))}
+--tr:var(--lo);--ink:#fff;--tri:var(--ink);--avi:#fff;--acl:color-mix(in srgb,var(--acc) 48%,var(--mix));--tw:color-mix(in srgb,var(--lo) 36%,var(--top));--twi:color-mix(in srgb,var(--lo) 38%,var(--mix))}
 [data-scheme=kickoff]{--top:#1C1E44;--card:#31346F;--acc:#CC4790;--lo:#2E7CD1;--ui:#E3A8FF}
 [data-scheme=aurora]{--top:#0E2A2E;--card:#18484E;--acc:#14936A;--lo:#CF4B41;--ui:#5CF2B0}
-[data-scheme=gold]{--top:#162543;--card:#264172;--acc:#D9650F;--lo:#5F6FDB;--ui:#FFB27A}
+[data-scheme=gold]{--top:#162543;--card:#264172;--acc:#FFC62E;--lo:#9DAAFF;--ink:#162543;--ui:#FFDD8F}
 [data-scheme=dawn]{--top:#3A2033;--card:#5C3652;--acc:#CE623A;--lo:#7D62D6;--ui:#FFC9B0}
 [data-scheme=away]{--top:#0E2B4B;--card:#1B4878;--acc:#2A83D3;--lo:#C9661B;--ui:#A5DBFF}
 [data-scheme=day]{--top:#24252D;--card:#3E404E;--acc:#7650D6;--lo:#C25F2B;--ui:#C3ADFF}
@@ -36,7 +36,7 @@
 [data-mode=light]{color-scheme:light;--top:#FFFFFF;--mix:var(--fg);--mut:color-mix(in srgb,var(--fg) 70%,var(--bg));--avg:color-mix(in srgb,var(--fg) 56%,#fff);--sh:color-mix(in srgb,var(--fg) 16%,transparent)}
 [data-mode=light][data-scheme=kickoff]{--bg:#EFEDF8;--card:#DFDBF3;--fg:#1D1A36;--ui:#B2387B}
 [data-mode=light][data-scheme=aurora]{--bg:#E8F2ED;--card:#CFE6DC;--fg:#10281F;--ui:#0E7855}
-[data-mode=light][data-scheme=gold]{--bg:#F7F0E6;--card:#F5E0C6;--fg:#2B1E10;--ui:#B34F06}
+[data-mode=light][data-scheme=gold]{--bg:#F7F0E6;--card:#F8E6BF;--fg:#2B1E10;--ui:#875D00}
 [data-mode=light][data-scheme=dawn]{--bg:#F7ECEF;--card:#F0D8DF;--fg:#2F1722;--ui:#A8431D}
 [data-mode=light][data-scheme=away]{--bg:#E7F0F9;--card:#CCE0F4;--fg:#0E2238;--ui:#1C69B0}
 [data-mode=light][data-scheme=day]{--bg:#EEEFF2;--card:#DDDFE7;--fg:#1B1D28;--ui:#6540C4}
@@ -94,7 +94,7 @@ html:has(#splash:not([hidden])){overflow:hidden;scrollbar-width:none}html:has(#s
 .logo svg{color:var(--acc);overflow:visible}.ics{display:flex}.ics .ic{width:46px}.dot{position:absolute;top:8px;right:9px;width:10px;height:10px;border-radius:50%;border:2px solid var(--bg);background:var(--acc)}.dot.bad{background:#FF5E6C}
 /* Daily updates, behind the bell */
 .up1{display:flex;gap:14px;align-items:center;padding:0 8px}.up1 b{display:block;font:600 22px/26px var(--cd)}.up1 p{color:var(--mut);font-size:15px}
-.stt{flex:none;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font-weight:700;background:var(--avg);color:var(--ink)}.stt.ok{background:var(--acc);color:var(--ink)}.stt.bad{background:#D8404F;color:#fff}
+.stt{flex:none;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font-weight:700;background:var(--avg);color:var(--avi)}.stt.ok{background:var(--acc);color:var(--ink)}.stt.bad{background:#D8404F;color:#fff}
 .lgs{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:5px}.lgs span{display:flex;align-items:center;gap:4px;font-weight:600;font-size:15px}.lgs .flag-p{width:22px;height:22px;margin:0}
 .lg1{display:flex;gap:14px;padding:14px 20px;border-top:1px solid var(--line)}.lg1:first-child{border-top:0}.lg1>div{flex:1}.lg1 .hd{display:flex;gap:10px;font-weight:600}.lg1 .hd span{color:var(--mut);font-weight:400}.lg1 .hd span:last-child{margin-left:auto}.lg1 p{color:var(--mut);font-size:15px}.lg1 .stt{width:24px;height:24px;font-size:14px}
 .xhat,#snow2,#snowcap{display:none}
@@ -126,7 +126,7 @@ body{--paper:var(--bg)}.panel,.teams button{--paper:var(--top)}.card{--paper:var
 .row .no{flex:none;width:22px;font:700 22px/1 var(--cd);color:var(--mut)}
 .star{display:inline-block;margin-left:6px;vertical-align:.06em}.m5{display:inline-block;flex:none}
 .new{display:inline-block;padding:0 7px;border-radius:6px;background:color-mix(in srgb,var(--acc) 82%,#000);color:var(--ink);font:600 14px/20px Asap,sans-serif}.row .new{margin-right:7px}.card .mt:has(.new){padding-right:20px;gap:7px}.sub b{color:var(--ui);font-weight:600}
-.tile{flex:none;width:56px;height:38px;border-radius:10px;display:grid;place-items:center;font:700 24px/1 var(--cd);background:var(--avg);color:var(--ink)}
+.tile{flex:none;width:56px;height:38px;border-radius:10px;display:grid;place-items:center;font:700 24px/1 var(--cd);background:var(--avg);color:var(--avi)}
 .t1{background:var(--acc);color:var(--ink)}.t3,.t4{background:var(--lo);color:var(--tri)}
 .more{width:100%;min-height:46px;color:var(--mut);font-size:15px;font-weight:600;text-align:center}
 .panel .more{border-top:1px solid var(--line)}
@@ -139,7 +139,7 @@ body{--paper:var(--bg)}.panel,.teams button{--paper:var(--top)}.card{--paper:var
 .card .t{display:grid;gap:6px;font:700 46px/42px var(--cd)}.card .t.long{font-size:36px}.card .t.xl{font-size:31px}.card .t>span{display:flex;align-items:center;gap:10px;white-space:nowrap}
 .card .r{flex:none;align-self:center}
 /* The rating's box: like the small ones in the lists, filled when rated, only tinted when predicted */
-.card .r b,.char .r b{display:grid;place-items:center;min-width:98px;height:76px;padding:0 10px;border-radius:16px;font:700 58px/1 var(--cd);background:var(--avg);color:var(--ink)}
+.card .r b,.char .r b{display:grid;place-items:center;min-width:98px;height:76px;padding:0 10px;border-radius:16px;font:700 58px/1 var(--cd);background:var(--avg);color:var(--avi)}
 .card.t1 .r b,.char.t1 .r b{background:var(--acc);color:var(--ink)}.card.t3 .r b,.card.t4 .r b,.char.t3 .r b{background:var(--lo);color:var(--tri)}.card.up .r b{background:color-mix(in srgb,var(--fg) 16%,transparent);color:var(--fg)}.card.up.t1 .r b{background:color-mix(in srgb,var(--acl) 20%,transparent);color:var(--acl)}.card.up .r small{display:block;margin-bottom:4px;font:600 17px/20px Asap,sans-serif;text-align:center}.card .r small{color:var(--fg)}
 @media (max-width:380px){.card .r b,.char .r b{min-width:84px;height:68px;padding:0 8px;font-size:50px}.card .t.long{font-size:32px}.card .t.xl{font-size:28px}.card .t>span{gap:8px}}
 .card .bd{padding:0 18px 16px}
@@ -586,7 +586,7 @@ function watch() {
 
 // ---- Leagues: one line per league with a coloured box for each match of the last 7 days, best first ----
 const val = (m) => m.rt ?? pred(m) ?? 0, best = (a, b) => val(b) - val(a) || (a.d < b.d ? 1 : -1);
-const box = (m) => { const v = val(m), up = m.rt == null; return `<i class="${up ? 'p ' + pt(pred(m)) : cls(m)}">${isFav(m) ? `<span style="display:grid;color:${up ? 'var(--fg)' : 'var(--ink)'}">${mine5(13)}</span>` : ''}</i>`; };
+const box = (m) => { const v = val(m), up = m.rt == null; return `<i class="${up ? 'p ' + pt(pred(m)) : cls(m)}">${isFav(m) ? `<span style="display:grid;color:${up ? 'var(--fg)' : v >= 7 || v < 4.5 ? 'var(--ink)' : 'var(--avi)'}">${mine5(13)}</span>` : ''}</i>`; };
 const boxes = (ms) => `<span class="bx" aria-hidden="true">${ms.map(box).join('')}</span>`;
 // The rated matches of a league from the last 7 days, and what is already rated today
 const week7 = (c) => { const t = today(), a = plus(t, -7); return rated.filter((m) => m.c === c && m.d >= a && m.d <= t).sort(best); };
