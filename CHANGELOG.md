@@ -16,6 +16,7 @@ A new app on the same data; the daily task and the rating model are unchanged.
 - **Colours:** Kick-off (default), Floodlights, Golden boot, Sunday league and Away kit; Boxing Day still comes on by itself from 24 to 26 December.
 - **Font:** Asap, and Asap Condensed for headlines, names and ratings.
 - **Badges and flags** are pentagons, tilted like the logo.
+- **Teasers instead of reports:** the text on a played match only sells the mood: no red cards, penalties, VAR decisions, chances or table positions. 99 matches got a new one, all others show a mood line that fits the rating; the old summaries were removed.
 - **Bell:** opens the log of the daily updates.
 - **Logo and app icon:** the same rounded pentagon as the badges and flags; the app icon is grey on dark instead of green.
 - **Start screen:** the pentagon starts grey, takes the theme's colour in front of the club badges and grows into the first match card (2.5 s; a tap skips it).

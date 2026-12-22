@@ -3,7 +3,7 @@
 
   daily.py status                 what there is to do today (also resets the state of the previous run)
   daily.py add new.json           check, complete and rate researched matches
-  daily.py sums [sums.json]       without a file: facts of the matches that need a summary (Highlights top five and favourites);
+  daily.py sums [sums.json]       without a file: the matches that need a teaser (good ones of the last seven days and favourites);
                                   with {"<id>": "text"} ({} if none): store them and the researched matches
   daily.py links [links.json]     without a file: matches to look up; with {"<id>": "<11-character video id>"}: store them
   daily.py fixtures fx.json       [{"c","h","a","d","t","r"}], t = Swiss time or left out; {"drop": "<id>"} removes one
@@ -22,7 +22,8 @@ import rate
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'data')
 STATE = os.environ.get('NOFA_STATE') or os.path.join(tempfile.gettempdir(), 'nofa-daily-state.json')
-# Summaries and previews are written only for the five matches on the Highlights tab and for these teams
+# Teasers are written for the good matches of the last seven days (the Watch tab) and for these teams, previews for the five most
+# promising fixtures and these teams
 FAVOURITES = {'Liverpool', 'FC Basel', 'Inter'}
 ORDER = ['sl', 'pl', 'll', 'sa', 'bl', 'l1', 'cl']
 PL_CHANNEL = {'Arsenal': 'Arsenal', 'Aston Villa': 'Aston Villa', 'Bournemouth': 'AFC Bournemouth', 'Brentford': 'Brentford FC',
@@ -33,10 +34,15 @@ PL_CHANNEL = {'Arsenal': 'Arsenal', 'Aston Villa': 'Aston Villa', 'Bournemouth':
 Q_NAME = {'FC Basel': 'Basel', 'Deportivo La Coruna': 'Deportivo'}
 DAZN = {'sa': {'Inter', 'Milan', 'Juventus', 'Napoli', 'Roma', 'Lazio'}, 'll': {'Barcelona', 'Real Madrid', 'Atletico Madrid'},
         'l1': {'PSG', 'Marseille', 'Lyon', 'Monaco'}}
-BANNED = [r'\d\s*[–-]\s*\d', r'\b(won|wins?|winners?|winning|victor\w*|lost|loses?|losing|defeat\w*|beat|beats|beaten|drew|draws?|equalis\w*|'
+BANNED = [r'\d\s*[–-]\s*\d', r'\b(won(?!.t\b)|wins?|winners?|winning|victor\w*|lost|loses?|losing|defeat\w*|beat|beats|beaten|drew|draws?|equalis\w*|'
     r'comebacks?|upset|rout|hat-trick|scorers?|scored|scores?|scoring|goalless|scoreless|penalt\w*|spot-kicks?|thriller|late|last-gasp|one-sided)\b',
     r'\b(took|takes|taking|in) the lead\b', r'\bled\b', r'\b(no|one|two|three|four|five|six|seven|eight|nine|\d+) goals?\b', r'\bgoal-?fest\b']
 BANNED_PV = [r'\b(streaks?|unbeaten|winless|in form|out of form|in a row|recent\w*|last (week|time|match|game|round)|injur\w*|suspen\w*|predict\w*)\b']
+# A teaser sells the mood and keeps everything else to itself: no events, no figures, no table, no hint at when something happens
+BANNED_SUM = [r'\b(red|yellow|second) cards?\b', r'\b(cards?|sent off|sending[- ]off|dismiss\w*|ten men|10 men|var|video|referee\w*|offside|disallowed|overturned|'
+    r'own goal|expected|xg|chances?|shots?|saves?|crossbar|woodwork)\b', r'\b(first|second|opening|closing|final) (half|minutes?|quarter|stages|whistle)\b',
+    r'\b(half-?time|the break|stoppage|injury time|added time|dying|until the end|last minute|surpris\w*|shock\w*|underdogs?|giant-?kill\w*)\b',
+    r'-placed\b', r'\b(top|bottom) (of|half|three|four|five)\b', r'\bleaders?\b', r'(?<!Ligue )\d']
 ORD = {w: i + 1 for i, w in enumerate('first second third fourth fifth sixth seventh eighth ninth tenth eleventh twelfth thirteenth fourteenth '
     'fifteenth sixteenth seventeenth eighteenth nineteenth twentieth'.split())}
 
@@ -153,11 +159,13 @@ def cmd_add(a):
 
 
 def facts(m):
+    """What a teaser may lean on: the occasion and the feel of the match, no events and no figures (so that none slip into the text)."""
     h, w = (m.get('x') or {}).get('h') or {}, (m.get('x') or {}).get('a') or {}
-    tot = lambda k: None if h.get(k) is None or w.get(k) is None else round(h[k] + w[k], 2)
-    return {'id': m['id'], 'rating': m['rt'], 'pos': [h.get('pos'), w.get('pos')], 'xg_total': tot('xg'), 'shots_total': tot('sh'),
-        'on_target_total': tot('sot'), 'big_chances_total': tot('bc'), 'red_cards': len((h.get('rc') or []) + (w.get('rc') or [])),
-        'disallowed': tot('dis'), 'var_awards': tot('var'), 'derby': (m.get('x') or {}).get('derby')}
+    tot = lambda k: (h.get(k) or 0) + (w.get(k) or 0)
+    feel = [n for n, ok in (('open', tot('xg') >= 3.2), ('restless', bool(h.get('rc') or w.get('rc')) or tot('dis') + tot('var') >= 2),
+        ('sleepy', bool(tot('xg')) and tot('xg') < 1.8)) if ok]
+    return {'id': m['id'], 'home': m['h'], 'away': m['a'], 'day': dt.date.fromisoformat(m['d']).strftime('%A'), 'rating': m['rt'],
+        'derby': bool((m.get('x') or {}).get('derby')), 'feel': feel}
 
 
 def fav(m): return bool({m['h'], m['a']} & FAVOURITES)
@@ -168,10 +176,9 @@ def top5(L, key):
 
 
 def need_sums(M, new):
-    """Rated matches without a summary: the Highlights top five of the last seven days (as in index.html, renderTop) and new
-    matches of the favourites. A match can move up into the top five days after it was stored."""
-    top = {m['id'] for m in top5([m for m in M if m['rt'] is not None and m['d'] >= day(-7)], lambda m: (m['rt'], m['d']))}
-    return [m for m in M if m['rt'] is not None and not m.get('sum') and (m['id'] in top or m['id'] in new and fav(m))]
+    """Rated matches without a teaser: the good ones of the last seven days (the list on Watch, pickWeek in index.html) and new
+    matches of the favourites. All others get one of the app's own mood lines (MOOD in index.html)."""
+    return [m for m in M if m['rt'] is not None and not m.get('sum') and (m['rt'] >= 7 and m['d'] >= day(-7) or m['id'] in new and fav(m))]
 
 
 def cmd_sums(a):
@@ -183,12 +190,14 @@ def cmd_sums(a):
         all_[m['id']] = m
     need = need_sums(list(all_.values()), new)
     if not a.file:
-        print('SUMMARIES TO WRITE: %d' % len(need)); [print(json.dumps(facts(m), ensure_ascii=False)) for m in need]; return
+        print('TEASERS TO WRITE: %d' % len(need)); [print(json.dumps(facts(m), ensure_ascii=False)) for m in need]; return
     S = json.load(open(a.file))
-    err = ['no summary for ' + m['id'] for m in need if m['id'] not in S]
+    err = ['no teaser for ' + m['id'] for m in need if m['id'] not in S]
+    used = {m['sum'].lower(): i for i, m in all_.items() if m.get('sum')}
     for i, t in S.items():
         if i not in all_: err.append(i + ': no such match'); continue
-        x = all_[i].get('x') or {}; err += text_errors(i, t, 45, 75, [(x.get(k) or {}).get('pos') for k in 'ha'])
+        err += text_errors(i, t, 6, 24, [], BANNED_SUM)
+        if used.setdefault(t.lower(), i) != i: err.append('%s: the same text as %s' % (i, used[t.lower()]))
     if err: die(err)
     for i, t in S.items(): all_[i]['sum'] = t
     if new or S:
@@ -196,7 +205,7 @@ def cmd_sums(a):
         for c in F: F[c]['matches'] = [f for f in F[c]['matches'] if mid(c, f) not in all_]
         save('matches', D); store_fx(F)
     st['added'] = sorted(set(st['added']) | new); st['pending'] = []; set_state(st)
-    print('Stored. %d matches before, %d now, %d summaries.' % (n0, len(all_), len(S)))
+    print('Stored. %d matches before, %d now, %d teasers.' % (n0, len(all_), len(S)))
 
 
 def cmd_links(a):
@@ -324,7 +333,7 @@ def cmd_previews(a):
 
 def cmd_log(a):
     R, st, by = load('runs'), state(), {m['id']: m['c'] for m in load('matches')['matches']}
-    if st['pending'] and not a.fail: die('there are matches without stored summaries: run sums first')
+    if st['pending'] and not a.fail: die('there are matches without stored teasers: run sums first')
     ad = {}
     for c in ORDER:
         n = sum(1 for i in st['added'] if by.get(i) == c)
