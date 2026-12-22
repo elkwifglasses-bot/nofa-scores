@@ -61,6 +61,7 @@ nav [aria-current]{color:var(--ui)}
 .seg [aria-pressed=true]{background:var(--fg);color:var(--bg);border-color:var(--fg)}
 .ic{width:44px;height:44px;display:grid;place-items:center;color:var(--mut);position:relative}
 .empty{background:var(--top);border-radius:16px;padding:18px;color:var(--mut)}
+.fact{padding:0 8px;font-size:17px;line-height:24px}.char{padding:0 8px 16px;color:var(--mut)}.char b{display:block;color:var(--acc);font:600 24px/28px var(--cd)}
 .empty b{display:block;color:var(--fg);font-size:17px;font-weight:600;margin-bottom:4px}
 /* The strip behind the phone's status bar */
 body::before{content:'';position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:5;background:var(--bg)}
@@ -508,7 +509,7 @@ const when = (m) => dayName(m.d) + (m.rt == null && kickOf(m) ? ', ' + kickOf(m)
 const soon = () => open.filter((m) => m.d >= today() && m.d <= plus(today(), 6) && pred(m) != null).sort((a, b) => pred(b) - pred(a) || isFav(b) - isFav(a) || (a.d < b.d ? -1 : 1)).slice(0, 3);
 function watch() {
   return `<header><span class="logo" style="--x:0">${LOGO}nofa scores</span><span class="ics"><button class="ic" data-a="page" data-v="log" aria-label="Daily updates${runState() === 'bad' ? ', the last one failed' : ''}"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.940 1.940 0 0 0 3.400 0"/></svg>${RUNS.length ? `<i class="dot ${runState()}"></i>` : ''}</button><button class="ic" data-a="page" data-v="opts" aria-label="Options"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 8h9M19 8h1M4 16h1M11 16h9"/><circle cx="16" cy="8" r="2.500"/><circle cx="8" cy="16" r="2.500"/></svg></button></span></header>
-  <div class="pad" style="margin:6px 0 10px"><h1 class="big">${over ? 'Best of the season' : 'Worth watching'}</h1><p class="sub">${over ? 'The best matches you haven’t watched yet' : 'The best matches of the last 7 days'}</p></div><div class="wrap stack">${week.map((m) => panel(item('w', m, { flag: true, meta: C[m.c] + ', ' + short(m.d) }))).join('') || '<div class="empty"><b>Nothing left to watch</b>You’ve seen every good match of the season.</div>'}</div>${soon().length ? `<div class="wrap">${sec('Coming up', 'The most promising of the next 7 days', panel(soon().map((m) => item('c', m, { flag: true, meta: when(m) })).join('')))}</div>` : ''}`;
+  <div class="pad" style="margin:6px 0 10px"><h1 class="big">${over ? 'Best of the season' : 'Worth watching'}</h1><p class="sub">${over ? 'The best matches you haven’t watched yet' : 'The best matches of the last 7 days'}</p></div><div class="wrap stack">${week.map((m) => panel(item('w', m, { flag: true, meta: C[m.c] + ', ' + short(m.d) }))).join('') || '<div class="empty"><b>Nothing left to watch</b>You’ve seen every good match of the season.</div>'}</div>${soon().length ? `<div class="wrap">${sec('Coming up', 'The most promising of the next 7 days', panel(soon().map((m) => item('c', m, { flag: true, meta: when(m) })).join('')))}</div>` : ''}${factOfDay() ? `<div class="wrap">${sec('Did you know?', '', `<p class="fact">${esc(factOfDay())}</p>`)}</div>` : ''}`;
 }
 
 // ---- Leagues: one line per league with a coloured box for each match of the last 7 days, best first ----
@@ -565,13 +566,83 @@ const top = (t) => `<div class="pg"><button class="ic" data-a="back" aria-label=
 function teamPage() {
   const n = page.n, mineT = (m) => m.h === n || m.a === n, cs = [...new Set(rated.concat(open).filter(mineT).map((m) => m.c))].sort((a, b) => (a === 'cl') - (b === 'cl'));
   const c = cs.includes(page.c) ? page.c : cs[0], ms = rated.filter((m) => m.c === c && mineT(m)).sort((a, b) => a.d < b.d ? 1 : -1), up = open.filter((m) => m.c === c && mineT(m)), f = me.fav.includes(n);
-  return top(`<span style="display:flex;align-items:center;gap:12px">${badge(c, n, 36)}${esc(nm(n))}</span>`) + `<div class="wrap"><button class="btn ${f ? '' : 'w'}" data-a="fav" data-v="${esc(n)}">${f ? mine5(16) + 'One of my teams' : 'Add to my teams'}</button>${cs.length > 1 ? `<div class="two seg" style="margin-top:10px">${cs.map((k) => `<button data-a="tcomp" data-v="${k}" aria-pressed="${k === c}">${C[k]}</button>`).join('')}</div>` : ''}`
+  return top(`<span style="display:flex;align-items:center;gap:12px">${badge(c, n, 36)}${esc(nm(n))}</span>`) + `<div class="wrap">${character(n) ? `<p class="char"><b>${esc(character(n)[0])}</b>${esc(character(n)[1])}</p>` : ''}<button class="btn ${f ? '' : 'w'}" data-a="fav" data-v="${esc(n)}">${f ? mine5(16) + 'One of my teams' : 'Add to my teams'}</button>${cs.length > 1 ? `<div class="two seg" style="margin-top:10px">${cs.map((k) => `<button data-a="tcomp" data-v="${k}" aria-pressed="${k === c}">${C[k]}</button>`).join('')}</div>` : ''}`
   + `<div class="sec" style="margin-top:24px"><div class="sh"><h2>${ms.filter(good).length} of ${ms.length} good</h2><p>One square per match, newest on the right</p></div><div class="box"><div style="padding:0 8px">${dots(ms)}</div></div></div>`
   + (up.length ? sec('Upcoming', '', panel(up.map((m) => item('u', m, { meta: dayName(m.d) + (kickOf(m) ? ', ' + kickOf(m) : '') })).join(''))) : '') + sec('Played', '', panel(ms.map((m) => item('p', m, { meta: round(m) + ', ' + short(m.d) })).join(''))) + '</div>';
 }
 const optPage = () => top('Options') + `<div class="wrap">${sec('Colours', '', panel((xmasNow() ? [['xmas', 'Boxing Day']] : []).concat(SCH).map(([k, l]) => `<button class="row" data-a="scheme" data-v="${k}"><span class="pv" data-scheme="${k}" aria-hidden="true"><b>8.0</b><span><i></i><i></i><i></i></span></span><span class="x" style="font-weight:600">${l}</span><span style="color:var(--mut)">${theme() === k ? 'Selected' : ''}</span></button>`).join('')))}${sec('Backup', 'Your teams, saved and watched matches are stored only on this phone', panel('<button class="row" data-a="backup"><span class="x" style="font-weight:600">Save a backup<small>A small file in your downloads</small></span></button><button class="row" data-a="restore"><span class="x" style="font-weight:600">Load a backup<small>Adds to what is already here</small></span></button>'))}${page.msg ? `<p class="sub" role="status" style="padding:14px 8px">${esc(page.msg)}</p>` : ''}</div>`;
 const teamList = (q) => { const k = (s) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(), T = new Map(); rated.forEach((m) => [m.h, m.a].forEach((n) => { if (!T.has(n) || m.c !== 'cl') T.set(n, m.c); })); return [...T].filter(([n]) => k(n + ' ' + nm(n)).includes(k(q))).sort((a, b) => ORDER.indexOf(a[1]) - ORDER.indexOf(b[1]) || nm(a[0]).localeCompare(nm(b[0]))).map(([n, c]) => `<button class="row" data-a="fav" data-v="${esc(n)}">${badge(c, n, 30)}<span class="x nm">${esc(nm(n))}</span><span style="display:grid;color:${me.fav.includes(n) ? 'var(--fg)' : 'var(--mut)'}">${mine5(24, me.fav.includes(n))}</span></button>`).join('') || '<p class="sub">No team found.</p>'; };
 const addPage = () => top('Add a team') + `<div class="wrap"><input class="srch" id="q" type="search" placeholder="Search a team" aria-label="Search a team" value="${esc(page.q || '')}"><div class="panel" id="tl" style="margin-top:4px">${teamList(page.q || '')}</div></div>`;
+
+// ---- Facts from the ratings: one a day on Watch, one line on each team. Built from ratings, goals per match and drama over the
+// season, so they never give away a result. Computed once per data load ----
+let ST = null;
+const avg = (a) => a.reduce((s, v) => s + v, 0) / (a.length || 1), share = (a) => Math.round(100 * a.filter(good).length / (a.length || 1));
+const hasDerby = (m) => m.x && m.x.derby || m.w.some((w) => /derby/i.test(w.join(' '))), hasDrama = (m) => m.w.some((w) => /^Drama/.test(w[0]));
+function stats() {
+  if (ST) return ST;
+  const T = new Map(), dom = rated.filter((m) => m.c !== 'cl').sort((a, b) => a.d < b.d ? -1 : 1);
+  dom.forEach((m) => [m.h, m.a].forEach((n) => { if (!T.has(n)) T.set(n, { n, ms: [] }); T.get(n).ms.push(m); }));
+  const L = [...T.values()].filter((t) => t.ms.length >= 8);
+  L.forEach((t) => {
+    const R = t.ms.map((m) => m.rt), H = t.ms.filter((m) => m.h === t.n).map((m) => m.rt), A = t.ms.filter((m) => m.a === t.n).map((m) => m.rt), a = avg(R);
+    t.avg = a; t.swing = Math.sqrt(avg(R.map((v) => (v - a) ** 2))); t.home = H.length > 3 && A.length > 3 ? avg(H) - avg(A) : 0;
+    t.goals = avg(t.ms.map((m) => goalsOf(m.s)).filter(Boolean).map((g) => g[0] + g[1])); t.drama = t.ms.filter(hasDrama).length / t.ms.length;
+    t.best = t.dry = 0; let c = 0; t.ms.forEach((m) => { c = good(m) ? c + 1 : 0; t.best = Math.max(t.best, c); }); t.run = c;
+    for (let i = R.length - 1; i >= 0 && R[i] < GOOD; i--) t.dry++;
+  });
+  // How far a team is from the others in each respect, in standard deviations
+  const Z = {}; ['avg', 'swing', 'home', 'goals', 'drama'].forEach((k) => { const a = avg(L.map((t) => t[k])), s = Math.sqrt(avg(L.map((t) => (t[k] - a) ** 2))) || 1; Z[k] = (t) => (t[k] - a) / s; });
+  return ST = { T: new Map(L.map((t) => [t.n, t])), L, Z, dom };
+}
+// A team's character: a run at the moment, otherwise what sets it apart most
+function character(n) {
+  const S = stats(), t = S.T.get(n); if (!t) return null;
+  if (t.run >= 3) return ['On a run', `${t.run} good matches in a row.`];
+  const d1 = (v) => Math.abs(v).toFixed(1), pc = Math.round(100 * t.drama), W = {
+    avg: [['The entertainers', `An average rating of ${d1(t.avg)}, one of the best around.`], ['The sleeping pill', `An average rating of ${d1(t.avg)}. Keep a coffee ready.`]],
+    swing: [['The lottery ticket', 'Great one week, dull the next. Check the rating first.'], ['The metronome', 'You know what you get: their ratings hardly move.']],
+    home: [['Better at home', `Their home matches rate ${d1(t.home)} points higher.`], ['Better on the road', `Their away matches rate ${d1(t.home)} points higher.`]],
+    goals: [['Goals included', `${d1(t.goals)} goals per match on average, both teams together.`], ['The locksmiths', `Only ${d1(t.goals)} goals per match on average, both teams together.`]],
+    drama: [['The drama department', `Red cards, penalties and the like in ${pc}% of their matches.`], ['The quiet ones', `Hardly any drama: only in ${pc}% of their matches.`]] };
+  const [k, z] = Object.keys(W).map((q) => [q, S.Z[q](t)]).sort((a, b) => Math.abs(b[1]) - Math.abs(a[1]))[0];
+  if (Math.abs(z) >= 1.15) return W[k][z > 0 ? 0 : 1];
+  if (t.dry >= 6) return ['Due a good one', `None of the last ${t.dry} matches was rated 7.0 or higher.`];
+  return ['The all-rounder', `An average rating of ${d1(t.avg)}, and a bit of everything.`];
+}
+const BIG = new Set(['Real Madrid', 'Barcelona', 'Atletico Madrid', 'Bayern', 'Dortmund', 'Liverpool', 'Man City', 'Man United', 'Arsenal', 'Chelsea', 'PSG', 'Juventus', 'Inter', 'Milan']);
+function facts() {
+  const S = stats(), L = S.L, F = [], add = (ok, t) => { if (ok) F.push(t()); }, top = (k, dir = 1) => L.slice().sort((a, b) => dir * (b[k] - a[k]))[0], n = (t) => nm(t.n);
+  if (L.length < 20) return F;
+  const hours = (a) => (Math.round(a.length * .15) * 10).toLocaleString('en'), all = rated, ok = all.filter(good), low = all.filter((m) => m.rt < 4.5), nine = all.filter((m) => m.rt >= 9);
+  const the = (c) => (/League|Bundesliga/.test(C[c]) ? 'The ' : '') + C[c];
+  const best = top('avg'), worst = top('avg', -1), run = top('best'), wild = top('swing'), calm1 = top('swing', -1), home = top('home'), away = top('home', -1), gl = top('goals'), dr = top('drama');
+  const big = all.filter((m) => BIG.has(m.h) && BIG.has(m.a)), small = all.filter((m) => !BIG.has(m.h) && !BIG.has(m.a)), der = all.filter(hasDerby), rest = all.filter((m) => !hasDerby(m));
+  const week = ['Sundays', 'Mondays', 'Tuesdays', 'Wednesdays', 'Thursdays', 'Fridays', 'Saturdays'].map((d, i) => ({ d, ms: S.dom.filter((m) => dt(m.d).getUTCDay() === i) })).filter((x) => x.ms.length >= 40).sort((x, y) => share(y.ms) - share(x.ms)), w0 = week[0], w1 = week[week.length - 1];
+  const lg = ORDER.map((c) => ({ c, ms: all.filter((m) => m.c === c) })).filter((x) => x.ms.length > 30).sort((x, y) => share(y.ms) - share(x.ms)), l0 = lg[0], l1 = lg[lg.length - 1];
+  const by = {}; ok.forEach((m) => (by[m.d] = by[m.d] || []).push(m)); const day = Object.entries(by).sort((x, y) => y[1].length - x[1].length)[0];
+  const mine = L.filter((t) => me.fav.includes(t.n)).sort((x, y) => y.avg - x.avg)[0];
+  add(1, () => `${n(best)} are the most entertaining team of all six leagues: their matches have an average rating of ${best.avg.toFixed(1)}.`);
+  add(big.length > 14, () => `Big names ${share(big) > share(small) ? 'deliver' : 'are overrated'}: when two of Europe’s giants meet, ${share(big)}% of the matches are good. Without any of them, it’s ${share(small)}%.`);
+  add(1, () => `Watching every match so far would take about ${hours(all)} hours. The good ones take ${hours(ok)}.`);
+  add(run.best > 3, () => `${n(run)} hold this season’s record: ${run.best} good matches in a row.`);
+  add(week.length > 1 && share(w0.ms) > share(w1.ms), () => `League football is best on ${w0.d}: ${share(w0.ms)}% good matches. ${w1.d} come last with ${share(w1.ms)}%.`);
+  add(1, () => `${n(wild)} are the season’s lottery ticket: no other team’s ratings swing as much.`);
+  add(der.length > 20 && share(der) !== share(rest), () => `Derbies are ${share(der) > share(rest) ? 'worth it' : 'overrated'}: ${share(der)}% of them are good, against ${share(rest)}% of all other matches.`);
+  add(home.home > .8, () => `${n(home)} are worth a look at home: their matches there rate ${home.home.toFixed(1)} points higher than their away matches.`);
+  add(lg.length > 1 && share(l0.ms) > share(l1.ms), () => `${the(l0.c)} has the highest share of good matches: ${share(l0.ms)}%. ${the(l1.c)} has the lowest: ${share(l1.ms)}%.`);
+  add(1, () => `${n(calm1)} are the most predictable team to watch: nobody’s ratings move less.`);
+  add(day, () => `The best day of the season so far: ${short(day[0])}, with ${day[1].length} good matches.`);
+  add(away.home < -.8, () => `Catch ${n(away)} on the road: their away matches rate ${(-away.home).toFixed(1)} points higher than their home matches.`);
+  add(nine.length, () => `Only ${nine.length} of ${all.length} matches ${nine.length === 1 ? 'was' : 'were'} rated 9.0 or higher this season.`);
+  add(1, () => `A cure for insomnia: ${n(worst)}, with an average rating of ${worst.avg.toFixed(1)}.`);
+  add(1, () => `Goals wanted? ${n(gl)} matches have ${gl.goals.toFixed(1)} of them on average, more than any other team’s.`);
+  add(1, () => `Nobody does drama like ${n(dr)}: red cards, penalties and the like in ${Math.round(100 * dr.drama)}% of their matches.`);
+  add(low.length, () => `${low.length} matches were rated below 4.5 this season. Skipping them saves you about ${hours(low)} hours.`);
+  add(mine, () => `Your most entertaining team is ${n(mine)}: number ${L.filter((t) => t.avg > mine.avg).length + 1} of ${L.length} in the six leagues.`);
+  return F;
+}
+const factOfDay = () => { const F = facts(); return F.length ? F[Math.floor(dt(today()).getTime() / DAYMS) % F.length] : ''; };
 
 // ---- Daily updates: what the bell opens. Fine, skipped (nothing was scheduled) or failed/overdue ----
 let RUNS = [];
@@ -643,7 +714,7 @@ function reveal(els, y = 8) {
 function enter(dx) {
   if (calm()) return;
   app.animate([{ opacity: 0, transform: `translateX(${dx}px)` }, { opacity: 1, transform: 'none' }], { duration: 240, easing: EASE });
-  reveal([...app.querySelectorAll('.row,.card,.lgr,.tr,.cmp,.teams button,.empty,.up1,.lg1')]);
+  reveal([...app.querySelectorAll('.row,.card,.lgr,.tr,.cmp,.teams button,.empty,.up1,.lg1,.fact,.char')]);
 }
 const GAP = 14; // the room above and below an open card, as in the styles
 function move(parts, target, done) {
@@ -753,7 +824,7 @@ async function load() {
     FX = {}; Object.values(b || {}).forEach((x) => { if (x && C[x.c] && Array.isArray(x.matches)) FX[x.c] = { ...x, r: num(x.r), matches: x.matches.filter((f) => f && f.h && f.a && (f.d == null || isDay(f.d))).map((f) => ({ ...f, h: String(f.h), a: String(f.a), r: num(f.r) ?? undefined })) }; });
     RUNS = (c && Array.isArray(c.runs) ? c.runs : []).filter((r) => r && r.start).sort((x, y) => x.start < y.start ? 1 : -1);
     buildPred();
-    rated = D.filter((m) => m.rt != null); open = ORDER.flatMap((k) => openFixtures(k)).filter((m) => m.d && m.d >= plus(today(), -1));
+    ST = null; rated = D.filter((m) => m.rt != null); open = ORDER.flatMap((k) => openFixtures(k)).filter((m) => m.d && m.d >= plus(today(), -1));
     byId = new Map(rated.concat(open).map((m) => [m.id, m]));
     lastData = sig; drawnOn = today(); paint();
     if (first) { A.tab('watch'); return; }
