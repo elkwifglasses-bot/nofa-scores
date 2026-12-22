@@ -2,7 +2,7 @@
 // The page itself comes from the cache first, so the app paints at once (Android's start screen hands over sooner);
 // a fresh copy is fetched in the background every time and is used from the next start. Data files: network first.
 // Fonts and icons: cache first, refreshed in the background.
-const CACHE = 'nofa-v45';
+const CACHE = 'nofa-v46';
 const SHELL = ['./', 'index.html', 'manifest.webmanifest', 'icons/favicon.svg', 'icons/apple-touch-icon.png', 'icons/icon-192.png', 'icons/icon-512.png',
   'fonts/asap.woff', 'fonts/asap-condensed-600.woff', 'fonts/asap-condensed-700.woff'];
 
@@ -38,12 +38,12 @@ self.addEventListener('fetch', (e) => {
     return;
   }
   if (url.pathname.includes('/data/')) {
-    // Network first, but give up after 4 s on a weak connection and use the cached copy (when there is one)
+    // Network first, the cached copy only without a connection. On a weak one the app shows the cached copy by itself (load in
+    // index.html) and takes over the new files when they arrive
     const key = url.origin + url.pathname; // one entry per file, whatever the query
     const net = fetch(e.request).then((r) => { if (r.ok) { const copy = r.clone(); caches.open(CACHE).then((c) => c.put(key, copy)); } return r; });
-    const slow = new Promise((ok) => setTimeout(ok, 4000)).then(() => caches.match(key)).then((hit) => hit || net);
     e.waitUntil(net.catch(() => {}));
-    e.respondWith(Promise.race([net, slow]).catch(() => caches.match(key).then((hit) => hit || Response.error())));
+    e.respondWith(net.catch(() => caches.match(key).then((hit) => hit || Response.error())));
     return;
   }
   e.respondWith(cacheFirst(e, e.request));

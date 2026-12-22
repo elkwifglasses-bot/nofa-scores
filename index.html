@@ -51,9 +51,6 @@ nav [aria-current]{color:var(--ui)}
 .pad{padding-inline:20px}
 .h{font:600 24px/28px var(--cd)}
 .sub{color:var(--mut);font-size:15px}
-.btn{min-height:50px;border-radius:12px;padding:0 14px;border:1px solid var(--line2);font-size:17px;font-weight:600;text-align:center;display:flex;align-items:center;justify-content:center;gap:10px;width:100%}
-.btn.w{background:var(--fg);color:var(--bg);border-color:var(--fg)}
-.btn[disabled]{opacity:.5;cursor:default}
 .two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .seg button{height:44px;border-radius:10px;border:1px solid var(--line2);font-weight:600;text-align:center}
@@ -97,7 +94,7 @@ html[data-scheme=xmas] #snow2,html[data-scheme=xmas] #snowcap{display:block}
 <body>
 <style>
 body{--paper:var(--bg)}.panel,.teams button{--paper:var(--top)}.card{--paper:var(--c)}.bdg{display:block;flex:none}
-.flag{display:block;width:24px;height:16px;border-radius:3px;flex:none}.flag-ch{width:24px}.flag-p{width:32px;height:32px;border-radius:0;margin:-4px 0}
+.flag{display:block;width:24px;height:16px;border-radius:3px;flex:none}.flag-p{width:32px;height:32px;border-radius:0;margin:-4px 0}
 /* Lists: one panel per league or topic, matches as rows, one open card at a time */
 .panel{display:flow-root;margin-inline:-12px;background:var(--top);--line:color-mix(in srgb,var(--top) 80%,#fff)}
 .panel+.panel{margin-top:8px}
@@ -132,9 +129,8 @@ body{--paper:var(--bg)}.panel,.teams button{--paper:var(--top)}.card{--paper:var
 .act .hl{min-height:50px;border-radius:12px;background:var(--k);color:var(--c);font-size:17px;font-weight:600;display:flex;align-items:center;justify-content:center;gap:10px}
 .bm{min-height:50px;border:2px solid var(--k);border-radius:12px;display:flex;align-items:center;justify-content:center;gap:10px;font-weight:600;width:100%}
 .bm[aria-pressed=true] path{fill:currentColor}
-.card .duo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:8px}
-.card .duo button,.vote button{min-height:46px;border:1.500px solid color-mix(in srgb,var(--k) 45%,transparent);border-radius:12px;font-weight:600;text-align:center}
-.duo [aria-expanded=true],.vote [aria-pressed=true]{background:var(--k);color:var(--c)}
+.vote button{min-height:46px;border:1.500px solid color-mix(in srgb,var(--k) 45%,transparent);border-radius:12px;font-weight:600;text-align:center}
+.vote [aria-pressed=true]{background:var(--k);color:var(--c)}
 .blk{margin-top:14px;padding-top:14px;border-top:1.500px solid color-mix(in srgb,var(--k) 28%,transparent)}
 .blk h3{font-size:17px;font-weight:600;margin-bottom:8px}
 .fs{display:flex;align-items:center;justify-content:space-between;min-height:46px;font-size:17px;font-weight:600}
@@ -202,26 +198,31 @@ header{display:flex;align-items:center;justify-content:space-between;padding:10p
 .pv span{display:grid;gap:3px}.pv i{width:11px;height:11px;border-radius:3px;background:var(--acc)}.pv i+i{background:var(--line2)}.pv i+i+i{background:var(--lo)}
 </style>
 <script>
+// The logo: the pentagon, and the hat it wears on Boxing Day
+var PENTA = 'M14.74 1.56 Q16.61 1.21 17.48 2.85 L22.1 11.55 Q22.98 13.25 21.69 14.59 L14.85 21.66 Q13.51 23.01 11.87 22.19 L2.99 17.87 Q1.3 17.05 1.59 15.18 L2.93 5.42 Q3.22 3.55 5.04 3.26Z';
+var HAT = '<g class="xhat" transform="translate(9.8 2.7) rotate(-10) scale(.86) translate(-10.4 -2.4)"><path d="M4.6 0.9C5.4-4.5 9-7.6 13-7.4C16.3-7.2 18.8-5 20.3-2.4C18.5-3.6 16.2-4.2 14.6-3C15.6-1.6 16.2-.3 16.4.9Z" fill="#D7263D"/><path d="M13-7.4C16.3-7.2 18.8-5 20.3-2.4C18.5-3.6 16.6-4.3 15-3.4C14.6-5.2 13.9-6.5 13-7.4Z" fill="#A81C2E"/><rect x="2.6" y="0" width="15.6" height="3.4" rx="1.7" fill="#F4F1EA"/><circle cx="20.3" cy="-2.2" r="1.9" fill="#F4F1EA"/></g>';
+var brand = function (sz) { return '<svg width="' + sz + '" height="' + sz + '" viewBox="0 0 24 24" overflow="visible" aria-hidden="true"><path d="' + PENTA + '" fill="currentColor"/>' + HAT + '</svg>'; };
 // The chosen colours, before the page draws
 try{var o=JSON.parse(localStorage.getItem("nofa-app"))||{},n=new Date(),s=n.getMonth()===11&&n.getDate()>=24&&n.getDate()<=26&&o.noXmas!==n.getFullYear()?"xmas":o.scheme;if(s)document.documentElement.dataset.scheme=s}catch(e){}
 </script>
-<div id="splash" aria-hidden="true" hidden><div class="b0"></div><div class="b1"></div><div class="lg"></div><svg class="ht" viewBox="0 0 24 24"><g class="xhat" transform="translate(9.8 2.7) rotate(-10) scale(.86) translate(-10.4 -2.4)"><path d="M4.6 0.9C5.4-4.5 9-7.6 13-7.4C16.3-7.2 18.8-5 20.3-2.4C18.5-3.6 16.2-4.2 14.6-3C15.6-1.6 16.2-.3 16.4.9Z" fill="#D7263D"/><path d="M13-7.4C16.3-7.2 18.8-5 20.3-2.4C18.5-3.6 16.6-4.3 15-3.4C14.6-5.2 13.9-6.5 13-7.4Z" fill="#A81C2E"/><rect x="2.6" y="0" width="15.6" height="3.4" rx="1.7" fill="#F4F1EA"/><circle cx="20.3" cy="-2.2" r="1.9" fill="#F4F1EA"/></g></svg><p>football scores<br>differently</p></div>
+<div id="splash" aria-hidden="true" hidden><div class="b0"></div><div class="b1"></div><div class="lg"></div><svg class="ht" viewBox="0 0 24 24"></svg><p>football scores<br>differently</p></div>
 <script>
 // Only when the installed app starts fresh; ?splash=1 shows it in a browser. Not after the reload that brings in a new version
 var SPL = (function () {
   var quiet; try { quiet = sessionStorage.getItem('nofa-quiet'); sessionStorage.removeItem('nofa-quiet'); } catch (e) {}
   if (quiet || !(matchMedia('(display-mode: standalone)').matches || /[?&]splash=1/.test(location.search))) return null;
   var sp = document.getElementById('splash'), lg = sp.querySelector('.lg'), N = 160, NS = 'http://www.w3.org/2000/svg';
-  sp.hidden = false;
+  sp.querySelector('.ht').innerHTML = HAT; sp.hidden = false;
   // N points along an outline, evenly spread
   var pts = function (d) { var e = document.createElementNS(NS, 'path'), L, out = []; e.setAttribute('d', d); L = e.getTotalLength(); for (var i = 0; i < N; i++) { var q = e.getPointAtLength(L * i / N); out.push([q.x, q.y]); } return out; };
   var poly = function (P) { return 'polygon(' + P.map(function (q) { return q[0].toFixed(1) + 'px ' + q[1].toFixed(1) + 'px'; }).join() + ')'; };
-  var W = innerWidth, H = innerHeight, k = 169 / 24, logo = pts('M14.74 1.56 Q16.61 1.21 17.48 2.85 L22.1 11.55 Q22.98 13.25 21.69 14.59 L14.85 21.66 Q13.51 23.01 11.87 22.19 L2.99 17.87 Q1.3 17.05 1.59 15.18 L2.93 5.42 Q3.22 3.55 5.04 3.26Z').map(function (q) { return [W / 2 + (q[0] - 12) * k, H / 2 - 21 + (q[1] - 12) * k]; });
+  var W = innerWidth, H = innerHeight, k = 169 / 24, logo = pts(PENTA).map(function (q) { return [W / 2 + (q[0] - 12) * k, H / 2 - 21 + (q[1] - 12) * k]; });
   lg.style.clipPath = poly(logo);
   return { sp: sp, lg: lg, pts: pts, poly: poly, logo: logo, N: N, at: performance.now() };
 })();
 </script>
-<div id="app"><div class="start" role="status" aria-label="Loading matches"><svg width="104" height="104" viewBox="0 0 24 24" overflow="visible" aria-hidden="true"><path d="M14.74 1.56 Q16.61 1.21 17.48 2.85 L22.1 11.55 Q22.98 13.25 21.69 14.59 L14.85 21.66 Q13.51 23.01 11.87 22.19 L2.99 17.87 Q1.3 17.05 1.59 15.18 L2.93 5.42 Q3.22 3.55 5.04 3.26Z" fill="currentColor"/><g class="xhat" transform="translate(9.8 2.7) rotate(-10) scale(.86) translate(-10.4 -2.4)"><path d="M4.6 0.9C5.4-4.5 9-7.6 13-7.4C16.3-7.2 18.8-5 20.3-2.4C18.5-3.6 16.2-4.2 14.6-3C15.6-1.6 16.2-.3 16.4.9Z" fill="#D7263D"/><path d="M13-7.4C16.3-7.2 18.8-5 20.3-2.4C18.5-3.6 16.6-4.3 15-3.4C14.6-5.2 13.9-6.5 13-7.4Z" fill="#A81C2E"/><rect x="2.6" y="0" width="15.6" height="3.4" rx="1.7" fill="#F4F1EA"/><circle cx="20.3" cy="-2.2" r="1.9" fill="#F4F1EA"/></g></svg></div></div>
+<div id="app"><div class="start" role="status" aria-label="Loading matches"></div></div>
+<script>document.querySelector('.start').innerHTML = brand(104);</script>
 <div id="snow2" aria-hidden="true"></div>
 <div id="snowcap" aria-hidden="true"></div>
 <nav aria-label="Sections"><div><button data-a="tab" data-v="watch">Watch</button><button data-a="tab" data-v="leagues">Leagues</button><button data-a="tab" data-v="mine">Mine</button></div></nav>
@@ -300,14 +301,6 @@ function predictInto(out, c, ms, fxs) {
     });
   }
 }
-// Prediction of a played match, as it stood before kickoff (#41). Shown in the match window from PRED_FROM on.
-const PRED_FROM = '2026-12-03', PRED_OLD = new Map();
-const predBefore = (m) => {
-  if (!m || m.rt == null || !m.d || m.d < PRED_FROM) return null;
-  if (!PRED_OLD.has(m.id)) { const o = new Map(); predictInto(o, m.c, D.filter((x) => x.c === m.c && x.rt != null && x.d < m.d), [m]); PRED_OLD.set(m.id, o.get(m.id) || null); }
-  return PRED_OLD.get(m.id);
-};
-// Predicted rating box: the tier colour as a dashed outline (real ratings are filled boxes)
 // A league's upcoming fixtures that are not rated yet, as rows (a stored, unrated match keeps its own entry). Built once per data
 // load (buildOpen), not on every render. A fixture may carry its own round (r), so fixtures.json can hold more than one round per
 // league; otherwise the league's r applies. A fixture whose pairing was rated within a week of its date is out of date (the match was
@@ -332,18 +325,17 @@ function buildOpen() {
 const openFixtures = (c) => OPEN[c] || [];
 // Kickoff time (Swiss time, "HH:MM") of a match still to come: from the match itself or from its stored fixture; '' when not known
 const kickOf = (m) => { const t = m.t || FXT.get(m.id); return typeof t === 'string' && /^\d{1,2}:\d{2}$/.test(t) ? t : ''; };
-const predOf = (m) => PRED.get(m.id);
 </script>
 <script>
-// Clubs: initials (and an old shape code, not used any more)
+// Clubs: initials
 const BDEF = {
-  cl: 'AEK Athens:AEK:C,Bodo/Glimt:BOD:S,Club Brugge:CLB:S,Fenerbahce:FB:C,Feyenoord:FEY:C,Galatasaray:GS:S,LASK:LASK:S,PSV:PSV:C,Porto:FCP:S,Sabah:SAB:C,Shakhtar:SHA:O,Slavia Praha:SKS:C,Slovan Bratislava:SLO:C,Sporting CP:SCP:S,Viking:VIK:Q',
-  pl: 'Arsenal:ARS:S,Aston Villa:AVL:S,Bournemouth:BOU:C,Brentford:BRE:C,Brighton:BHA:C,Chelsea:CHE:C,Coventry:COV:S,Crystal Palace:CRY:S,Everton:EVE:S,Fulham:FUL:S,Hull:HUL:S,Ipswich:IPS:S,Leeds:LEE:S,Liverpool:LIV:S,Man City:MCI:C,Man United:MUN:S,Newcastle:NEW:C,Nott\'m Forest:NFO:S,Sunderland:SUN:S,Tottenham:TOT:Q',
-  ll: 'Alaves:ALA:S,Athletic Club:ATH:S,Atletico Madrid:ATM:S,Barcelona:BAR:S,Betis:BET:S,Celta Vigo:CEL:S,Deportivo La Coruna:DEP:C,Elche:ELC:S,Espanyol:ESP:C,Getafe:GET:S,Levante:LEV:S,Malaga:MAL:S,Osasuna:OSA:S,Racing Santander:RAC:S,Rayo Vallecano:RAY:S,Real Madrid:RMA:C,Real Sociedad:RSO:C,Sevilla:SEV:S,Valencia:VAL:C,Villarreal:VIL:S',
-  sa: 'Atalanta:ATA:C,Bologna:BOL:S,Cagliari:CAG:O,Como:COM:S,Fiorentina:FIO:S,Frosinone:FRO:S,Genoa:GEN:S,Inter:INT:C,Juventus:JUV:Q,Lazio:LAZ:S,Lecce:LEC:S,Milan:MIL:O,Monza:MON:C,Napoli:NAP:C,Parma:PAR:S,Roma:ROM:S,Sassuolo:SAS:S,Torino:TOR:O,Udinese:UDI:S,Venezia:VEN:S',
-  bl: 'Augsburg:FCA:Q,Bayern:FCB:C,Dortmund:BVB:C,Elversberg:SVE:S,Frankfurt:SGE:Q,Freiburg:SCF:S,Gladbach:BMG:S,Hamburger SV:HSV:D,Hoffenheim:TSG:S,Koln:KOE:C,Leverkusen:B04:C,Mainz:M05:C,Paderborn:SCP:S,RB Leipzig:RBL:C,Schalke:S04:C,Stuttgart:VFB:S,Union Berlin:FCU:S,Werder Bremen:SVW:D',
-  l1: 'Angers:SCO:C,Auxerre:AJA:S,Brest:SB29:S,Le Havre:HAC:S,Le Mans:LMF:C,Lens:RCL:S,Lille:LIL:S,Lorient:FCL:C,Lyon:OL:C,Marseille:OM:S,Monaco:ASM:S,Nice:OGCN:S,PSG:PSG:C,Paris FC:PFC:C,Rennes:SRFC:S,Strasbourg:RCS:S,Toulouse:TFC:C,Troyes:ESTAC:C',
-  sl: 'FC Basel:FCB:S,FC Zurich:FCZ:S,Grasshoppers:GC:C,Lausanne:LS:C,Lugano:LUG:S,Luzern:FCL:C,Servette:SFC:S,Sion:SIO:S,St. Gallen:FCSG:Q,Thun:THU:S,Vaduz:VAD:S,YB:YB:C',
+  cl: 'AEK Athens:AEK,Bodo/Glimt:BOD,Club Brugge:CLB,Fenerbahce:FB,Feyenoord:FEY,Galatasaray:GS,LASK:LASK,PSV:PSV,Porto:FCP,Sabah:SAB,Shakhtar:SHA,Slavia Praha:SKS,Slovan Bratislava:SLO,Sporting CP:SCP,Viking:VIK',
+  pl: 'Arsenal:ARS,Aston Villa:AVL,Bournemouth:BOU,Brentford:BRE,Brighton:BHA,Chelsea:CHE,Coventry:COV,Crystal Palace:CRY,Everton:EVE,Fulham:FUL,Hull:HUL,Ipswich:IPS,Leeds:LEE,Liverpool:LIV,Man City:MCI,Man United:MUN,Newcastle:NEW,Nott\'m Forest:NFO,Sunderland:SUN,Tottenham:TOT',
+  ll: 'Alaves:ALA,Athletic Club:ATH,Atletico Madrid:ATM,Barcelona:BAR,Betis:BET,Celta Vigo:CEL,Deportivo La Coruna:DEP,Elche:ELC,Espanyol:ESP,Getafe:GET,Levante:LEV,Malaga:MAL,Osasuna:OSA,Racing Santander:RAC,Rayo Vallecano:RAY,Real Madrid:RMA,Real Sociedad:RSO,Sevilla:SEV,Valencia:VAL,Villarreal:VIL',
+  sa: 'Atalanta:ATA,Bologna:BOL,Cagliari:CAG,Como:COM,Fiorentina:FIO,Frosinone:FRO,Genoa:GEN,Inter:INT,Juventus:JUV,Lazio:LAZ,Lecce:LEC,Milan:MIL,Monza:MON,Napoli:NAP,Parma:PAR,Roma:ROM,Sassuolo:SAS,Torino:TOR,Udinese:UDI,Venezia:VEN',
+  bl: 'Augsburg:FCA,Bayern:FCB,Dortmund:BVB,Elversberg:SVE,Frankfurt:SGE,Freiburg:SCF,Gladbach:BMG,Hamburger SV:HSV,Hoffenheim:TSG,Koln:KOE,Leverkusen:B04,Mainz:M05,Paderborn:SCP,RB Leipzig:RBL,Schalke:S04,Stuttgart:VFB,Union Berlin:FCU,Werder Bremen:SVW',
+  l1: 'Angers:SCO,Auxerre:AJA,Brest:SB29,Le Havre:HAC,Le Mans:LMF,Lens:RCL,Lille:LIL,Lorient:FCL,Lyon:OL,Marseille:OM,Monaco:ASM,Nice:OGCN,PSG:PSG,Paris FC:PFC,Rennes:SRFC,Strasbourg:RCS,Toulouse:TFC,Troyes:ESTAC',
+  sl: 'FC Basel:FCB,FC Zurich:FCZ,Grasshoppers:GC,Lausanne:LS,Lugano:LUG,Luzern:FCL,Servette:SFC,Sion:SIO,St. Gallen:FCSG,Thun:THU,Vaduz:VAD,YB:YB',
 };
 const bh = (s) => { let x = 2166136261; for (const ch of s) { x ^= ch.charCodeAt(0); x = Math.imul(x, 16777619) >>> 0; } return x; };
 let buid = 0;
@@ -354,13 +346,12 @@ const PPAT = ['', '<rect x="20" width="20" height="40"/>', '<rect y="21" width="
   '<path d="M-2 30 L30 -2 H46 L-2 46Z"/>', '<path d="M0 30 L20 12 L40 30 V40 H0Z"/>', '<rect x="7" width="7" height="40"/><rect x="26" width="7" height="40"/>', '<path d="M20 0 L40 20 L20 40 L0 20Z"/>'];
 const PSPEC = {};
 Object.entries(BDEF).forEach(([lg, s]) => s.split(',').map((x) => x.split(':')).sort((x, y) => bh(x[0]) - bh(y[0])).forEach(([n, code], i) => { PSPEC[lg + '|' + n] = { code, p: i % PPAT.length, o: i >= PPAT.length ? .15 : .3 }; }));
-const badgePentagon = (c, n, sz) => {
+const badge = (c, n, sz) => {
   const s = PSPEC[c + '|' + n] || ORDER.map((x) => PSPEC[x + '|' + n]).find(Boolean) || { p: 0, o: .3, code: String(n).replace(/[<>&"']/g, '').slice(0, 3).toUpperCase() };
   const id = 'bp' + (buid++), l = s.code.length;
   return '<svg class="bdg" width="' + sz + '" height="' + sz + '" viewBox="0 0 40 40" aria-hidden="true"><defs><clipPath id="' + id + '">' + PENT + '</clipPath></defs>' + PENT.replace('/>', ' fill="currentColor" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/>') +
     '<g clip-path="url(#' + id + ')" opacity="' + s.o + '" style="fill:var(--paper)"><g transform="rotate(26 20 20)">' + PPAT[s.p] + '</g></g><text x="20" y="20" dy=".35em" text-anchor="middle" font-family="Asap Condensed, Arial Narrow, sans-serif" font-weight="700" font-size="' + [20, 20, 20, 17, 13.5, 11.5][Math.min(l, 5)] + '" style="fill:var(--paper)">' + s.code + '</text></svg>';
 };
-const badge = badgePentagon;
 
 // League flags in the same pentagon, in their own colours
 const PENT_SOFT = 'M25.5 2.8 Q28.7 2.2 30.2 5.0 L38.1 19.9 Q39.6 22.8 37.4 25.1 L25.7 37.2 Q23.4 39.5 20.6 38.1 L5.4 30.7 Q2.5 29.3 3.0 26.1 L5.3 9.4 Q5.8 6.2 8.9 5.7Z';
@@ -392,7 +383,7 @@ const dayName = (s) => { const t = today(); return s === t ? 'Today' : s === plu
 const round = (m) => m.c === 'cl' && KO[m.r] ? KO[m.r][1] : (m.c === 'cl' ? 'Matchday ' : 'Round ') + m.r;
 
 // ---- What this phone remembers ----
-const KEY = 'nofa-app', LOGO = `<svg width="24" height="24" viewBox="0 0 24 24" overflow="visible" aria-hidden="true"><path d="M14.74 1.56 Q16.61 1.21 17.48 2.85 L22.1 11.55 Q22.98 13.25 21.69 14.59 L14.85 21.66 Q13.51 23.01 11.87 22.19 L2.99 17.87 Q1.3 17.05 1.59 15.18 L2.93 5.42 Q3.22 3.55 5.04 3.26Z" fill="currentColor"/><g class="xhat" transform="translate(9.8 2.7) rotate(-10) scale(.86) translate(-10.4 -2.4)"><path d="M4.6 0.9C5.4-4.5 9-7.6 13-7.4C16.3-7.2 18.8-5 20.3-2.4C18.5-3.6 16.2-4.2 14.6-3C15.6-1.6 16.2-.3 16.4.9Z" fill="#D7263D"/><path d="M13-7.4C16.3-7.2 18.8-5 20.3-2.4C18.5-3.6 16.6-4.3 15-3.4C14.6-5.2 13.9-6.5 13-7.4Z" fill="#A81C2E"/><rect x="2.6" y="0" width="15.6" height="3.4" rx="1.7" fill="#F4F1EA"/><circle cx="20.3" cy="-2.2" r="1.9" fill="#F4F1EA"/></g></svg>`;
+const KEY = 'nofa-app', LOGO = brand(24);
 let me = { seen: {}, saved: [], fav: ['Liverpool', 'FC Basel'], scheme: 'kickoff' };
 // First start after the redesign: teams and colours come from the previous version (nofa-fav, nofa-scheme)
 try { if (!localStorage.getItem(KEY)) { const f = JSON.parse(localStorage.getItem('nofa-fav') || 'null'); if (Array.isArray(f)) me.fav = f.filter((n) => typeof n === 'string'); me.scheme = localStorage.getItem('nofa-scheme') || 'kickoff'; } } catch (e) {}
@@ -522,14 +513,15 @@ const when = (m) => dayName(m.d) + (m.rt == null && kickOf(m) ? ', ' + kickOf(m)
 const soon = () => open.filter((m) => m.d >= today() && m.d <= plus(today(), 6) && pred(m) != null).sort((a, b) => pred(b) - pred(a) || isFav(b) - isFav(a) || (a.d < b.d ? -1 : 1)).slice(0, 3);
 // The winter break: from 21 December until the Super League's first match of the new year is rated (15 February at the latest).
 // The ten best matches up to 20 December, a fixed list, so that later ratings don't move it. Null outside the break
-function topTen() {
+const topTen = () => memo('ten|' + today(), findTen);
+function findTen() {
   const t = today(), y = +t.slice(0, 4) - (t.slice(5) < '07' ? 1 : 0), cut = y + '-12-20';
   if (t <= cut || t >= y + 1 + '-02-15' || rated.some((m) => m.c === 'sl' && m.d > cut)) return null;
   const L = rated.filter((m) => m.d > y + '-07-01' && m.d <= cut).sort(byRt).slice(0, 10);
   return L.length === 10 ? L : null;
 }
 const tenDone = (L) => L.filter(seen).length;
-const tenRow = (n) => `<span class="ten" aria-hidden="true">${Array.from({ length: 10 }, (_, i) => `<svg viewBox="0 0 24 24"${i < n ? ' class="on"' : ''}><path d="M14.74 1.56 Q16.61 1.21 17.48 2.85 L22.1 11.55 Q22.98 13.25 21.69 14.59 L14.85 21.66 Q13.51 23.01 11.87 22.19 L2.99 17.87 Q1.3 17.05 1.59 15.18 L2.93 5.42 Q3.22 3.55 5.04 3.26Z"/></svg>`).join('')}</span>`;
+const tenRow = (n) => `<span class="ten" aria-hidden="true">${Array.from({ length: 10 }, (_, i) => `<svg viewBox="0 0 24 24"${i < n ? ' class="on"' : ''}><path d="${PENTA}"/></svg>`).join('')}</span>`;
 function tenBox() {
   const L = topTen(); if (!L) return '';
   const n = tenDone(L);
@@ -556,7 +548,7 @@ function leagues() {
 }
 // The whole season: which league has the most good matches; the league of the page stands out, the others lead to theirs
 function compare(c0) {
-  const L = ORDER.map((c) => { const x = rated.filter((m) => m.c === c); return { c, p: x.length ? 100 * x.filter(good).length / x.length : 0 }; }).sort((a, b) => b.p - a.p);
+  const L = memo('compare', () => ORDER.map((c) => { const x = rated.filter((m) => m.c === c); return { c, p: x.length ? 100 * x.filter(good).length / x.length : 0 }; }).sort((a, b) => b.p - a.p));
   return sec('Leagues compared', 'Share of matches rated 7.0 or higher this season', L.map((l) => { const on = l.c === c0; return `<button class="cmp ${on ? 'on' : ''}" ${on ? 'aria-current="true" disabled' : `data-a="other" data-v="${l.c}"`}>${FLAG[l.c]}<span>${C[l.c]}</span><i style="width:${100 * l.p / (L[0].p || 1)}%"></i><b>${Math.round(l.p)}%</b></button>`; }).join(''));
 }
 // One column per round with a tile for each good match; tapping a round lists its matches, tapping it again closes the list
@@ -566,9 +558,9 @@ function chart(all) {
     + (cur.length ? `<div class="rd">${panel(cur.map((m) => item('r', m, { meta: short(m.d) })).join(''), `<div class="lh"><span>${round(cur[0])}</span><span>${cur.filter(good).length} of ${cur.length} good</span></div>`)}</div>` : '');
 }
 function leaguePage() {
-  const c = page.c, all = rated.filter((m) => m.c === c), t = today(), now = week7(c), next = open.filter((m) => m.c === c && m.d >= t && m.d <= plus(t, 6)).sort(best), top5 = all.slice().sort(byRt), tm = teamStats(all), nB = page.best || 5;
+  const c = page.c, all = rated.filter((m) => m.c === c), t = today(), now = week7(c), next = open.filter((m) => m.c === c && m.d >= t && m.d <= plus(t, 6)).sort(best), top5 = all.slice().sort(byRt), tm = memo('teams|' + c, () => teamStats(all)), nB = page.best || 5;
   const list = (ctx, ms) => ms.map((m) => item(ctx, m, { meta: when(m) })).join(''), good7 = (ms) => ms.filter(good).length + ' of ' + ms.length + ' good';
-  return top(`<span style="display:flex;align-items:center;gap:12px">${FLAG[c]}${C[c]}</span>`) + `<div class="wrap">` + portrait(leagueCharacter(c))
+  return top(`<span style="display:flex;align-items:center;gap:12px">${FLAG[c]}${C[c]}</span>`) + `<div class="wrap">` + portrait(memo('league|' + c, () => leagueCharacter(c)))
   + sec('Last 7 days', now.length ? good7(now) : 'No matches', now.length ? panel(list('l', now)) : '')
   + sec('Next 7 days', next.length ? 'Predicted ratings' : 'No matches', next.length ? panel(list('n', next)) : '')
   + sec('Good matches per round', 'Tap a round to see its matches', chart(all))
@@ -600,17 +592,26 @@ const top = (t) => `<div class="pg"><button class="ic" data-a="back" aria-label=
 function teamPage() {
   const n = page.n, mineT = (m) => m.h === n || m.a === n, cs = [...new Set(rated.concat(open).filter(mineT).map((m) => m.c))].sort((a, b) => (a === 'cl') - (b === 'cl'));
   const c = cs.includes(page.c) ? page.c : cs[0], ms = rated.filter((m) => m.c === c && mineT(m)).sort((a, b) => a.d < b.d ? 1 : -1), up = open.filter((m) => m.c === c && mineT(m));
-  return top(`<span style="display:flex;align-items:center;gap:12px">${badge(c, n, 36)}${esc(nm(n))}</span>`) + `<div class="wrap">${portrait(character(n))}${cs.length > 1 ? `<div class="two seg" style="margin-top:10px">${cs.map((k) => `<button data-a="tcomp" data-v="${k}" aria-pressed="${k === c}">${C[k]}</button>`).join('')}</div>` : ''}`
+  return top(`<span style="display:flex;align-items:center;gap:12px">${badge(c, n, 36)}${esc(nm(n))}</span>`) + `<div class="wrap">${portrait(memo('team|' + n, () => character(n)))}${cs.length > 1 ? `<div class="two seg" style="margin-top:10px">${cs.map((k) => `<button data-a="tcomp" data-v="${k}" aria-pressed="${k === c}">${C[k]}</button>`).join('')}</div>` : ''}`
   + `<div class="sec" style="margin-top:24px"><div class="sh"><h2>${ms.filter(good).length} of ${ms.length} good</h2><p>One square per match, newest on the right</p></div><div class="box"><div style="padding:0 8px">${dots(ms)}</div></div></div>`
   + (up.length ? sec('Upcoming', '', panel(up.map((m) => item('u', m, { meta: dayName(m.d) + (kickOf(m) ? ', ' + kickOf(m) : '') })).join(''))) : '') + sec('Played', '', panel(ms.map((m) => item('p', m, { meta: round(m) + ', ' + short(m.d) })).join(''))) + '</div>';
 }
 const optPage = () => top('Options') + `<div class="wrap">${sec('Colours', '', panel((xmasNow() ? [['xmas', 'Boxing Day']] : []).concat(SCH).map(([k, l]) => `<button class="row" data-a="scheme" data-v="${k}"><span class="pv" data-scheme="${k}" aria-hidden="true"><b>8.0</b><span><i></i><i></i><i></i></span></span><span class="x" style="font-weight:600">${l}</span><span style="color:var(--mut)">${theme() === k ? 'Selected' : ''}</span></button>`).join('')))}${sec('Backup', 'Your teams, saved and watched matches are stored only on this phone', panel('<button class="row" data-a="backup"><span class="x" style="font-weight:600">Save a backup<small>A small file in your downloads</small></span></button><button class="row" data-a="restore"><span class="x" style="font-weight:600">Load a backup<small>Adds to what is already here</small></span></button>'))}${page.msg ? `<p class="sub" role="status" style="padding:14px 8px">${esc(page.msg)}</p>` : ''}</div>`;
-const teamList = (q) => { const k = (s) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(), T = new Map(); rated.forEach((m) => [m.h, m.a].forEach((n) => { if (!T.has(n) || m.c !== 'cl') T.set(n, m.c); })); return [...T].filter(([n]) => k(n + ' ' + nm(n)).includes(k(q))).sort((a, b) => ORDER.indexOf(a[1]) - ORDER.indexOf(b[1]) || nm(a[0]).localeCompare(nm(b[0]))).map(([n, c]) => `<button class="row" data-a="fav" data-v="${esc(n)}">${badge(c, n, 30)}<span class="x nm">${esc(nm(n))}</span><span style="display:grid;color:${me.fav.includes(n) ? 'var(--fg)' : 'var(--mut)'}">${mine5(24, me.fav.includes(n))}</span></button>`).join('') || '<p class="sub">No team found.</p>'; };
-const addPage = () => top('My teams') + `<div class="wrap"><input class="srch" id="q" type="search" placeholder="Search a team" aria-label="Search a team" value="${esc(page.q || '')}"><div class="panel" id="tl" style="margin-top:4px">${teamList(page.q || '')}</div></div>`;
+// All teams are drawn once; the search only hides the ones that don't match
+const plain = (s) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+const favMark = (n) => `<span style="display:grid;color:${me.fav.includes(n) ? 'var(--fg)' : 'var(--mut)'}">${mine5(24, me.fav.includes(n))}</span>`;
+const teamList = () => { const T = new Map(); rated.forEach((m) => [m.h, m.a].forEach((n) => { if (!T.has(n) || m.c !== 'cl') T.set(n, m.c); })); return [...T].sort((a, b) => ORDER.indexOf(a[1]) - ORDER.indexOf(b[1]) || nm(a[0]).localeCompare(nm(b[0]))).map(([n, c]) => `<button class="row" data-a="fav" data-v="${esc(n)}" data-q="${esc(plain(n + ' ' + nm(n)))}">${badge(c, n, 30)}<span class="x nm">${esc(nm(n))}</span>${favMark(n)}</button>`).join(''); };
+function search() {
+  const q = plain((page.q || '').trim()); let first = true;
+  document.querySelectorAll('#tl .row').forEach((e) => { e.hidden = !e.dataset.q.includes(q); e.style.borderTopWidth = !e.hidden && first ? 0 : ''; if (!e.hidden) first = false; });
+  $('#none').hidden = !first; $('#tl').hidden = first;
+}
+const addPage = () => top('My teams') + `<div class="wrap"><input class="srch" id="q" type="search" placeholder="Search a team" aria-label="Search a team" value="${esc(page.q || '')}"><p class="sub" id="none" hidden>No team found.</p><div class="panel" id="tl" style="margin-top:4px">${teamList()}</div></div>`;
 
 // ---- Facts from the ratings: one a day on Watch, one line on each team. Built from ratings, goals per match and drama over the
 // season, so they never give away a result. Computed once per data load ----
 let ST = null;
+const memo = (k, f) => { const M = stats().memo; if (!M.has(k)) M.set(k, f()); return M.get(k); }; // kept until new data arrives
 const BIG = new Set(['Real Madrid', 'Barcelona', 'Atletico Madrid', 'Bayern', 'Dortmund', 'Liverpool', 'Man City', 'Man United', 'Arsenal', 'Chelsea', 'PSG', 'Juventus', 'Inter', 'Milan']);
 const avg = (a) => a.reduce((s, v) => s + v, 0) / (a.length || 1), share = (a) => Math.round(100 * a.filter(good).length / (a.length || 1));
 const hasDerby = (m) => m.x && m.x.derby || m.w.some((w) => /derby/i.test(w.join(' '))), hasDrama = (m) => m.w.some((w) => /^Drama/.test(w[0]));
@@ -636,7 +637,7 @@ function stats() {
   const count = {}, P = L.flatMap((t) => Object.keys(Z).map((k) => ({ t, k, z: Z[k](t) }))).sort((a, b) => Math.abs(b.z) - Math.abs(a.z)), most = (t) => Math.max(...Object.values(Z).map((f) => Math.abs(f(t))));
   new Set(L.map((t) => t.c)).forEach((c) => { const t = L.filter((x) => x.c === c && x.run < 3).sort((a, b) => most(a) - most(b))[0]; if (t && most(t) < 1.15) t.k = 'all'; });
   P.forEach(({ t, k, z }) => { const id = t.c + k + (z > 0); if (t.k || t.run >= 3 || (count[id] || 0) > 1) return; t.k = k; count[id] = (count[id] || 0) + 1; });
-  return ST = { T: new Map(L.map((t) => [t.n, t])), L, Z, dom };
+  return ST = { memo: new Map(), T: new Map(L.map((t) => [t.n, t])), L, Z, dom };
 }
 // ---- Portraits: a nickname and a short description for each team and each league, from what sets them apart ----
 const nth = (n) => n + (n % 100 > 10 && n % 100 < 14 ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10] || 'th'), one1 = (v) => Math.abs(v).toFixed(1), pct = (v) => Math.round(100 * v) + '%';
@@ -738,7 +739,7 @@ function facts() {
   add(mine, () => `Your most entertaining team is ${n(mine)}: number ${L.filter((t) => t.avg > mine.avg).length + 1} of ${L.length} in the six leagues.`);
   return F;
 }
-const factOfDay = () => { const F = facts(); return F.length ? F[Math.floor(dt(today()).getTime() / DAYMS) % F.length] : ''; };
+const factOfDay = () => { const F = memo('facts|' + today() + '|' + me.fav, facts); return F.length ? F[Math.floor(dt(today()).getTime() / DAYMS) % F.length] : ''; };
 
 // ---- Daily updates: what the bell opens. Fine, skipped (nothing was scheduled) or failed/overdue ----
 let RUNS = [];
@@ -792,6 +793,7 @@ function draw(up) {
   document.querySelectorAll('nav button').forEach((b) => b.dataset.v === tab ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'));
   app.innerHTML = page ? { team: teamPage, league: leaguePage, opts: optPage, add: addPage, log: logPage, ten: tenPage }[page.k]() : tab === 'watch' ? watch() : tab === 'mine' ? mine() : leagues();
   const ch = $('.chart'); if (ch) ch.scrollLeft = up || cx == null ? 9999 : cx;
+  if (page && page.k === 'add') search();
   scrollTo(0, up ? 0 : y); title();
 }
 const place = (k) => [...document.querySelectorAll('.row[data-a=open],.card')].find((e) => (e.dataset.k || e.dataset.v) === k);
@@ -896,45 +898,67 @@ const A = {
     if (close) { const c = $('.chart'); c.after(a); const fade = !calm() && a.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 200, fill: 'forwards' }); move([{ el: a, a: h, b: 0 }], Math.min(y, Math.max(0, document.documentElement.scrollHeight - h - innerHeight)), () => { if (fade) fade.cancel(); a.remove(); }); return; }
     const el = $('.rd'), H = el.offsetHeight; reveal([...el.querySelectorAll('.lh,.row')], 6); move([{ el, a: h, b: H }], y);
   }, best: () => more('[data-v^="b|"],[data-k^="b|"]', () => { page.best = (page.best || 5) + 10; }), teams: () => more('.tr', () => { page.all = !page.all; }), seenall: () => more('[data-v^="v|"],[data-k^="v|"]', () => { seenAll = true; }),
-  save: (v) => { flip(me.saved, v); draw(); }, fav: (v) => { flip(me.fav, v); draw(); }, scheme: (v) => { if (v === 'xmas') delete me.noXmas; else { me.scheme = v; if (xmasNow()) me.noXmas = new Date().getFullYear(); } keep(); paint(); draw(); melt(); },
+  save: (v) => { flip(me.saved, v); draw(); }, fav: (v, el) => { flip(me.fav, v); el.lastElementChild.outerHTML = favMark(v); }, scheme: (v) => { if (v === 'xmas') delete me.noXmas; else { me.scheme = v; if (xmasNow()) me.noXmas = new Date().getFullYear(); } keep(); paint(); draw(); melt(); },
   seen: (v) => grow(() => { me.seen[v] = { at: Date.now() }; keep(); }), unseen: (v) => grow(() => { delete me.seen[v]; keep(); card.rate = false; }),
   vote: (v, el) => grow(() => { me.seen[el.dataset.m].v = +v; keep(); card.rate = false; }), rate: () => grow(() => { card.rate = true; }), score: () => grow(() => { card.score = !card.score; }), why: () => grow(() => { card.why = !card.why; }),
   hl: () => {}, backup: () => backup(), restore: () => restore()
 };
 document.addEventListener('click', (e) => { const el = e.target.closest('[data-a]'), a = el && el.dataset.a; if (card.menu && a !== 'menu' && !e.target.closest('.menu')) { card.menu = false; draw(); if (a !== 'hl') return; } if (el && A[a]) A[a](el.dataset.v, el); });
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && card.menu) { card.menu = false; draw(); } });
-document.addEventListener('input', (e) => { if (e.target.id === 'q') { page.q = e.target.value; $('#tl').innerHTML = teamList(page.q); } });
+document.addEventListener('input', (e) => { if (e.target.id === 'q') { page.q = e.target.value; search(); } });
 
 
 // One bad entry from the daily task must not stop the app: entries without id, teams, a known league or a valid date are left out
 let lastData = '', drawnOn = '';
 const num = (v) => { const n = typeof v === 'string' && v.trim() === '' ? NaN : v == null ? NaN : +v; return isFinite(n) ? n : null; };
 const isDay = (v) => typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v);
-async function load() {
-  const get = (f) => fetch(DATA + f, { cache: 'no-cache' }).then((r) => { if (!r.ok) throw new Error(f); return r.text(); });
+// The three data files as text -> what the app works with. first = nothing was on the screen before
+function apply(T) {
+  const sig = T.join('\u0000'), first = !lastData;
+  if (sig === lastData && drawnOn === today()) return;
+  const [a, b, c] = T.map((x) => JSON.parse(x));
+  D = (Array.isArray(a.matches) ? a.matches : []).filter((m) => m && typeof m.id === 'string' && m.h && m.a && C[m.c] && isDay(m.d)).map((m) => { const rt = num(m.rt); return { ...m, h: String(m.h), a: String(m.a), rt: rt != null && rt >= 0 && rt <= 10 ? rt : null, r: num(m.r), w: Array.isArray(m.w) ? m.w.filter(Array.isArray) : [] }; });
+  FX = {}; Object.values(b || {}).forEach((x) => { if (x && C[x.c] && Array.isArray(x.matches)) FX[x.c] = { ...x, r: num(x.r), matches: x.matches.filter((f) => f && f.h && f.a && (f.d == null || isDay(f.d))).map((f) => ({ ...f, h: String(f.h), a: String(f.a), r: num(f.r) ?? undefined })) }; });
+  RUNS = (c && Array.isArray(c.runs) ? c.runs : []).filter((r) => r && r.start).sort((x, y) => x.start < y.start ? 1 : -1);
+  buildPred();
+  ST = null; rated = D.filter((m) => m.rt != null); open = ORDER.flatMap((k) => openFixtures(k)).filter((m) => m.d && m.d >= plus(today(), -1));
+  byId = new Map(rated.concat(open).map((m) => [m.id, m]));
+  lastData = sig; drawnOn = today(); paint();
+  if (first) { A.tab('watch'); return; }
+  // New data while the app is open: the open card stays open, and what is on the screen stays where it is
+  if (stop) stop();
+  const was = card, key = (el) => el.dataset.k || el.dataset.v, see = [...document.querySelectorAll('.card,.row[data-a=open]')].find((el) => el.getBoundingClientRect().bottom > 80), k = see && key(see), y0 = see && see.getBoundingClientRect().top;
+  pickWeek(); card = was.k && byId.has(was.k.split('|')[1]) ? was : page || tab !== 'watch' ? { k: null } : card;
+  const typing = document.activeElement && document.activeElement.id === 'q'; draw(); if (typing) $('#q').focus();
+  const now = scrollY > 0 && k && place(k); if (now) scrollBy(0, now.getBoundingClientRect().top - y0);
+}
+const FILES = ['matches.json', 'fixtures.json', 'runs.json'], wait = (ms) => new Promise((ok) => setTimeout(ok, ms));
+// The copy on the phone from the last visit (put there by sw.js), or null
+async function stored() {
   try {
-    const T = await Promise.all([get('matches.json'), get('fixtures.json').catch(() => '{}'), get('runs.json').catch(() => '{}')]), sig = T.join('\u0000'), first = !lastData;
-    if (sig === lastData && drawnOn === today()) return;
-    const [a, b, c] = T.map((x) => JSON.parse(x));
-    D = (Array.isArray(a.matches) ? a.matches : []).filter((m) => m && typeof m.id === 'string' && m.h && m.a && C[m.c] && isDay(m.d)).map((m) => { const rt = num(m.rt); return { ...m, h: String(m.h), a: String(m.a), rt: rt != null && rt >= 0 && rt <= 10 ? rt : null, r: num(m.r), w: Array.isArray(m.w) ? m.w.filter(Array.isArray) : [] }; });
-    FX = {}; Object.values(b || {}).forEach((x) => { if (x && C[x.c] && Array.isArray(x.matches)) FX[x.c] = { ...x, r: num(x.r), matches: x.matches.filter((f) => f && f.h && f.a && (f.d == null || isDay(f.d))).map((f) => ({ ...f, h: String(f.h), a: String(f.a), r: num(f.r) ?? undefined })) }; });
-    RUNS = (c && Array.isArray(c.runs) ? c.runs : []).filter((r) => r && r.start).sort((x, y) => x.start < y.start ? 1 : -1);
-    buildPred();
-    ST = null; rated = D.filter((m) => m.rt != null); open = ORDER.flatMap((k) => openFixtures(k)).filter((m) => m.d && m.d >= plus(today(), -1));
-    byId = new Map(rated.concat(open).map((m) => [m.id, m]));
-    lastData = sig; drawnOn = today(); paint();
-    if (first) { A.tab('watch'); return; }
-    // Back in the app with new data: the page stays where it is, the open card stays open
-    const was = card; if (stop) stop();
-    pickWeek(); card = was.k && byId.has(was.k.split('|')[1]) ? was : page || tab !== 'watch' ? { k: null } : card;
-    draw();
-  } catch (e) { if (!lastData) app.innerHTML = '<div class="pad" style="padding-top:30vh"><div class="empty"><b>The matches didn’t load</b>Check your connection and open the app again.</div></div>'; }
+    const R = await Promise.all(FILES.map((f) => caches.match(new URL(DATA + f, location.href).href)));
+    return R[0] ? await Promise.all(R.map((x) => x ? x.text() : '{}')) : null;
+  } catch (e) { return null; }
+}
+// Resolves as soon as there are matches on the screen. When the new files take too long at the start, the stored ones are shown at
+// once and the new ones follow; the start screen leaves more time for the new ones
+async function load() {
+  const net = Promise.all(FILES.map((f, i) => fetch(DATA + f, { cache: 'no-cache' }).then((x) => { if (!x.ok) throw new Error(f); return x.text(); }).catch((e) => { if (!i) throw e; return '{}'; })));
+  const late = net.then(async (T) => { while (SPL && left && SPL.sp.isConnected) await wait(100); apply(T); }); // not while the start screen opens
+  late.catch(() => {});
+  if (!lastData) {
+    await Promise.race([late.catch(() => {}), wait(SPL ? 2000 : 400)]);
+    const T = lastData ? null : await stored();
+    if (T && !lastData) try { apply(T); } catch (e) {}
+    if (lastData) return;
+  }
+  try { await late; } catch (e) { if (!lastData) app.innerHTML = '<div class="pad" style="padding-top:30vh"><div class="empty"><b>The matches didn’t load</b>Check your connection and open the app again.</div></div>'; }
 }
 // ---- Start screen: club badges behind the logo; it stays 2.5 s (longer only while the matches are still loading, at most 5 s; a tap ends it) ----
 if (SPL) {
   const all = Object.keys(PSPEC).sort((a, b) => bh(a + 'x') - bh(b + 'x')), X = 58, Y = 52, cols = Math.ceil(innerWidth / X) + 2, rows = Math.ceil(innerHeight / Y) + 1;
   let h = '';
-  for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++) { const [c, ...n] = all[(y * (cols + 5) + x) % all.length].split('|'); h += badgePentagon(c, n.join('|'), 44).replace('<svg ', `<svg style="left:${x * X - (y % 2 ? 0 : X / 2) - 14}px;top:${y * Y - 16}px" `); }
+  for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++) { const [c, ...n] = all[(y * (cols + 5) + x) % all.length].split('|'); h += badge(c, n.join('|'), 44).replace('<svg ', `<svg style="left:${x * X - (y % 2 ? 0 : X / 2) - 14}px;top:${y * Y - 16}px" `); }
   SPL.sp.querySelector('.b1').innerHTML = h;
 }
 let left = !SPL;
