@@ -20,7 +20,7 @@ A new app on the same data; the daily task and the rating model are unchanged.
 - **Winter break top ten:** from 21 December until the Super League is back, a box on Watch leads to the ten best matches up to 20 December; every watched one fills a pentagon.
 - **New today:** matches added by the day's run are marked "New" on Watch; `runs.json` now lists their ids.
 - **Faster:** on a weak connection the matches stored on the phone are shown at once and the new ones follow; facts, portraits and comparisons are worked out once per data load; the team search only hides rows. Leftovers of the old app removed.
-- **Calmer cards:** match, team and league cards take a lighter shade of the background; only the rating is in the colour for good or weak, the Highlights button is white.
+- **Calmer cards:** match, team and league cards take a lighter shade of the background; only the rating is in the colour for good or weak, the Highlights button is white. On match cards the rating sits in a rounded box, like the small ones in the lists.
 - **Backup:** Options can save and load what the phone remembers (teams, saved and watched matches, colours).
 - **Previews** follow the new texts and end with a plan: keep the evening free, wait for the rating, or no need to plan around it.
 - **Font** is part of the app now, no longer loaded from Google. The older badge shapes are gone.
