@@ -30,6 +30,7 @@ A new app on the same data; the daily task and the rating model are unchanged.
 - **My taste:** after 20 verdicts Mine says what you value more or less than the model, and a switch adjusts all ratings by up to 1.2 points. Calculated on the phone; `data/` stays as it is.
 - **The season so far:** league and team pages show every match of the season as a square; the counts of good, average and weak ones below open a list, the matches not watched yet first.
 - **One colour:** all themes share a calm grey-blue background (light grey in light); the theme's bright colour marks good matches only, average ones are grey, weak ones a fainter grey.
+- **Deeper accents:** strong colours with white numbers in the light version (yellow keeps dark ones), slightly richer ones in the dark version.
 - **Backup:** Options can save and load what the phone remembers (teams, saved and watched matches, colours).
 - **Previews** follow the new texts and end with a plan: keep the evening free, wait for the rating, or no need to plan around it.
 - **Font** is part of the app now, no longer loaded from Google. The older badge shapes are gone.

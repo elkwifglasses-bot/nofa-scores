@@ -25,14 +25,21 @@
 :root{color-scheme:dark;--cd:'Asap Condensed','Arial Narrow',sans-serif}
 [data-scheme]{--fg:#F6F3FC;--mix:#fff;--top:#1B212E;--bg:#12161E;--card:#293040;--avg:#505B70;--lo:#343D4F;--ui:var(--fg);--good:var(--acc);--weak:var(--lo);--sh:rgba(0,0,0,.28);--line:color-mix(in srgb,var(--top) 88%,var(--mix));--line2:color-mix(in srgb,var(--top) 72%,var(--mix));--mut:color-mix(in srgb,var(--top) 34%,#f4f2fb);
 --tr:var(--lo);--ink:#fff;--tri:#B4BBC9;--avi:#fff;--acl:color-mix(in srgb,var(--acc) 48%,var(--mix));--tw:color-mix(in srgb,var(--lo) 36%,var(--top));--twi:color-mix(in srgb,var(--lo) 38%,var(--mix))}
-[data-scheme=kickoff]{--acc:#FF9FD3;--ink:#1C1E44}
-[data-scheme=aurora]{--acc:#57EBAA;--ink:#0E2A2E}
+[data-scheme=kickoff]{--acc:#FF86C6;--ink:#1C1E44}
+[data-scheme=aurora]{--acc:#35D08F;--ink:#0E2A2E}
 [data-scheme=gold]{--acc:#FFC62E;--ink:#162543}
-[data-scheme=dawn]{--acc:#FFA680;--ink:#3A2033}
-[data-scheme=away]{--acc:#74C7FF;--ink:#0E2B4B}
-[data-scheme=day]{--acc:#BBA0FF;--ink:#24252D}
+[data-scheme=dawn]{--acc:#FF9166;--ink:#3A2033}
+[data-scheme=away]{--acc:#55B2FA;--ink:#0E2B4B}
+[data-scheme=day]{--acc:#A788FA;--ink:#24252D}
 /* Light: white boxes on light grey; lines and tints are mixed with dark instead of white (--mix) */
 [data-mode=light]{color-scheme:light;--fg:#1E2230;--mix:var(--fg);--top:#FFFFFF;--bg:#F2F2F4;--card:#E6E7EB;--avg:#C3C7D0;--avi:var(--fg);--lo:#E4E6EB;--tri:#5F6573;--mut:color-mix(in srgb,var(--fg) 70%,var(--bg));--sh:color-mix(in srgb,var(--fg) 16%,transparent)}
+/* On white the accents are deeper, with white numbers; yellow can't be, it keeps dark ones */
+[data-mode=light][data-scheme=kickoff]{--acc:#CF3F7F;--ink:#fff}
+[data-mode=light][data-scheme=aurora]{--acc:#0F7F58;--ink:#fff}
+[data-mode=light][data-scheme=gold]{--acc:#F5B400;--ink:#162543}
+[data-mode=light][data-scheme=dawn]{--acc:#D2562B;--ink:#fff}
+[data-mode=light][data-scheme=away]{--acc:#1D69BD;--ink:#fff}
+[data-mode=light][data-scheme=day]{--acc:#6A46C8;--ink:#fff}
 html[data-mode=light] .flag-p{filter:saturate(.78) drop-shadow(0 0 .7px rgba(20,28,50,.75))}html[data-mode=light] .cmp:not(.on) .flag{filter:grayscale(1) drop-shadow(0 0 .7px rgba(20,28,50,.75))}
 /* Boxing Day: 24 to 26 December only, comes on by itself */
 [data-scheme=xmas]{--top:#15241D;--bg:#0F1A15;--card:#1F352A;--avg:#4A6356;--lo:#2D4538;--tri:#B5C6BC;--acc:#FF8492;--ink:#10291D}
