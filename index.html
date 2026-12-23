@@ -222,7 +222,7 @@ body{--paper:var(--bg)}.panel,.teams button{--paper:var(--top)}.card{--paper:var
 /* Colours in Options: a circle each, the chosen one with a ring and a tick */
 .cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px 8px;padding:4px 0}
 .cols button{display:grid;justify-items:center;gap:9px;padding:6px 0;font-size:15px;line-height:20px;font-weight:600;text-align:center}.cols span{color:var(--lbl)}
-.cols i{display:grid;place-items:center;width:62px;height:62px;border-radius:50%;background:var(--good)}
+.cols i{display:grid;place-items:center;width:62px;height:62px;border-radius:50%;background:var(--acc)}
 .cols [aria-pressed=true] i{box-shadow:0 0 0 4px var(--gap),0 0 0 7px var(--lbl)}.cols svg{width:26px;height:26px;padding:5px;border-radius:50%;background:#fff;color:#171B2D}
 .taste{padding:0 8px}.taste p{font-size:17px;line-height:24px}.taste .sub{font-size:15px}.taste+.panel{margin-top:14px}
 .sw{flex:none;width:52px;height:32px;border-radius:16px;background:var(--avg);transition:background-color .2s}.sw::after{content:'';display:block;width:24px;height:24px;margin:4px;border-radius:50%;background:#fff;transition:transform .2s}[aria-checked=true] .sw{background:var(--good)}[aria-checked=true] .sw::after{transform:translateX(20px);background:var(--ink)}

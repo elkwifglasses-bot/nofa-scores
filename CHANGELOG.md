@@ -29,7 +29,7 @@ A new app on the same data; the daily task and the rating model are unchanged.
 - **Top bar:** logo, bell and options are on all three tabs and stay in place while scrolling; a thin line separates the bar from the page.
 - **My taste:** after 20 verdicts Mine says what you value more or less than the model, and a switch adjusts all ratings by up to 1.2 points. Calculated on the phone; `data/` stays as it is.
 - **The season so far:** league and team pages show every match of the season as a square; the counts of good, average and weak ones below open a list, the matches not watched yet first.
-- **Calmer colours:** backgrounds, cards, squares and flags are less saturated in all themes; only the rating boxes keep the full colours.
+- **Calmer colours:** backgrounds, cards, squares and flags are less saturated in all themes; only the rating boxes and the circles in Options keep the full colours.
 - **Backup:** Options can save and load what the phone remembers (teams, saved and watched matches, colours).
 - **Previews** follow the new texts and end with a plan: keep the evening free, wait for the rating, or no need to plan around it.
 - **Font** is part of the app now, no longer loaded from Google. The older badge shapes are gone.
