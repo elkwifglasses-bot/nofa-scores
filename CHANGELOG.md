@@ -21,7 +21,7 @@ A new app on the same data; the daily task and the rating model are unchanged.
 - **New today:** matches added by the day's run are marked "New" on Watch; `runs.json` now lists their ids.
 - **Faster:** on a weak connection the matches stored on the phone are shown at once and the new ones follow; facts, portraits and comparisons are worked out once per data load; the team search only hides rows. Leftovers of the old app removed.
 - **Calmer cards:** match, team and league cards take a lighter shade of the background; only the rating is in the colour for good or weak, the Highlights button is white. On match cards the rating sits in a rounded box, like the small ones in the lists.
-- **Ratings in boxes:** good and weak matches have a bright box with the number in the theme's own dark colour; average ones have a muted shade of the theme. Team and league cards show their average the same way.
+- **Ratings in boxes:** good matches have a bright box with the number in a dark shade of the theme, average and weak ones a grey box. Team and league cards show their average the same way.
 - **Dark and light:** every theme has a light version, chosen in a popup in Options (system default, light or dark; system default for new users), with the themes as circles below. New theme: Extra time (violet).
 - **Icons:** all from Lucide, now on the tabs as well.
 - **Undo:** saving and marking as watched show a short message with an undo button.
@@ -29,7 +29,7 @@ A new app on the same data; the daily task and the rating model are unchanged.
 - **Top bar:** logo, bell and options are on all three tabs and stay in place while scrolling; a thin line separates the bar from the page.
 - **My taste:** after 20 verdicts Mine says what you value more or less than the model, and a switch adjusts all ratings by up to 1.2 points. Calculated on the phone; `data/` stays as it is.
 - **The season so far:** league and team pages show every match of the season as a square; the counts of good, average and weak ones below open a list, the matches not watched yet first.
-- **Calmer colours:** backgrounds, cards, flags and the squares of weak matches are less saturated in all themes; the colour for good matches stays bright everywhere.
+- **One colour:** all themes share a calm grey-blue background (light grey in light); the theme's bright colour marks good matches only, average ones are grey, weak ones a fainter grey.
 - **Backup:** Options can save and load what the phone remembers (teams, saved and watched matches, colours).
 - **Previews** follow the new texts and end with a plan: keep the evening free, wait for the rating, or no need to plan around it.
 - **Font** is part of the app now, no longer loaded from Google. The older badge shapes are gone.

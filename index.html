@@ -20,30 +20,22 @@
 @font-face{font-family:Asap;font-weight:400 600;font-display:swap;src:url(fonts/asap.woff) format('woff')}
 @font-face{font-family:'Asap Condensed';font-weight:600;font-display:swap;src:url(fonts/asap-condensed-600.woff) format('woff')}
 @font-face{font-family:'Asap Condensed';font-weight:700;font-display:swap;src:url(fonts/asap-condensed-700.woff) format('woff')}
-/* Each theme sets five things: top = boxes (the background is a darker version of it), card = the open card, acc = good matches,
-   lo = weak matches, ink = the numbers on both, in the dark theme's --top, ui = the selected tab. Everything else is mixed from these. 
-   Good is in full colour everywhere (--good); weak only in the rating boxes, squares and bars have a softer one (--weak). */
+/* One calm background for all themes: top = boxes, card = the open card, avg = average matches, lo = weak ones (tri = numbers on it).
+   A theme only sets acc, the one bright colour, which means good matches, and ink, the numbers on it */
 :root{color-scheme:dark;--cd:'Asap Condensed','Arial Narrow',sans-serif}
-[data-scheme]{--fg:#F6F3FC;--mix:#fff;--avg:color-mix(in srgb,var(--card) 84%,#fff);--sh:rgba(0,0,0,.28);--bg:color-mix(in srgb,var(--top) 60%,#08090C);--good:var(--acc);--weak:color-mix(in srgb,var(--lo) 74%,var(--avg));--line:color-mix(in srgb,var(--top) 88%,var(--mix));--line2:color-mix(in srgb,var(--top) 72%,var(--mix));--mut:color-mix(in srgb,var(--top) 34%,#f4f2fb);
---tr:var(--lo);--ink:#fff;--tri:var(--ink);--avi:#fff;--acl:color-mix(in srgb,var(--acc) 48%,var(--mix));--tw:color-mix(in srgb,var(--lo) 36%,var(--top));--twi:color-mix(in srgb,var(--lo) 38%,var(--mix))}
-[data-scheme=kickoff]{--top:#24253C;--card:#31324F;--acc:#FF9FD3;--lo:#7DBBFF;--ink:#1C1E44;--ui:#D4A8E9}
-[data-scheme=aurora]{--top:#142528;--card:#1B3336;--acc:#57EBAA;--lo:#FF8D81;--ink:#0E2A2E;--ui:#6DD0A5}
-[data-scheme=gold]{--top:#1F283A;--card:#2A3750;--acc:#FFC62E;--lo:#9DAAFF;--ink:#162543;--ui:#E5CD95}
-[data-scheme=dawn]{--top:#352531;--card:#44313F;--acc:#FFA680;--lo:#BBA3FF;--ink:#3A2033;--ui:#EBC2AF}
-[data-scheme=away]{--top:#1A2C3F;--card:#243A52;--acc:#74C7FF;--lo:#FFB06B;--ink:#0E2B4B;--ui:#A6CEE9}
-[data-scheme=day]{--top:#25262C;--card:#33343D;--acc:#BBA0FF;--lo:#F5A878;--ink:#24252D;--ui:#BDACEA}
-/* The light version of each theme: white boxes on a tint of its colour; good and weak stay the same. Lines and tints are mixed with
-   dark instead of white (--mix); --avg = the box of an average rating */
-[data-mode=light]{color-scheme:light;--top:#FFFFFF;--mix:var(--fg);--mut:color-mix(in srgb,var(--fg) 70%,var(--bg));--avg:color-mix(in srgb,var(--card) 80%,var(--fg));--avi:var(--fg);--sh:color-mix(in srgb,var(--fg) 16%,transparent)}
-[data-mode=light][data-scheme=kickoff]{--bg:#F0EFF6;--card:#E3E1ED;--fg:#1D1A36;--ui:#934B73}
-[data-mode=light][data-scheme=aurora]{--bg:#EAF0ED;--card:#D5E0DB;--fg:#10281F;--ui:#205F4A}
-[data-mode=light][data-scheme=gold]{--bg:#F4EFE9;--card:#E9E1CE;--fg:#2B1E10;--ui:#684F18}
-[data-mode=light][data-scheme=dawn]{--bg:#F5EEF0;--card:#EADEE2;--fg:#2F1722;--ui:#874B35}
-[data-mode=light][data-scheme=away]{--bg:#EBF0F5;--card:#D6E0EA;--fg:#0E2238;--ui:#35638C}
-[data-mode=light][data-scheme=day]{--bg:#EFEFF1;--card:#E0E1E4;--fg:#1B1D28;--ui:#6A53A4}
+[data-scheme]{--fg:#F6F3FC;--mix:#fff;--top:#1B212E;--bg:#12161E;--card:#293040;--avg:#505B70;--lo:#343D4F;--ui:var(--fg);--good:var(--acc);--weak:var(--lo);--sh:rgba(0,0,0,.28);--line:color-mix(in srgb,var(--top) 88%,var(--mix));--line2:color-mix(in srgb,var(--top) 72%,var(--mix));--mut:color-mix(in srgb,var(--top) 34%,#f4f2fb);
+--tr:var(--lo);--ink:#fff;--tri:#B4BBC9;--avi:#fff;--acl:color-mix(in srgb,var(--acc) 48%,var(--mix));--tw:color-mix(in srgb,var(--lo) 36%,var(--top));--twi:color-mix(in srgb,var(--lo) 38%,var(--mix))}
+[data-scheme=kickoff]{--acc:#FF9FD3;--ink:#1C1E44}
+[data-scheme=aurora]{--acc:#57EBAA;--ink:#0E2A2E}
+[data-scheme=gold]{--acc:#FFC62E;--ink:#162543}
+[data-scheme=dawn]{--acc:#FFA680;--ink:#3A2033}
+[data-scheme=away]{--acc:#74C7FF;--ink:#0E2B4B}
+[data-scheme=day]{--acc:#BBA0FF;--ink:#24252D}
+/* Light: white boxes on light grey; lines and tints are mixed with dark instead of white (--mix) */
+[data-mode=light]{color-scheme:light;--fg:#1E2230;--mix:var(--fg);--top:#FFFFFF;--bg:#F2F2F4;--card:#E6E7EB;--avg:#C3C7D0;--avi:var(--fg);--lo:#E4E6EB;--tri:#5F6573;--mut:color-mix(in srgb,var(--fg) 70%,var(--bg));--sh:color-mix(in srgb,var(--fg) 16%,transparent)}
 html[data-mode=light] .flag-p{filter:saturate(.78) drop-shadow(0 0 .7px rgba(20,28,50,.75))}html[data-mode=light] .cmp:not(.on) .flag{filter:grayscale(1) drop-shadow(0 0 .7px rgba(20,28,50,.75))}
 /* Boxing Day: 24 to 26 December only, comes on by itself */
-[data-scheme=xmas]{--top:#15241D;--card:#1F352A;--acc:#FF8492;--lo:#9CC3FF;--ink:#10291D;--ui:#D5BE84}
+[data-scheme=xmas]{--top:#15241D;--bg:#0F1A15;--card:#1F352A;--avg:#4A6356;--lo:#2D4538;--tri:#B5C6BC;--acc:#FF8492;--ink:#10291D}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
 html{overflow-x:clip;-webkit-text-size-adjust:100%;overflow-anchor:none}
@@ -454,9 +446,8 @@ const phone = matchMedia('(prefers-color-scheme: dark)'), mode = (k = theme()) =
 phone.addEventListener('change', () => { if (me.light !== 'auto' || mode() === document.documentElement.dataset.mode) return; paint(); if (page && page.k === 'opts') draw(); });
 const paint = () => {
   document.documentElement.dataset.scheme = theme(); document.documentElement.dataset.mode = mode();
-  // The phone's status bar in the background colour (in the dark themes the same mix as --bg)
-  const s = getComputedStyle(document.documentElement), t = s.getPropertyValue('--top').trim(), b = s.getPropertyValue('--bg').trim();
-  document.querySelector('meta[name=theme-color]').content = b[0] === '#' ? b : '#' + [1, 3, 5].map((i, n) => Math.round(parseInt(t.slice(i, i + 2), 16) * .6 + [8, 9, 12][n] * .4).toString(16).padStart(2, '0')).join('');
+  // The phone's status bar in the background colour
+  document.querySelector('meta[name=theme-color]').content = getComputedStyle(document.documentElement).getPropertyValue('--bg').trim();
 };
 paint();
 
