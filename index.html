@@ -22,9 +22,9 @@
 @font-face{font-family:'Asap Condensed';font-weight:700;font-display:swap;src:url(fonts/asap-condensed-700.woff) format('woff')}
 /* Each theme sets five things: top = boxes (the background is a darker version of it), card = the open card, acc = good matches,
    lo = weak matches, ink = the numbers on both, in the dark theme's --top, ui = the selected tab. Everything else is mixed from these. 
-   The rating boxes have the full colours; squares, bars and the logo softer ones (--good, --weak). */
+   Good is in full colour everywhere (--good); weak only in the rating boxes, squares and bars have a softer one (--weak). */
 :root{color-scheme:dark;--cd:'Asap Condensed','Arial Narrow',sans-serif}
-[data-scheme]{--fg:#F6F3FC;--mix:#fff;--avg:color-mix(in srgb,var(--card) 84%,#fff);--sh:rgba(0,0,0,.28);--bg:color-mix(in srgb,var(--top) 60%,#08090C);--good:color-mix(in srgb,var(--acc) 74%,var(--avg));--weak:color-mix(in srgb,var(--lo) 74%,var(--avg));--line:color-mix(in srgb,var(--top) 88%,var(--mix));--line2:color-mix(in srgb,var(--top) 72%,var(--mix));--mut:color-mix(in srgb,var(--top) 34%,#f4f2fb);
+[data-scheme]{--fg:#F6F3FC;--mix:#fff;--avg:color-mix(in srgb,var(--card) 84%,#fff);--sh:rgba(0,0,0,.28);--bg:color-mix(in srgb,var(--top) 60%,#08090C);--good:var(--acc);--weak:color-mix(in srgb,var(--lo) 74%,var(--avg));--line:color-mix(in srgb,var(--top) 88%,var(--mix));--line2:color-mix(in srgb,var(--top) 72%,var(--mix));--mut:color-mix(in srgb,var(--top) 34%,#f4f2fb);
 --tr:var(--lo);--ink:#fff;--tri:var(--ink);--avi:#fff;--acl:color-mix(in srgb,var(--acc) 48%,var(--mix));--tw:color-mix(in srgb,var(--lo) 36%,var(--top));--twi:color-mix(in srgb,var(--lo) 38%,var(--mix))}
 [data-scheme=kickoff]{--top:#24253C;--card:#31324F;--acc:#FF9FD3;--lo:#7DBBFF;--ink:#1C1E44;--ui:#D4A8E9}
 [data-scheme=aurora]{--top:#142528;--card:#1B3336;--acc:#57EBAA;--lo:#FF8D81;--ink:#0E2A2E;--ui:#6DD0A5}
