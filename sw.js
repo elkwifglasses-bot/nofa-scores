@@ -2,7 +2,7 @@
 // The page itself comes from the cache first, so the app paints at once (Android's start screen hands over sooner);
 // a fresh copy is fetched in the background every time and is used from the next start. Data files: network first.
 // Fonts and icons: cache first, refreshed in the background.
-const CACHE = 'nofa-v71';
+const CACHE = 'nofa-v72';
 const SHELL = ['./', 'index.html', 'manifest.webmanifest', 'icons/favicon.svg', 'icons/apple-touch-icon.png', 'icons/icon-192.png', 'icons/icon-512.png',
   'fonts/asap.woff', 'fonts/asap-condensed-600.woff', 'fonts/asap-condensed-700.woff'];
 
