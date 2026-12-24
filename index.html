@@ -42,7 +42,7 @@
 [data-mode=light][data-scheme=day]{--acc:#6A46C8;--ink:#fff}
 html[data-mode=light] .flag-p{filter:saturate(.78) drop-shadow(0 0 .7px rgba(20,28,50,.75))}html[data-mode=light] .cmp:not(.on) .flag{filter:grayscale(1) drop-shadow(0 0 .7px rgba(20,28,50,.75))}
 /* Boxing Day: 24 to 26 December only, comes on by itself */
-[data-scheme=xmas]{--top:#15241D;--bg:#0F1A15;--card:#1F352A;--avg:#4A6356;--lo:#2D4538;--tri:#B5C6BC;--acc:#FF8492;--ink:#10291D}
+[data-scheme=xmas]{--top:#15241D;--bg:#0F1A15;--card:#1F352A;--avg:#4A6356;--lo:#2D4538;--tri:#B5C6BC;--acc:#D62F3E;--ink:#FFF8EC}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
 html{overflow-x:clip;-webkit-text-size-adjust:100%;overflow-anchor:none}
@@ -97,11 +97,20 @@ html:has(#splash:not([hidden])){overflow:hidden;scrollbar-width:none}html:has(#s
 .stt{flex:none;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font-weight:700;background:var(--avg);color:var(--avi)}.stt.ok{background:var(--good);color:var(--ink)}.stt.bad{background:#D8404F;color:#fff}
 .lgs{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:5px}.lgs span{display:flex;align-items:center;gap:4px;font-weight:600;font-size:15px}.lgs .flag-p{width:22px;height:22px;margin:0}
 .lg1{display:flex;gap:14px;padding:14px 20px;border-top:1px solid var(--line)}.lg1:first-child{border-top:0}.lg1>div{flex:1}.lg1 .hd{display:flex;gap:10px;font-weight:600}.lg1 .hd span{color:var(--mut);font-weight:400}.lg1 .hd span:last-child{margin-left:auto}.lg1 p{color:var(--mut);font-size:15px}.lg1 .stt{width:24px;height:24px;font-size:14px}
-.xhat,#snow2,#snowcap{display:none}
+.xhat,#snow2,#snowcap,#lights{display:none}
 html[data-scheme=xmas] .xhat{display:inline}
-html[data-scheme=xmas] #snow2,html[data-scheme=xmas] #snowcap{display:block}
+html[data-scheme=xmas] #snow2,html[data-scheme=xmas] #snowcap,html[data-scheme=xmas] #lights{display:block}
 #snow2{position:fixed;inset:0;z-index:4;pointer-events:none;overflow:hidden}
-#snow2 i{position:absolute;top:-10px;border-radius:50%;background:#fff;animation:fall linear infinite}
+#snow2 i{position:absolute;top:-16px;border-radius:50%;background:#fff;animation:fall linear infinite}#snow2 i:has(svg){background:none}#snow2 svg{display:block;width:100%;height:100%}
+#lights{position:fixed;left:50%;margin-left:-800px;top:calc(62px + env(safe-area-inset-top,0px));width:1600px;height:30px;z-index:3;pointer-events:none}#lights svg{display:block}
+#lights g{animation:glow 3.6s ease-in-out infinite}#lights g+g{animation-delay:-.9s}#lights g+g+g{animation-delay:-1.8s}#lights g+g+g+g{animation-delay:-2.7s}
+@keyframes glow{0%,45%,100%{opacity:1}72%{opacity:.35}}
+html[data-scheme=xmas] :is(.card,.char){background-image:var(--cardsnow);background-repeat:repeat-x;background-position:50% 0}
+html[data-scheme=xmas] :is(.card,.char).t1 .r b{position:relative}
+html[data-scheme=xmas] :is(.card,.char).t1 .r b::after{content:'';position:absolute;right:-15px;top:-18px;width:42px;height:35px;transform:rotate(28deg);background:var(--bow) center/contain no-repeat}
+html[data-scheme=xmas] #app{padding-bottom:calc(230px + env(safe-area-inset-bottom,0px));background:var(--firs) no-repeat 50% calc(100% - 64px - env(safe-area-inset-bottom,0px))/480px 150px}
+html[data-scheme=xmas] #bar:not([hidden])+#app{padding-top:16px}html[data-scheme=xmas] .pg{margin-bottom:16px}
+html[data-scheme=xmas] #app::after{content:'Merry Christmas';display:block;padding-top:34px;text-align:center;font:600 28px/32px var(--cd)}
 @keyframes fall{to{transform:translate3d(var(--dx),calc(100vh + 20px),0)}}
 #snowcap{position:fixed;left:0;right:0;bottom:calc(58px + env(safe-area-inset-bottom,0px));height:22px;z-index:5;pointer-events:none;background:var(--snowcap) repeat-x 0 100%/1600px 22px}
 @media (prefers-reduced-motion:reduce){html[data-scheme=xmas] #snow2{display:none}}
@@ -261,6 +270,7 @@ var SPL = (function () {
 <script>document.querySelector('.start').innerHTML = brand(104);</script>
 <div id="snow2" aria-hidden="true"></div>
 <div id="snowcap" aria-hidden="true"></div>
+<div id="lights" aria-hidden="true"></div>
 <dialog id="ask" aria-labelledby="askh"></dialog>
 <div id="toast" role="status" aria-live="polite"></div>
 <nav aria-label="Sections"><div><button data-a="tab" data-v="watch"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m17 2-5 5-5-5"/><rect width="20" height="15" x="2" y="7" rx="2"/></svg>Watch</button><button data-a="tab" data-v="leagues"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 14.66V17a1 1 0 0 1-1 1 2 2 0 0 0-2 2v2"/><path d="M14 14.66V17a1 1 0 0 0 1 1 2 2 0 0 1 2 2v2"/><path d="M17.916 10H19.5A2.5 2.5 0 0 0 22 7.5V5a1 1 0 0 0-1-1h-3"/><path d="M4 22h16"/><path d="M6 9a6 6 0 0 0 12 0V3a1 1 0 0 0-1-1H7a1 1 0 0 0-1 1z"/><path d="M6.084 10H4.5A2.5 2.5 0 0 1 2 7.5V5a1 1 0 0 1 1-1h3"/></svg>Leagues</button><button data-a="tab" data-v="mine"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="5"/><path d="M20 21a8 8 0 0 0-16 0"/></svg>Mine</button></div></nav>
@@ -1115,13 +1125,27 @@ function lift() {
 if (SPL) { SPL.sp.addEventListener('click', () => { if (lastData) lift(); }); setTimeout(lift, 5000); }
 load().then(() => { if (SPL) setTimeout(lift, Math.max(0, 2500 - (performance.now() - SPL.at))); });
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') load(); });
-// Boxing Day: flakes with their own size, speed and drift, and a drift of snow on the tab bar
+// Boxing Day: flakes with their own size, speed and drift, snow on the tab bar and on the cards, fairy lights under the top bar,
+// a bow on good ratings and fir trees at the end of every page
 {
   const rnd = (a, b) => a + Math.random() * (b - a), W = 1600, f = (n) => n.toFixed(1);
-  if (xmasNow()) $('#snow2').innerHTML = Array.from({ length: 36 }, () => { const z = rnd(2, 5.5), t = rnd(9, 21); return `<i style="left:${f(rnd(0, 100))}%;width:${f(z)}px;height:${f(z)}px;opacity:${rnd(.35, .8).toFixed(2)};--dx:${f(rnd(-30, 30))}px;animation-duration:${f(t)}s;animation-delay:-${f(rnd(0, t))}s"></i>`; }).join('');
+  if (xmasNow()) $('#snow2').innerHTML = Array.from({ length: 40 }, (_, i) => { const star = i % 4 === 0, z = star ? rnd(9, 14) : rnd(2, 5.5), t = rnd(9, 21); return `<i style="left:${f(rnd(0, 100))}%;width:${f(z)}px;height:${f(z)}px;opacity:${rnd(.35, .8).toFixed(2)};--dx:${f(rnd(-30, 30))}px;animation-duration:${f(t)}s;animation-delay:-${f(rnd(0, t))}s">${star ? '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><path d="M12 2v20M3.3 7l17.4 10M20.7 7L3.3 17M9 3.5l3 3 3-3M9 20.5l3-3 3 3"/></svg>' : ''}</i>`; }).join('');
   let x = 0, d = 'M0 16V' + f(rnd(5, 9)); while (x < W) { const w = rnd(16, 46), n = Math.min(W, x + w), y = rnd(5, 9); d += `Q${f(x + w / 2)} ${f(y - rnd(3, 8))} ${f(n)} ${f(y)}`; x = n; } d += 'V16Z';
   let e = ''; x = rnd(0, 40); while (x < W) { const w = rnd(8, 34); e += `M${f(x)} 15Q${f(x + w / 2)} ${f(15 + rnd(4, 11))} ${f(x + w)} 15Z`; x += w + rnd(20, 90); }
   document.documentElement.style.setProperty('--snowcap', `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="22"><g fill="#F2F6FA"><path d="${d}"/><path d="${e}"/></g></svg>`)}")`);
+  const pic = (n, w, h, x) => document.documentElement.style.setProperty(n, `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">${x}</svg>`)}")`);
+  if (xmasNow()) {
+    d = 'M0 0V6'; x = 0; while (x < 480) { const n = Math.min(480, x + rnd(18, 46)); d += `Q${f((x + n) / 2)} ${f(rnd(8, 17))} ${f(n)} 6`; x = n; }
+    pic('--cardsnow', 480, 18, `<path d="${d}V0Z" fill="#F2F6FA"/>`);
+    pic('--bow', 46, 38, '<path d="M21 17L11 35l7-2 3 5 5-19zM25 17l10 18-7-2-3 5-5-19z" fill="#D99A1C"/><path d="M23 14C17 3 5 1 3 6s2 16 6 16 10-3 14-8zM23 14C29 3 41 1 43 6s-2 16-6 16-10-3-14-8z" fill="#FFC94A"/><path d="M20 14C14 9 9 8 8 10s1 7 4 7 6-1 8-3zM26 14c6-5 11-6 12-4s-1 7-4 7-6-1-8-3z" fill="#D99A1C"/><rect x="18" y="9" width="10" height="11" rx="4" fill="#FFE08A"/>');
+    // One fir: three tiers, each with snow on its tip; h = height, o = decorated
+    const fir = (cx, h, c, o) => { const y = 150 - h, w = h * .34, t = [[0, .42, .62], [.2, .68, .82], [.42, .93, 1]]; return `<rect x="${f(cx - h * .04)}" y="${f(150 - h * .1)}" width="${f(h * .08)}" height="${f(h * .1)}" fill="#5B4030"/>` + t.slice().reverse().map(([a, b, k]) => { const T = y + a * h, B = y + b * h, q = w * k; return `<path d="M${f(cx)} ${f(T)}L${f(cx + q)} ${f(B)}Q${f(cx)} ${f(B + h * .06)} ${f(cx - q)} ${f(B)}Z" fill="${c}"/><path d="M${f(cx)} ${f(T)}l${f(q * .36)} ${f((B - T) * .36)}q${f(-q * .16)} ${f(h * .05)} ${f(-q * .3)} 0q${f(-q * .14)} ${f(h * .06)} ${f(-q * .42)} 0Z" fill="#F2F6FA"/>`; }).join('') + (o ? [[-.13, .36, 0], [.1, .33, 1], [-.02, .5, 2], [.2, .61, 0], [-.19, .62, 1], [.05, .73, 3], [-.24, .85, 2], [.24, .86, 1], [-.08, .87, 0]].map(([p, q, n]) => `<circle cx="${f(cx + p * h)}" cy="${f(y + q * h)}" r="4" fill="${BULB[n]}"/>`).join('') + `<path transform="translate(${cx} ${f(y)}) scale(1.15)" d="M0-9l2.6 5.6 6.1.7-4.5 4.2 1.2 6L0 3.500l-5.400 3 1.200-6-4.500-4.200 6.100-.7z" fill="#FFC94A"/>` : ''); };
+    const BULB = ['#FF5A5F', '#FFC94A', '#5FB8FF', '#FF9BC4'];
+    pic('--firs', 480, 150, [[30, 84], [88, 108], [150, 70], [330, 78], [392, 112], [452, 88]].map(([a, h]) => fir(a, h, '#23503A')).join('') + fir(240, 134, '#2F6E4C', true));
+    let wire = 'M0 1', on = ['', '', '', ''], k = 0;
+    for (x = 0; x < W; x += 100) { wire += `Q${x + 50} 21 ${x + 100} 1`; for (const p of [.14, .38, .62, .86]) { const y = 1 + 40 * p * (1 - p), c = BULB[k % 4]; on[k++ % 4] += `<circle cx="${f(x + 100 * p)}" cy="${f(y + 7)}" r="8" fill="${c}" opacity=".22"/><path d="M${f(x + 100 * p)} ${f(y + 2)}c3.500 2 4.500 5 3 7.500s-4.500 3-6 0 0-5.500 3-7.500z" fill="${c}"/>`; } }
+    $('#lights').innerHTML = `<svg width="${W}" height="30"><path d="${wire}" fill="none" stroke="#7C9486" stroke-width="1.500"/>${on.map((g) => `<g>${g}</g>`).join('')}</svg>`;
+  }
 }
 // Updates: looked for on every start and every return; when a new version takes over, reload once so it shows right away
 if ('serviceWorker' in navigator) {
