@@ -31,7 +31,7 @@ A new app on the same data; the daily task and the rating model are unchanged.
 - **The season so far:** league and team pages show every match of the season as a square; the counts of good, average and weak ones below open a list, the matches not watched yet first.
 - **One colour:** all themes share a calm grey-blue background (light grey in light); the theme's bright colour marks good matches only, average ones are grey, weak ones a fainter grey.
 - **Deeper accents:** strong colours with white numbers in the light version (yellow keeps dark ones), slightly richer ones in the dark version.
-- **More Christmas (24 to 26 December):** real Christmas red for good matches, twinkling fairy lights under the top bar, a white satin ribbon with a bow across the corner of good ratings, icicles on the cards, real snowflakes among the dots, and fir trees with a Merry Christmas at the end of every page.
+- **More Christmas (24 to 26 December):** real Christmas red for good matches, twinkling fairy lights under the top bar, a satin ribbon with a bow across the corner of good ratings (gold, green, blue, pink or purple; every match keeps its colour), icicles on the cards, real snowflakes among the dots, and fir trees with a Merry Christmas at the end of every page.
 - **Backup:** Options can save and load what the phone remembers (teams, saved and watched matches, colours).
 - **Previews** follow the new texts and end with a plan: keep the evening free, wait for the rating, or no need to plan around it.
 - **Font** is part of the app now, no longer loaded from Google. The older badge shapes are gone.
