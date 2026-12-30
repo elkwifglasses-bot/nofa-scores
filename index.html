@@ -208,7 +208,7 @@ body{--paper:var(--bg)}.panel,.teams button{--paper:var(--top)}.card{--paper:var
 .box{display:flow-root;margin-inline:-12px;padding-inline:12px;background:var(--top);--paper:var(--top);--line:color-mix(in srgb,var(--top) 80%,var(--mix))}
 .box .panel{background:none}.box>:first-child:not(.panel){margin-top:16px}.box>:last-child:not(.panel):not(.rd){margin-bottom:18px}.box .empty{background:none;padding:0 8px}.box>.none{padding:0 8px;color:var(--mut)}
 .sec .teams button:not(.add){--paper:var(--card);background:var(--card)}
-.sh{padding:0 8px 10px}.sh h2,h1.big{font:600 28px/32px var(--cd)}.sh p{color:var(--mut);font-size:15px}
+.sh{padding:0 8px 10px}.sh.srl{position:relative}.srt{position:absolute;right:0;bottom:2px;display:flex;align-items:center;gap:6px;min-height:44px;padding:0 8px;font-size:15px;font-weight:600}.sh h2,h1.big{font:600 28px/32px var(--cd)}.sh p{color:var(--mut);font-size:15px}
 .tr{display:block;width:100%;padding:15px 20px;border-top:1px solid var(--line)}.tr:first-child{border-top:0}
 .tr .a{display:flex;align-items:center;gap:10px;margin-bottom:9px}.tr .nm{font:600 22px/25px var(--cd)}
 .tr .cnt{margin-left:auto;white-space:nowrap;color:var(--mut);font-size:15px}.tr .cnt b{color:var(--fg);font-weight:600}
@@ -438,6 +438,7 @@ const LUCIDE = {
   mode: '<path d="M12 2v2"/><path d="M14.837 16.385a6 6 0 1 1-7.223-7.222c.624-.147.97.66.715 1.248a4 4 0 0 0 5.26 5.259c.589-.255 1.396.09 1.248.715"/><path d="M16 12a4 4 0 0 0-4-4"/><path d="m19 5-1.256 1.256"/><path d="M20 12h2"/>',
   bell: '<path d="M10.268 21a2 2 0 0 0 3.464 0"/><path d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326"/>',
   sliders: '<path d="M10 5H3"/><path d="M12 19H3"/><path d="M14 3v4"/><path d="M16 17v4"/><path d="M21 12h-9"/><path d="M21 19h-5"/><path d="M21 5h-7"/><path d="M8 10v4"/><path d="M8 12H3"/>',
+  sort: '<path d="m21 16-4 4-4-4"/><path d="M17 20V4"/><path d="m3 8 4-4 4 4"/><path d="M7 4v16"/>',
   left: '<path d="m15 18-6-6 6-6"/>',
   right: '<path d="m9 18 6-6-6-6"/>',
   bookmark: '<path d="M17 3a2 2 0 0 1 2 2v15a1 1 0 0 1-1.496.868l-4.512-2.578a2 2 0 0 0-1.984 0l-4.512 2.578A1 1 0 0 1 5 20V5a2 2 0 0 1 2-2z"/>',
@@ -569,7 +570,7 @@ function menu(m, x) {
   return `<div class="menu">${(x ? b('unseen', 'Not watched after all') + (x.v != null ? b('rate', 'Change my verdict') : '') : b('seen', 'I’ve watched it')) + b('score', card.score ? 'Hide score' : 'Show score') + b('why', card.why ? 'Hide breakdown' : `Why ${m.rt.toFixed(1)}?`)}</div>`;
 }
 const panel = (inner, h) => `<div class="panel">${h || ''}${inner}</div>`;
-const sec = (t, sub, inner) => `<section class="sec"><div class="sh"><h2>${t}</h2>${sub && inner ? `<p>${sub}</p>` : ''}</div><div class="box">${inner || `<p class="none">${sub}</p>`}</div></section>`;
+const sec = (t, sub, inner, act) => `<section class="sec"><div class="sh${act ? ' srl' : ''}">${act || ''}<h2>${t}</h2>${sub && inner ? `<p>${sub}</p>` : ''}</div><div class="box">${inner || `<p class="none">${sub}</p>`}</div></section>`;
 
 // ---- Watch: this week's best, the first one open; in a quiet week the three that came closest. The list stays put until you come back to the tab ----
 function pickWeek() {
@@ -638,12 +639,16 @@ function season(ms, team) {
   return sec('The season so far', team ? 'Newest last. Tap a number to see the matches' : `${ms.length} matches. Tap a number to see them`, `<div class="all" aria-hidden="true">${all.map((m) => `<i class="${kind(m)}"></i>`).join('')}</div><div class="seg key">${KIND.map(([k, l]) => { const c = ms.filter((m) => kind(m) === k).length; return `<button data-a="grp" data-v="${k}" data-c="${ms[0] ? ms[0].c : ''}" aria-pressed="${page.grp === k}"${c ? '' : ' disabled'}><i class="${k}"></i><span><b>${c}</b> ${l}</span></button>`; }).join('')}</div>`
     + (page.grp && L.length ? `<div class="rd gl">${panel(L.slice(0, n).map((m) => item('g', m, { meta: round(m) + ', ' + short(m.d) })).join('') + (L.length > n ? '<button class="more" data-a="grpmore">Show more</button>' : ''))}</div>` : ''));
 }
+// The last and next 7 days of a league: by rating, or by date (last days newest first, next days soonest first). One choice for both lists
+// and all leagues, remembered on the phone
+const byDay = (dir) => (a, b) => (a.d === b.d ? (kickOf(a) < kickOf(b) ? -dir : kickOf(a) > kickOf(b) ? dir : best(a, b)) : a.d < b.d ? -dir : dir);
+const sorter = (n) => n > 1 ? `<button class="srt" data-a="sort" aria-label="Sorted by ${me.sort === 'date' ? 'date. Sort by rating' : 'rating. Sort by date'}">${icon('sort', 18)}By ${me.sort === 'date' ? 'date' : 'rating'}</button>` : '';
 function leaguePage() {
-  const c = page.c, all = rated.filter((m) => m.c === c), t = today(), now = week7(c), next = open.filter((m) => m.c === c && m.d >= t && m.d <= plus(t, 6)).sort(best), top5 = all.slice().sort(byRt), tm = memo('teams|' + c, () => teamStats(all)), nB = page.best || 5;
+  const c = page.c, all = rated.filter((m) => m.c === c), t = today(), D = me.sort === 'date', now = D ? week7(c).sort(byDay(-1)) : week7(c), next = open.filter((m) => m.c === c && m.d >= t && m.d <= plus(t, 6)).sort(D ? byDay(1) : best), top5 = all.slice().sort(byRt), tm = memo('teams|' + c, () => teamStats(all)), nB = page.best || 5;
   const list = (ctx, ms) => ms.map((m) => item(ctx, m, { meta: when(m) })).join(''), good7 = (ms) => ms.filter(good).length + ' of ' + ms.length + ' good';
   return top(`<span style="display:flex;align-items:center;gap:12px">${FLAG[c]}${C[c]}</span>`) + `<div class="wrap">` + portrait(memo('league|' + c, () => leagueCharacter(c)))
-  + season(all) + sec('Last 7 days', now.length ? good7(now) : 'No matches', now.length ? panel(list('l', now)) : '')
-  + sec('Next 7 days', next.length ? 'Predicted ratings' : 'No matches', next.length ? panel(list('n', next)) : '')
+  + season(all) + sec('Last 7 days', now.length ? good7(now) : 'No matches', now.length ? panel(list('l', now)) : '', sorter(now.length))
+  + sec('Next 7 days', next.length ? 'Predicted ratings' : 'No matches', next.length ? panel(list('n', next)) : '', sorter(next.length))
   + sec('Good matches per round', 'Tap a round to see its matches', chart(all))
   + sec('Best of the season', '', panel(top5.slice(0, nB).map((m, i) => item('b', m, { no: i + 1, meta: round(m) + ', ' + short(m.d) })).join('') + (top5.length > nB ? '<button class="more" data-a="best">Show more</button>' : '')))
   + sec('Teams to watch', 'Sorted by average rating, one square per match', panel(tm.slice(0, page.all ? tm.length : 5).map((r) => `<button class="tr" data-a="team" data-v="${esc(r.n)}" data-c="${r.c}"><span class="a">${badge(r.c, r.n, 28)}<span class="nm">${esc(nm(r.n))}${st(r.n)}</span><span class="cnt">${r.g} of ${r.ms.length} good, avg. <b>${r.avg.toFixed(1)}</b></span></span>${dots(r.ms)}</button>`).join('') + `<button class="more" data-a="teams">${page.all ? 'Show fewer' : 'Show all ' + tm.length + ' teams'}</button>`))
@@ -905,6 +910,7 @@ function restore() {
       if (SCH.some(([k]) => k === m.scheme)) me.scheme = m.scheme;
       if (typeof m.light === 'boolean' || m.light === 'auto') me.light = m.light;
       if (typeof m.taste === 'boolean') me.taste = m.taste;
+      if (m.sort === 'date' || m.sort === 'rating') me.sort = m.sort;
       personal();
       keep(); paint();
       if (page && page.k === 'opts') page.msg = `Backup loaded: ${list(m.fav).length} teams, ${list(m.saved).length} saved and ${n} watched matches.`;
@@ -1031,6 +1037,8 @@ const A = {
   undo: () => { if (undo) undo(); undo = null; },
   tab: (v) => { const n = depth(); if (n && history.state && history.state.deep) { unwinding = true; history.go(-n); } const T = ['watch', 'leagues', 'mine'], dx = page ? -18 : 18 * Math.sign(T.indexOf(v) - T.indexOf(tab)); tab = v; page = null; reset(); if (tasteOld) personal(); if (v === 'watch') pickWeek(); draw(true); enter(dx); },
   league: (v) => go({ k: 'league', c: v }), other: (v) => { page = { k: 'league', c: v, from: page.from, y: page.y, card: page.card }; card = { k: null }; draw(true); enter(0); },
+  // The other order for both lists; the tapped button stays where it is on the screen
+  sort: (v, btn) => { const i = [...document.querySelectorAll('.srt')].indexOf(btn), y = btn.getBoundingClientRect().top; if (stop) stop(); me.sort = me.sort === 'date' ? 'rating' : 'date'; keep(); card = { k: null }; draw(); const S = [...document.querySelectorAll('.srt')]; scrollBy(0, S[i].getBoundingClientRect().top - y); S[i].focus({ preventScroll: true }); S.forEach((b) => reveal([...b.closest('.sec').querySelectorAll('.row')], 6)); },
   open: (v) => swap(v), menu: () => { card.menu = !card.menu; draw(); },
   page: (v) => go({ k: v }), team: (v, el) => go({ k: 'team', n: v, c: el.dataset.c }), tcomp: (v) => { page.c = v; page.grp = page.gids = null; card = { k: null }; draw(); enter(0); },
   back: () => { if (history.state && history.state.deep) history.back(); else goBack(); },
