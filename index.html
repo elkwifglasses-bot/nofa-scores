@@ -140,7 +140,7 @@ body{--paper:var(--bg)}.panel,.teams button{--paper:var(--top)}.card{--paper:var
 .tile{flex:none;width:56px;height:38px;border-radius:10px;display:grid;place-items:center;font:700 24px/1 var(--cd);background:var(--avg);color:var(--avi)}
 .t1{background:var(--acc);color:var(--ink)}.t3,.t4{background:var(--lo);color:var(--tri)}
 .more{width:100%;min-height:46px;color:var(--mut);font-size:15px;font-weight:600;text-align:center}
-.panel .more{border-top:1px solid var(--line)}
+.panel .more{border-top:1px solid var(--line)}.panel .more:first-child{border-top:0}
 .stack .panel+.panel{margin-top:0;border-top:1px solid var(--line)}.stack .panel+.panel:has(.card),.stack .panel:has(.card)+.panel{border-top-color:transparent}
 /* The open match */
 .card{position:relative;margin:14px 12px;border-radius:20px;--c:var(--card);--k:var(--fg);background:var(--c);color:var(--k);overflow:hidden;box-shadow:0 6px 22px var(--sh)}
@@ -578,8 +578,12 @@ function menu(m, x) {
 const panel = (inner, h) => `<div class="panel">${h || ''}${inner}</div>`;
 const sec = (t, sub, inner, act) => `<section class="sec"><div class="sh${act ? ' srl' : ''}">${act || ''}<h2>${t}</h2>${sub && inner ? `<p>${sub}</p>` : ''}</div><div class="box">${inner || `<p class="none">${sub}</p>`}</div></section>`;
 
-// ---- Watch: this week's best, the first one open; in a quiet week the three that came closest. The list stays put until you come back to the tab ----
+// ---- Watch: this week's best five, the first one open; in a quiet week the three that came closest. The list stays put until you come back to the tab ----
+let weekAll = false;
+// The best five and any good match of your teams; the rest on demand (all of it when only one would be left out)
+const weekTop = () => { const L = week.filter((m, i) => i < 5 || isFav(m)); return weekAll || week.length < L.length + 2 ? week : L; };
 function pickWeek() {
+  weekAll = false;
   const last = rated.reduce((x, m) => m.d > x ? m.d : x, ''), t = today(), ref = last > plus(t, -7) ? t : last;
   const all = rated.filter((m) => m.d > plus(ref, -8)), left = all.filter((m) => !seen(m)).sort(byRt);
   // Nothing good left: the three that came closest, and why (over): a quiet week, or all the good ones are watched
@@ -612,7 +616,7 @@ function tenPage() {
 // The bar at the top of the three tabs; it stays where it is when the tab changes
 const bar = () => `<span class="logo" style="--x:0">${LOGO}nofa scores</span><span class="ics"><button class="ic" data-a="page" data-v="log" aria-label="Daily updates${runState() === 'bad' ? ', the last one failed' : ''}">${icon('bell', 23)}${RUNS.length ? `<i class="dot ${runState()}"></i>` : ''}</button><button class="ic" data-a="page" data-v="opts" aria-label="Options">${icon('sliders', 22)}</button></span>`;
 function watch() {
-  return `${tenBox()}<div class="pad" style="padding-top:20px;padding-bottom:10px"><h1 class="big">Worth watching</h1><p class="sub">${over ? (week.length ? over : 'The best matches of the last 7 days') : (me.taste && TASTE ? 'The best of the last 7 days for your taste' : 'The best matches of the last 7 days') + (week.some(isNew) ? `, <b>${week.filter(isNew).length} new today</b>` : '')}</p></div><div class="wrap stack">${week.map((m) => panel(item('w', m, { flag: true, meta: C[m.c] + ', ' + short(m.d) }))).join('') || '<div class="empty"><b>Nothing left to watch</b>You’ve watched every match of the last 7 days.</div>'}</div>${soon().length ? `<div class="wrap">${sec('Coming up', 'The most promising of the next 7 days', panel(soon().map((m) => item('c', m, { flag: true, meta: when(m) })).join('')))}</div>` : ''}${factOfDay() ? `<div class="wrap">${sec('Did you know?', '', `<p class="fact">${esc(factOfDay())}</p>`)}</div>` : ''}`;
+  return `${tenBox()}<div class="pad" style="padding-top:20px;padding-bottom:10px"><h1 class="big">Worth watching</h1><p class="sub">${over ? (week.length ? over : 'The best matches of the last 7 days') : (me.taste && TASTE ? 'The best of the last 7 days for your taste' : 'The best matches of the last 7 days') + (week.some(isNew) ? `, <b>${week.filter(isNew).length} new today</b>` : '')}</p></div><div class="wrap stack">${weekTop().map((m) => panel(item('w', m, { flag: true, meta: C[m.c] + ', ' + short(m.d) }))).join('') + (weekAll || weekTop().length < week.length ? panel(`<button class="more" data-a="week">${weekAll ? 'Show fewer' : 'Show all ' + week.length + ' matches'}</button>`) : '') || '<div class="empty"><b>Nothing left to watch</b>You’ve watched every match of the last 7 days.</div>'}</div>${soon().length ? `<div class="wrap">${sec('Coming up', 'The most promising of the next 7 days', panel(soon().map((m) => item('c', m, { flag: true, meta: when(m) })).join('')))}</div>` : ''}${factOfDay() ? `<div class="wrap">${sec('Did you know?', '', `<p class="fact">${esc(factOfDay())}</p>`)}</div>` : ''}`;
 }
 
 // ---- Leagues: one line per league with a coloured box for each match of the last 7 days, best first ----
@@ -1022,7 +1026,7 @@ function more(sel, fn) {
   fn(); draw();
   const els = [...document.querySelectorAll(sel)];
   if (els.length > n) { reveal(els.slice(n)); return; }
-  const s = els[0].closest('.sec'), T = s.getBoundingClientRect().top + scrollY - 76; scrollTo(0, Math.min(y, Math.max(0, T))); reveal(els);
+  const s = els[0].closest('.sec,.stack'), T = s.getBoundingClientRect().top + scrollY - 76; scrollTo(0, Math.min(y, Math.max(0, T))); reveal(els);
 }
 const reset = () => { card = { k: null }; };
 const go = (p) => { card.menu = false; page = Object.assign(p, { from: page, y: scrollY, card }); card = { k: null }; draw(true); enter(24); try { history.pushState({ deep: 1 }, ''); } catch (e) {} };
@@ -1063,7 +1067,7 @@ const A = {
     page.r = close ? null : +v; card = { k: null }; draw();
     if (close) { const c = $('.chart'); c.after(a); const fade = !calm() && a.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 200, fill: 'forwards' }); move([{ el: a, a: h, b: 0 }], Math.min(y, Math.max(0, document.documentElement.scrollHeight - h - innerHeight)), () => { if (fade) fade.cancel(); a.remove(); }); return; }
     const el = $('.rd:not(.gl)'), H = el.offsetHeight; reveal([...el.querySelectorAll('.lh,.row')], 6); move([{ el, a: h, b: H }], y);
-  }, days: (v) => more(`[data-v^="${v}|"],[data-k^="${v}|"]`, () => { page[v + 'All'] = !page[v + 'All']; }), teams: () => more('.tr', () => { page.all = !page.all; }), seenall: () => more('[data-v^="v|"],[data-k^="v|"]', () => { seenAll = true; }),
+  }, week: () => more('[data-v^="w|"],[data-k^="w|"]', () => { weekAll = !weekAll; }), days: (v) => more(`[data-v^="${v}|"],[data-k^="${v}|"]`, () => { page[v + 'All'] = !page[v + 'All']; }), teams: () => more('.tr', () => { page.all = !page.all; }), seenall: () => more('[data-v^="v|"],[data-k^="v|"]', () => { seenAll = true; }),
   save: (v) => toast(me.saved.includes(v) ? 'Removed from Saved for later' : 'Saved for later', () => { flip(me.saved, v); draw(); }), fav: (v, el) => { flip(me.fav, v); el.lastElementChild.outerHTML = favMark(v); }, scheme: (v) => { if (v === 'xmas') delete me.noXmas; else { me.scheme = v; if (xmasNow()) me.noXmas = new Date().getFullYear(); } keep(); paint(); draw(); melt(); },
   askmode: askMode, mode: (v) => { me.light = v === 'auto' ? v : v === 'light'; if (v === 'light' && theme() === 'xmas') me.noXmas = new Date().getFullYear(); keep(); paint(); draw(); melt(); },
   seen: (v) => toast('Marked as watched', () => grow(() => { me.seen[v] = { at: Date.now() }; keep(); })), unseen: (v) => toast('No longer marked as watched', () => grow(() => { delete me.seen[v]; keep(); card.rate = false; })),

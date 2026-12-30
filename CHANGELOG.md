@@ -38,6 +38,7 @@ A new app on the same data; the daily task and the rating model are unchanged.
 - **Shorter league pages:** "Best of the season" is gone (tap the number of good matches at the top); "Last 7 days" and "Coming up" show five matches, the rest on demand.
 - **New rating model (30 December):** a match can be good for one reason. On top of the points for everything that happens comes a bonus for its biggest strength (chances and shots, goals, twists or drama, up to 2.0) and its second (up to 0.5); shots now count too. A fixed curve then turns the points into a bell curve around 6.1: 29 % of matches reach 7.0 (24 % before), 15 % stay below 4.5 (21 %). The whole season is re-rated; `p` keeps the old rating, so earlier verdicts for My taste still refer to the number shown then.
 - **Predictions and previews know chances:** how many chances both teams' matches usually bring now counts more than their goals, and the preview says so when both are known for it.
+- **Shorter Watch tab:** the best five matches of the last 7 days and any good match of your teams; a button shows the rest.
 - **Backup:** Options can save and load what the phone remembers (teams, saved and watched matches, colours).
 - **Previews** follow the new texts and end with a plan: keep the evening free, wait for the rating, or no need to plan around it.
 - **Font** is part of the app now, no longer loaded from Google. The older badge shapes are gone.
