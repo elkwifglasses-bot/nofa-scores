@@ -41,6 +41,7 @@ A new app on the same data; the daily task and the rating model are unchanged.
 - **Shorter Watch tab:** the best five matches of the last 7 days and any good match of your teams; a button shows the rest.
 - **One meaning for the accent colour:** the average of a team or league is coloured from 7.0, like a match (before: the best third). My teams has an Edit button next to the heading instead of a box.
 - **Less said twice:** team and league cards no longer repeat the best match and team, and Watched no longer has a bar of your verdicts (My taste shows them).
+- **Stakes grow with the season:** points for the top and bottom of the table count half until the middle of the season, then more with every round, up to one and a half times on the last one (at most 0.9 instead of 0.6). Derbies always count 0.4. In the Champions League this runs over the league phase; ratings, predictions and the season so far follow the same rule.
 - **Backup:** Options can save and load what the phone remembers (teams, saved and watched matches, colours).
 - **Previews** follow the new texts and end with a plan: keep the evening free, wait for the rating, or no need to plan around it.
 - **Font** is part of the app now, no longer loaded from Google. The older badge shapes are gone.

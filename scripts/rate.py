@@ -21,6 +21,21 @@ LEAGUE_SIZE = {'cl': 36, 'sl': 12, 'pl': 20, 'll': 20, 'sa': 20, 'bl': 18, 'l1':
 # Stakes zones per league (3 Dec 2026): (team in top/bottom k, both teams in top/bottom kk)
 STAKES_ZONES = {'cl': (8, 8), 'sl': (2, 3), 'bl': (3, 4), 'l1': (3, 4), 'pl': (3, 5), 'll': (3, 5), 'sa': (3, 5)}
 
+# Rounds per season (30 Dec 2026): what the table puts at stake counts half until the middle of the season, then grows steadily to
+# one and a half times on the last round. For the Champions League the league phase counts as the season; its knockouts stay at 1.
+ROUNDS = {'cl': 8, 'sl': 38, 'pl': 38, 'll': 38, 'sa': 38, 'bl': 34, 'l1': 34}
+
+
+def growth(c, r):
+    n = ROUNDS.get(c, 38)
+    if c == 'cl' and (r or 0) > n: return 1.0
+    return 0.5 + max(0.0, min(1.0, 2 * (r or 0) / n - 1))
+
+
+def stakes(derby, one, both, f):
+    """Points for what is at stake: derby 0.4, a team at the top or bottom 0.2, both of them 0.4 (the table times growth f)."""
+    return r1(min((0.4 if derby else 0) + f * ((0.2 if one else 0) + (0.4 if both else 0)), max(0.6, 0.6 * f)))
+
 
 def minute(s):
     """'45+2p' -> (45, 2); '78og' -> (78, 0)."""
@@ -206,18 +221,18 @@ def rate(m):
     # 9 stakes
     size = LEAGUE_SIZE.get(m.get('c'), 20)
     ph, pa = h.get('pos'), a.get('pos')
-    st, sn = 0.0, []
-    if x.get('derby'): st += 0.4; sn.append('derby')
+    one = both = False; sn = []
+    if x.get('derby'): sn.append('derby')
     # top/bottom zones per league (STAKES_ZONES): Super League 2 / 3, Bundesliga and Ligue 1 3 / 4, the 20-team leagues 3 / 5
     k, kk = STAKES_ZONES.get(m.get('c'), (3, 5))
     wh = []
     if ph and pa:
         if any(p <= k or p > size - k for p in (ph, pa)):
-            st += 0.2; sn.append('top/bottom %d' % k); wh.append('team in %s %d' % ('top' if min(ph, pa) <= k else 'bottom', k))
+            one = True; sn.append('top/bottom %d' % k); wh.append('team in %s %d' % ('top' if min(ph, pa) <= k else 'bottom', k))
         if (ph <= kk and pa <= kk) or (ph > size - kk and pa > size - kk):
-            st += 0.4; sn.append('both top/bottom %d' % kk); wh.append('both in %s %d' % ('top' if ph <= kk and pa <= kk else 'bottom', kk))
+            both = True; sn.append('both top/bottom %d' % kk); wh.append('both in %s %d' % ('top' if ph <= kk and pa <= kk else 'bottom', kk))
     if x.get('derby'): wh.insert(0, 'derby')
-    st = min(st, 0.6)
+    st = stakes(x.get('derby'), one, both, growth(m.get('c'), m.get('r')))
     if st:
         add('Stakes (%s)' % ', '.join(sn), st, ' · '.join(wh))
 

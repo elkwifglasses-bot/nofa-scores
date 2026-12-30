@@ -297,14 +297,13 @@ def predictions(M, F):
         gpm = lambda t: (sum(G.get(t, [])) + 3 * lg) / (len(G.get(t, [])) + 3)
         k, kk = rate.STAKES_ZONES.get(c, (3, 5))
         for f in F[c]['matches']:
-            p = (pos(f['h']), pos(f['a'])); st = 0.2 if min(p) <= k or max(p) > n - k else 0
-            if max(p) <= kk or min(p) > n - kk: st += 0.4
-            if frozenset((f['h'], f['a'])) in derby: st += 0.4
-            st = min(st, 0.6); r = f.get('r', F[c].get('r'))
+            p = (pos(f['h']), pos(f['a'])); r = f.get('r', F[c].get('r')); gf = rate.growth(c, r)
+            tb = (0.2 if min(p) <= k or max(p) > n - k else 0) + (0.4 if max(p) <= kk or min(p) > n - kk else 0)
+            st = min((0.4 if frozenset((f['h'], f['a'])) in derby else 0) + gf * tb, max(0.6, 0.6 * gf))
             if c == 'cl' and r in (10, 12, 14, 16):
                 g = next((goals(m['s']) for m in ms if m['r'] == r - 1 and m['h'] == f['a'] and m['a'] == f['h']), None)
                 if g: st += 0.3 if abs(g[0] - g[1]) <= 1 else -0.3 if abs(g[0] - g[1]) >= 3 else 0
-            v = lr + 5 * 1.5 * (chance_team(ms, f['h']) + chance_team(ms, f['a'])) / 2 + 5 * 0.2 * ((gpm(f['h']) + gpm(f['a'])) / 2 - lg) + 5 * 0.9 * (st - 0.15)
+            v = lr + 5 * 1.5 * (chance_team(ms, f['h']) + chance_team(ms, f['a'])) / 2 + 5 * 0.2 * ((gpm(f['h']) + gpm(f['a'])) / 2 - lg) + 5 * 0.75 * (st - (0.03 + 0.14 * gf))
             out[mid(c, f)] = int(max(1, min(9.5, v)) * 10 + 0.5) / 10
     return out
 

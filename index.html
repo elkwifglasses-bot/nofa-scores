@@ -289,7 +289,12 @@ let D = [], FX = {};
 </script>
 <script>
 // Predicted ratings. scripts/daily.py reads DERBIES from here: keep its layout (one league per line, closing line indented)
-const PSTRETCH = 5, PW_GOALS = 0.2, PW_CHANCES = 1.5, PW_STAKES = 0.9, STAKES_AVG = 0.15; // a typical match's stakes (about 0.15–0.17 in every league with the zones below)
+const PSTRETCH = 5, PW_GOALS = 0.2, PW_CHANCES = 1.5, PW_STAKES = 0.75;
+// Rounds per season and how the weight of the table grows, as in scripts/rate.py: half until the middle of the season, then steadily
+// up to one and a half times on the last round (Champions League: the league phase; its knockouts stay at 1)
+const ROUNDS = { cl: 8, sl: 38, pl: 38, ll: 38, sa: 38, bl: 34, l1: 34 };
+const growth = (c, r) => c === 'cl' && r > ROUNDS.cl ? 1 : .5 + Math.max(0, Math.min(1, 2 * (r || 0) / (ROUNDS[c] || 38) - 1));
+const stakesAvg = (f) => .03 + .14 * f; // a typical match's stakes at that time
 // Stakes zones per league, as in scripts/rate.py: (team in top/bottom k, both teams in top/bottom kk)
 const STAKES_ZONES = { cl: [8, 8], sl: [2, 3], bl: [3, 4], l1: [3, 4], pl: [3, 5], ll: [3, 5], sa: [3, 5] };
 const PMAX = 9.5; // highest prediction shown (3 Dec 2026)
@@ -338,19 +343,20 @@ function predictInto(out, c, ms, fxs) {
       let st = 0;
       // Zones per league as in the rating model (STAKES_ZONES): team in top/bottom k, both in top/bottom kk
       const [k, kk] = STAKES_ZONES[c] || [3, 5];
-      if (Math.min(ph, pa) <= k || Math.max(ph, pa) > n - k) { st += 0.2; parts.push((Math.min(ph, pa) <= k ? 'team in top ' : 'team in bottom ') + k); }
-      if ((ph <= kk && pa <= kk) || (ph > n - kk && pa > n - kk)) { st += 0.4; parts.push((ph <= kk ? 'both in top ' : 'both in bottom ') + kk); }
+      const gf = growth(c, f.r); let tb = 0;
+      if (Math.min(ph, pa) <= k || Math.max(ph, pa) > n - k) { tb += 0.2; parts.push((Math.min(ph, pa) <= k ? 'team in top ' : 'team in bottom ') + k); }
+      if ((ph <= kk && pa <= kk) || (ph > n - kk && pa > n - kk)) { tb += 0.4; parts.push((ph <= kk ? 'both in top ' : 'both in bottom ') + kk); }
       if (derby.has([f.h, f.a].sort().join('|'))) { st += 0.4; parts.push('derby'); }
-      st = Math.min(st, 0.6);
+      st = Math.min(st + gf * tb, Math.max(.6, .6 * gf));
       // Champions League second legs (#73): the first leg is known before kickoff, so a tie within one goal adds stakes and a tie
       // decided by three or more takes them away
       if (c === 'cl' && KO[f.r] && KO[f.r][2] === 2) {
         const l1 = ms.find((m) => m.r === f.r - 1 && m.h === f.a && m.a === f.h), g1 = l1 && goalsOf(l1.s);
         if (g1) { const mg = Math.abs(g1[0] - g1[1]); if (mg <= 1) { st += 0.3; parts.push('tie still open'); } else if (mg >= 3) { st -= 0.3; parts.push('tie one-sided'); } }
       }
-      const gH = gpm(f.h), gA = gpm(f.a), gPts = PSTRETCH * PW_GOALS * ((gH + gA) / 2 - lgG), sPts = PSTRETCH * PW_STAKES * (st - STAKES_AVG), cH = cpm(f.h), cA = cpm(f.a), cPts = PSTRETCH * PW_CHANCES * (cH + cA) / 2;
+      const gH = gpm(f.h), gA = gpm(f.a), gPts = PSTRETCH * PW_GOALS * ((gH + gA) / 2 - lgG), sPts = PSTRETCH * PW_STAKES * (st - stakesAvg(gf)), cH = cpm(f.h), cA = cpm(f.a), cPts = PSTRETCH * PW_CHANCES * (cH + cA) / 2;
       const v = Math.round(Math.max(1, Math.min(PMAX, lgR + gPts + sPts + cPts)) * 10) / 10;
-      out.set(f.id, { id: f.id, c, r: f.r, d: f.d, h: f.h, a: f.a, v, hv: Math.floor(v * 2 + 0.5 + 1e-9) / 2, lgR, gH, gA, lgG, ph, pa, parts, gPts, sPts, chances: Math.min(cH, cA) > .06 });
+      out.set(f.id, { id: f.id, c, r: f.r, d: f.d, h: f.h, a: f.a, v, hv: Math.floor(v * 2 + 0.5 + 1e-9) / 2, lgR, gH, gA, lgG, ph, pa, parts, gPts, sPts, chances: Math.min(cH, cA) > .06, gf });
     });
   }
 }
@@ -525,7 +531,7 @@ const reason = (m) => m.sum && adv(m) === adv(m, m.r0) ? m.sum : describe(m); //
 const plan = (m) => { const v = pred(m); return isFav(m) ? 'Your team, so you’ll be watching anyway.' : v >= 7 ? 'Keep the evening free.' : v >= 5.5 ? 'Wait for the rating.' : 'No need to plan around it.'; };
 function ahead(m) {
   const p = PRED.get(m.id); if (!p) return 'Too early to say much about this one.';
-  const d = (p.gH + p.gA) / 2 - p.lgG, s = p.parts.includes('derby') ? ' It’s a derby, so tempers are included.' : p.parts.some((x) => /^both/.test(x)) ? ' There’s a lot at stake for both.' : p.parts.length ? ' There’s something at stake as well.' : '';
+  const d = (p.gH + p.gA) / 2 - p.lgG, s = p.parts.includes('derby') ? ' It’s a derby, so tempers are included.' : p.parts.some((x) => /^both/.test(x)) ? (p.gf < 1 ? ' There’s something at stake for both.' : ' There’s a lot at stake for both.') : p.parts.length ? ' There’s something at stake as well.' : '';
   // Both teams are known for chances: that says most about what to expect
   if (p.chances) return (d > .3 ? 'Both teams’ matches are usually full of chances, and goals tend to follow.' : d < -.3 ? 'Both teams’ matches are usually full of chances, though fewer go in than you’d think.' : 'Both teams’ matches are usually full of chances.') + s;
   return (d > .3 ? 'Their matches usually bring more goals than the league average.' : d < -.3 ? 'Their matches usually bring fewer goals than the league average.' : 'Their matches bring about as many goals as the league average.') + s;
