@@ -269,6 +269,13 @@ def cmd_fixtures(a):
     store_fx(F); print('%d fixtures added or updated.' % n)
 
 
+def chance_pts(m): return sum(float(p[1]) for p in m['w'] if p[0].startswith('Chances'))
+def chance_team(ms, t):
+    """How many more chances than usual in the league a team's matches have, in rating points (cpm in index.html)."""
+    v = [chance_pts(m) for m in ms if t in (m['h'], m['a'])]; lg = sum(map(chance_pts, ms)) / len(ms)
+    return (sum(v) + 3 * lg) / (len(v) + 3) - lg
+
+
 def predictions(M, F):
     """Predicted ratings of the fixtures, the same calculation as predictInto in index.html (derbies are read from there)."""
     html = open(os.path.join(ROOT, '..', 'index.html'), encoding='utf-8').read()
@@ -297,7 +304,7 @@ def predictions(M, F):
             if c == 'cl' and r in (10, 12, 14, 16):
                 g = next((goals(m['s']) for m in ms if m['r'] == r - 1 and m['h'] == f['a'] and m['a'] == f['h']), None)
                 if g: st += 0.3 if abs(g[0] - g[1]) <= 1 else -0.3 if abs(g[0] - g[1]) >= 3 else 0
-            v = lr + 5 * 0.37 * ((gpm(f['h']) + gpm(f['a'])) / 2 - lg) + 5 * 0.9 * (st - 0.15)
+            v = lr + 5 * 1.5 * (chance_team(ms, f['h']) + chance_team(ms, f['a'])) / 2 + 5 * 0.2 * ((gpm(f['h']) + gpm(f['a'])) / 2 - lg) + 5 * 0.9 * (st - 0.15)
             out[mid(c, f)] = int(max(1, min(9.5, v)) * 10 + 0.5) / 10
     return out
 
@@ -328,10 +335,10 @@ def cmd_previews(a):
             'avg_rating': (lambda v: round(sum(v) / len(v), 1) if v else None)([m['rt'] for m in rows if t in (m['h'], m['a'])]),
             'goals_per_match_both_teams': (lambda v: round(sum(v) / len(v), 1) if v else None)([sum(goals(m['s'])) for m in rows if t in (m['h'], m['a'])])}
         met = [m['rt'] for m in rows if {m['h'], m['a']} == {f['h'], f['a']}]
-        v = pred.get(i)
+        v = pred.get(i); full = rows and min(chance_team(rows, f['h']), chance_team(rows, f['a'])) > .06
         out.append({'id': i, 'prediction': v, 'advice': 'his team, he watches it anyway' if fav(f) else 'keep the evening free' if (v or 0) >= 7 else 'wait for the rating' if (v or 0) >= 5.5 else 'no need to plan around it',
                     'day': dt.date.fromisoformat(f['d']).strftime('%A'), 'round': f.get('r'), 'kickoff': f.get('t'), f['h']: info(f['h']), f['a']: info(f['a']),
-                    'earlier_meetings_this_season_ratings': met, 'teams_in_table': len(P[c]),
+                    'earlier_meetings_this_season_ratings': met, 'teams_in_table': len(P[c]), **({'both_known_for': 'matches full of chances - mention it'} if full else {}),
                     'league_avg_rating': round(sum(m['rt'] for m in rows) / len(rows), 1)})
     print('PREVIEWS TO WRITE: %d' % len(out)); [print(json.dumps(o, ensure_ascii=False)) for o in out]
 

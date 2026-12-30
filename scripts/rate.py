@@ -10,6 +10,9 @@ Usage
 Input: match objects as stored in data/matches.json, with "c" and "x" (per-team figures: gm, xg, bc, sot, sh, rc, ps, pm,
 dis, var, pos; x.derby; x.so true for a Champions League match decided on penalties). Optional "rep": "few" when only a match report described the chances (and said few / dull).
 A match with no goal minutes for either team and no chance figures at all is left not rated (rt null, w []).
+How it works: points for goals, late goals, twists, closeness, chances, drama and stakes; a bonus for what the match does best, so it
+can be good for one reason (chances, goals, twists or drama); then a fixed curve that makes the ratings a bell curve.
+
 Bands in the app: 8.5+ must-watch, 7.0-8.4 good, 4.5-6.9 medium, 3.0-4.4 weak, below 3.0 skip.
 """
 import json, math, sys
@@ -44,6 +47,42 @@ def band(v, cuts):
         if v < ub:
             return pts
     return cuts[-1][1]
+
+
+# The fixed curve (30 Dec 2026) that turns a match's points into its rating: set once from the 972 matches played by then, so that
+# ratings follow a bell curve around 6.1 (about 30 % reach 7.0, 15 % stay below 4.5). It never moves with new matches.
+CURVE = [(2, 1.3), (3, 2.7), (4, 4.2), (5, 5.2), (6, 5.9), (7, 6.4), (8, 7.0), (9, 7.5), (10, 8.0), (11, 8.5), (12, 9.0), (13, 9.5), (14.5, 9.9)]
+
+
+def curve(t):
+    t = min(max(t, CURVE[0][0]), CURVE[-1][0])
+    for (a, u), (b, v) in zip(CURVE, CURVE[1:]):
+        if t <= b:
+            return r1(u + (v - u) * (t - a) / (b - a))
+
+
+def strengths(goals, ch, drama, twists, shots):
+    """How much a match stands out (0-1) in each of four ways to be good; ch, drama and twists in rating points."""
+    cl = lambda v: max(0.0, min(1.0, v))
+    c = cl((ch - 0.3) / 0.6)
+    if shots is not None:
+        c = max(c, cl((shots - 27) / 11))
+    return {'chances': c, 'goals': 1.0 if goals >= 6 else 0.5 if goals == 5 else 0.0,
+            'twists': cl(twists - 1), 'drama': cl((drama - 0.4) / 0.6)}
+
+
+def finish(w, goals, shots):
+    """Bonus for the biggest strength (up to 2.0) and the second (up to 0.5), then the curve. w: the points so far; adds its lines."""
+    sm = lambda *k: sum(float(p[1]) for p in w if p[0].split(' (')[0] in k)
+    s = strengths(goals, sm('Chances'), sm('Drama', 'Penalty shootout'), sm('Late goals', 'Equalisers & lead changes', 'Comeback'), shots)
+    for (k, v), top in zip(sorted(s.items(), key=lambda e: -e[1]), (2.0, 0.5)):
+        if r1(top * v) > 0:
+            w.append(['Strength: ' + k, sign(r1(top * v)), 'biggest strength' if top == 2.0 else 'second strength'])
+    t = r1(sum(float(p[1]) for p in w))
+    rt = curve(t)
+    if r1(abs(rt - t)) > 0:
+        w.append(['Bell curve', sign(rt - t), 'total %.1f' % t])
+    return rt, w
 
 
 def chances(x, rep):
@@ -184,17 +223,8 @@ def rate(m):
 
     # (the low-score cap, which cut matches with at most one goal and few chances to 3.5, was removed on 3 Dec 2026;
     #  the dullness penalty below covers those matches)
-    # 10 high-score cap
-    final = T
-    if T > 9.143:
-        final = 8.5 + 1.5 * (1 - math.exp(-(T - 9.143) / 2.143))
-    elif T > 7.0:
-        final = 7.0 + (T - 7.0) * 0.7
-    final = r1(final)
-    if T > 7.0:
-        w.append(['High-score cap', sign(final - r1(T)), 'total %.1f above 7' % T])
-    # 11 dullness (#60): goalless -0.6, few chances (combined xG under 1.0, or the fallbacks below) -0.5, decided early (no late goals, not close, and the eventual winner already led by 2+ at half time) -0.4;
-    # at most -1.2, taken off the final rating (0.7x above 7, where the high-score cap compresses the scale)
+    # 10 dullness (#60): goalless -0.6, few chances (combined xG under 1.0, or the fallbacks below) -0.5, decided early (no late goals, not close, and the eventual winner already led by 2+ at half time) -0.4;
+    # at most -1.2
     dl, dw = 0.0, []
     if nh + na == 0: dl -= 0.6; dw.append('goalless')
     # few chances (#60): xG under 1.0; without xG the first figure both teams have (9 Dec 2026): no big chances, fewer than 3 shots
@@ -212,10 +242,9 @@ def rate(m):
     if late_n == 0 and cl == 0 and ht_decided: dl -= 0.4; dw.append('decided early')
     dl = max(dl, -1.2)
     if dl:
-        nf = r1(final + dl * (0.7 if final > 7 else 1))
-        w.append(['Dull match', sign(nf - final), ' · '.join(dw)])
-        final = nf
-    return final, w
+        w.append(['Dull match', sign(dl), ' · '.join(dw)])
+    # 11 strengths and curve (30 Dec 2026)
+    return finish(w, nh + na, h['sh'] + a['sh'] if have('sh') else None)
 
 
 def main():

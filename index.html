@@ -289,7 +289,7 @@ let D = [], FX = {};
 </script>
 <script>
 // Predicted ratings. scripts/daily.py reads DERBIES from here: keep its layout (one league per line, closing line indented)
-const PSTRETCH = 5, PW_GOALS = 0.37, PW_STAKES = 0.9, STAKES_AVG = 0.15; // a typical match's stakes (about 0.15–0.17 in every league with the zones below)
+const PSTRETCH = 5, PW_GOALS = 0.2, PW_CHANCES = 1.5, PW_STAKES = 0.9, STAKES_AVG = 0.15; // a typical match's stakes (about 0.15–0.17 in every league with the zones below)
 // Stakes zones per league, as in scripts/rate.py: (team in top/bottom k, both teams in top/bottom kk)
 const STAKES_ZONES = { cl: [8, 8], sl: [2, 3], bl: [3, 4], l1: [3, 4], pl: [3, 5], ll: [3, 5], sa: [3, 5] };
 const PMAX = 9.5; // highest prediction shown (3 Dec 2026)
@@ -310,6 +310,7 @@ let PRED = new Map();
 const slug = (s) => String(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
 const fxId = (c, f) => (typeof f.id === 'string' && f.id) || (f.d ? f.d + '_' + c + '_' + slug(f.h) + '-' + slug(f.a) : 'fx:' + c + '|' + f.h + '|' + f.a);
 const goalsOf = (s) => { const g = String(s || '').match(/(\d+)\s*[–-]\s*(\d+)/); return g ? [+g[1], +g[2]] : null; };
+const chancePts = (m) => m.w.reduce((s, p) => s + (/^Chances/.test(p[0]) ? parseFloat(p[1]) || 0 : 0), 0); // what chances and shots gave a match
 const meanOf = (a) => a.reduce((x, v) => x + v, 0) / a.length;
 function buildPred() {
   PRED = new Map();
@@ -321,15 +322,17 @@ function buildPred() {
 function predictInto(out, c, ms, fxs) {
   {
     if (!ms.length || !fxs.length) return;
-    const lgR = meanOf(ms.map((m) => m.rt)), T = {}, G = {}, derby = new Set((DERBIES[c] || []).map((p) => p.slice().sort().join('|')));
+    const lgR = meanOf(ms.map((m) => m.rt)), T = {}, G = {}, CH = {}, derby = new Set((DERBIES[c] || []).map((p) => p.slice().sort().join('|')));
     ms.forEach((m) => {
       if (m.x && m.x.derby) derby.add([m.h, m.a].sort().join('|'));
+      [m.h, m.a].forEach((t) => (CH[t] = CH[t] || []).push(chancePts(m)));
       const g = goalsOf(m.s); if (!g) return;
       [[m.h, g[0], g[1]], [m.a, g[1], g[0]]].forEach(([t, f, a]) => { const r = T[t] = T[t] || [0, 0, 0]; r[0] += f > a ? 3 : f === a ? 1 : 0; r[1] += f - a; r[2] += f; (G[t] = G[t] || []).push(g[0] + g[1]); });
     });
     const all = Object.values(G).flat(), lgG = all.length ? meanOf(all) : 2.7;
     const table = Object.keys(T).sort((a, b) => T[b][0] - T[a][0] || T[b][1] - T[a][1] || T[b][2] - T[a][2] || (a < b ? -1 : 1)), n = table.length;
     const pos = (t) => (table.indexOf(t) + 1) || Math.ceil(n / 2), gpm = (t) => ((G[t] || []).reduce((x, v) => x + v, 0) + 3 * lgG) / ((G[t] || []).length + 3);
+    const lgC = meanOf(Object.values(CH).flat()), cpm = (t) => ((CH[t] || []).reduce((x, v) => x + v, 0) + 3 * lgC) / ((CH[t] || []).length + 3) - lgC;
     fxs.forEach((f) => {
       const ph = pos(f.h), pa = pos(f.a), parts = [];
       let st = 0;
@@ -345,9 +348,9 @@ function predictInto(out, c, ms, fxs) {
         const l1 = ms.find((m) => m.r === f.r - 1 && m.h === f.a && m.a === f.h), g1 = l1 && goalsOf(l1.s);
         if (g1) { const mg = Math.abs(g1[0] - g1[1]); if (mg <= 1) { st += 0.3; parts.push('tie still open'); } else if (mg >= 3) { st -= 0.3; parts.push('tie one-sided'); } }
       }
-      const gH = gpm(f.h), gA = gpm(f.a), gPts = PSTRETCH * PW_GOALS * ((gH + gA) / 2 - lgG), sPts = PSTRETCH * PW_STAKES * (st - STAKES_AVG);
-      const v = Math.round(Math.max(1, Math.min(PMAX, lgR + gPts + sPts)) * 10) / 10;
-      out.set(f.id, { id: f.id, c, r: f.r, d: f.d, h: f.h, a: f.a, v, hv: Math.floor(v * 2 + 0.5 + 1e-9) / 2, lgR, gH, gA, lgG, ph, pa, parts, gPts, sPts });
+      const gH = gpm(f.h), gA = gpm(f.a), gPts = PSTRETCH * PW_GOALS * ((gH + gA) / 2 - lgG), sPts = PSTRETCH * PW_STAKES * (st - STAKES_AVG), cH = cpm(f.h), cA = cpm(f.a), cPts = PSTRETCH * PW_CHANCES * (cH + cA) / 2;
+      const v = Math.round(Math.max(1, Math.min(PMAX, lgR + gPts + sPts + cPts)) * 10) / 10;
+      out.set(f.id, { id: f.id, c, r: f.r, d: f.d, h: f.h, a: f.a, v, hv: Math.floor(v * 2 + 0.5 + 1e-9) / 2, lgR, gH, gA, lgG, ph, pa, parts, gPts, sPts, chances: Math.min(cH, cA) > .06 });
     });
   }
 }
@@ -523,6 +526,8 @@ const plan = (m) => { const v = pred(m); return isFav(m) ? 'Your team, so you’
 function ahead(m) {
   const p = PRED.get(m.id); if (!p) return 'Too early to say much about this one.';
   const d = (p.gH + p.gA) / 2 - p.lgG, s = p.parts.includes('derby') ? ' It’s a derby, so tempers are included.' : p.parts.some((x) => /^both/.test(x)) ? ' There’s a lot at stake for both.' : p.parts.length ? ' There’s something at stake as well.' : '';
+  // Both teams are known for chances: that says most about what to expect
+  if (p.chances) return (d > .3 ? 'Both teams’ matches are usually full of chances, and goals tend to follow.' : d < -.3 ? 'Both teams’ matches are usually full of chances, though fewer go in than you’d think.' : 'Both teams’ matches are usually full of chances.') + s;
   return (d > .3 ? 'Their matches usually bring more goals than the league average.' : d < -.3 ? 'Their matches usually bring fewer goals than the league average.' : 'Their matches bring about as many goals as the league average.') + s;
 }
 const cls = (m) => m.rt == null ? 'up' + (pred(m) >= 7 ? ' t1' : '') : m.rt >= 7 ? 't1' : m.rt >= 4.5 ? 't2' : m.rt >= 3 ? 't3' : 't4';
@@ -668,7 +673,7 @@ const dots = (ms) => `<span class="dots" aria-hidden="true">${ms.slice().sort((a
 // value more or less than the model does. m.r0 is the model's rating, m.rt the one shown
 const openNow = () => ORDER.flatMap((k) => openFixtures(k)).filter((m) => m.d && m.d >= plus(today(), -1));
 const NEED = 20, STEP = .8, MAXT = 1.2; // STEP: how many points "too high" or "too low" stand for; MAXT: the largest adjustment
-const PARTS = [['goals', /^Goals/, 'many goals'], ['chances', /^Chances/, 'many chances'], ['turns', /^(Equalisers|Comeback)/, 'twists and turns'], ['late', /^Late goals/, 'late goals'], ['drama', /^Drama/, 'drama like red cards and penalties'], ['tight', /^(Tight game|Close match|Lopsided|One-sided)/, 'a close scoreline'], ['stakes', /^Stakes/, 'a lot at stake']];
+const PARTS = [['goals', /^(Goals|Strength: goals)/, 'many goals'], ['chances', /^(Chances|Strength: chances)/, 'many chances'], ['turns', /^(Equalisers|Comeback|Strength: twists)/, 'twists and turns'], ['late', /^Late goals/, 'late goals'], ['drama', /^(Drama|Strength: drama)/, 'drama like red cards and penalties'], ['tight', /^(Tight game|Close match|Lopsided|One-sided)/, 'a close scoreline'], ['stakes', /^Stakes/, 'a lot at stake']];
 const partsOf = (m) => PARTS.map(([, re]) => m.w.reduce((s, w) => s + (re.test(w[0]) ? parseFloat(w[1]) || 0 : 0), 0));
 let TASTE = null, tasteOld = false;
 const verdicts = () => D.filter((m) => m.r0 != null && me.seen[m.id] && me.seen[m.id].v != null);
@@ -899,6 +904,7 @@ function backup() {
   a.href = u; a.download = 'nofa-scores-backup-' + today() + '.json'; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 10000);
   page.msg = 'Backup saved to your downloads.'; draw();
 }
+const oldVerdicts = (S, M) => Object.entries(S).forEach(([id, x]) => { if (x && x.v != null && x.s == null && typeof M.get(id) === 'number') x.s = M.get(id); });
 function restore() {
   const f = Object.assign(document.createElement('input'), { type: 'file', accept: '.json,application/json' });
   f.onchange = async () => {
@@ -906,6 +912,7 @@ function restore() {
     if (page && page.k === 'opts') page.msg = 'That isn’t a nofa scores backup.';
     if (m) {
       const list = (x) => (Array.isArray(x) ? x : []).filter((s) => typeof s === 'string'), S = m.seen && typeof m.seen === 'object' ? m.seen : {};
+      if (!m.m2) oldVerdicts(S, new Map(D.map((x) => [x.id, x.p])));
       me.fav = [...new Set(me.fav.concat(list(m.fav)))]; me.saved = [...new Set(me.saved.concat(list(m.saved)))];
       let n = 0; Object.entries(S).forEach(([id, x]) => { if (!x || typeof x !== 'object') return; n++; const o = me.seen[id] || {}, v = o.v ?? ([0, 1, 2].includes(x.v) ? x.v : null); me.seen[id] = Object.assign({ at: o.at || +x.at || Date.now() }, v == null ? {} : { v }, v != null && isFinite(x.s) && x.s != null && o.v == null ? { s: +x.s } : {}); });
       if (SCH.some(([k]) => k === m.scheme)) me.scheme = m.scheme;
@@ -1081,6 +1088,8 @@ function apply(T) {
   FX = {}; Object.values(b || {}).forEach((x) => { if (x && C[x.c] && Array.isArray(x.matches)) FX[x.c] = { ...x, r: num(x.r), matches: x.matches.filter((f) => f && f.h && f.a && (f.d == null || isDay(f.d))).map((f) => ({ ...f, h: String(f.h), a: String(f.a), r: num(f.r) ?? undefined })) }; });
   RUNS = (c && Array.isArray(c.runs) ? c.runs : []).filter((r) => r && r.start).sort((x, y) => x.start < y.start ? 1 : -1);
   D.forEach((m) => { m.r0 = m.rt; });
+  // Verdicts from before the new rating model (30 Dec 2026) were about the rating shown then (m.p)
+  if (!me.m2) { const M = new Map(D.map((m) => [m.id, m.p])); if (M.size) { oldVerdicts(me.seen, M); me.m2 = 1; keep(); } }
   rated = D.filter((m) => m.rt != null); personal();
   byId = new Map(rated.concat(open).map((m) => [m.id, m]));
   lastData = sig; drawnOn = today(); paint();
