@@ -642,7 +642,7 @@ function season(ms, team) {
 // The last and next 7 days of a league: by rating, or by date (last days newest first, next days soonest first). One choice for both lists
 // and all leagues, remembered on the phone
 const byDay = (dir) => (a, b) => (a.d === b.d ? (kickOf(a) < kickOf(b) ? -dir : kickOf(a) > kickOf(b) ? dir : best(a, b)) : a.d < b.d ? -dir : dir);
-const sorter = (n) => n > 1 ? `<button class="srt" data-a="sort" aria-label="Sorted by ${me.sort === 'date' ? 'date. Sort by rating' : 'rating. Sort by date'}">${icon('sort', 18)}By ${me.sort === 'date' ? 'date' : 'rating'}</button>` : '';
+const sorter = (n) => n > 1 ? `<button class="srt" data-a="sort" aria-label="Sorted by ${me.sort === 'date' ? 'date. Sort by rating' : 'rating. Sort by date'}">By ${me.sort === 'date' ? 'date' : 'rating'}${icon('sort', 18)}</button>` : '';
 function leaguePage() {
   const c = page.c, all = rated.filter((m) => m.c === c), t = today(), D = me.sort === 'date', now = D ? week7(c).sort(byDay(-1)) : week7(c), next = open.filter((m) => m.c === c && m.d >= t && m.d <= plus(t, 6)).sort(D ? byDay(1) : best), top5 = all.slice().sort(byRt), tm = memo('teams|' + c, () => teamStats(all)), nB = page.best || 5;
   const list = (ctx, ms) => ms.map((m) => item(ctx, m, { meta: when(m) })).join(''), good7 = (ms) => ms.filter(good).length + ' of ' + ms.length + ' good';
