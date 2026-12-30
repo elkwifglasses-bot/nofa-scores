@@ -438,6 +438,7 @@ const LUCIDE = {
   mode: '<path d="M12 2v2"/><path d="M14.837 16.385a6 6 0 1 1-7.223-7.222c.624-.147.97.66.715 1.248a4 4 0 0 0 5.26 5.259c.589-.255 1.396.09 1.248.715"/><path d="M16 12a4 4 0 0 0-4-4"/><path d="m19 5-1.256 1.256"/><path d="M20 12h2"/>',
   bell: '<path d="M10.268 21a2 2 0 0 0 3.464 0"/><path d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326"/>',
   sliders: '<path d="M10 5H3"/><path d="M12 19H3"/><path d="M14 3v4"/><path d="M16 17v4"/><path d="M21 12h-9"/><path d="M21 19h-5"/><path d="M21 5h-7"/><path d="M8 10v4"/><path d="M8 12H3"/>',
+  search: '<path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/>',
   sort: '<path d="m21 16-4 4-4-4"/><path d="M17 20V4"/><path d="m3 8 4-4 4 4"/><path d="M7 4v16"/>',
   left: '<path d="m15 18-6-6 6-6"/>',
   right: '<path d="m9 18 6-6-6-6"/>',
@@ -557,7 +558,7 @@ function big(k, m) {
   const save = (t) => `<button class="bm" data-a="save" data-v="${id}" aria-pressed="${sv}" aria-label="${sv ? 'Saved' : 'Save for later'}">${mark}${t ? (sv ? 'Saved' : 'Save for later') : ''}</button>`;
   const links = `<div class="lks">All matches:${[m.h, m.a].filter((n) => !page || page.n !== n).map((n) => `<button data-a="team" data-v="${esc(n)}" data-c="${m.c}">${esc(nm(n))}</button>`).join('')}${page && page.k === 'league' ? '' : `<button data-a="league" data-v="${m.c}">${C[m.c]}</button>`}</div>`;
   if (up) return s + save(true) + links + '</div></div>';
-  s += `<div class="act">${u ? `<a class="hl" href="${esc(u)}" target="_blank" rel="noopener" data-a="hl" data-v="${id}">${icon('play', 18)}Highlights</a>` : '<span class="hl no">No highlights</span>'}${save(false)}</div>`;
+  s += `<div class="act">${u ? `<a class="hl" href="${esc(u)}" target="_blank" rel="noopener" data-a="hl" data-v="${id}">${m.v ? icon('play', 18) + 'Highlights' : icon('search', 20) + 'Search YouTube'}</a>` : '<span class="hl no">No highlights</span>'}${save(false)}</div>`;
   if (card.score) s += `<div class="blk"><div class="fs">Final score<b>${esc(m.s)}</b></div></div>`;
   if (x && (x.v == null || card.rate)) s += `<div class="blk"><h3>Was ${m.rt.toFixed(1)} fair?</h3><div class="three vote">${['Too high', 'Fair', 'Too low'].map((l, i) => `<button data-a="vote" data-v="${i}" data-m="${id}" aria-pressed="${x.v === i}">${l}</button>`).join('')}</div></div>`;
   else if (x) s += `<p class="note">Watched. You found the rating ${['too high', 'fair', 'too low'][x.v]}.</p>`;
@@ -644,13 +645,13 @@ function season(ms, team) {
 const byDay = (dir) => (a, b) => (a.d === b.d ? (kickOf(a) < kickOf(b) ? -dir : kickOf(a) > kickOf(b) ? dir : best(a, b)) : a.d < b.d ? -dir : dir);
 const sorter = (n) => n > 1 ? `<button class="srt" data-a="sort" aria-label="Sorted by ${me.sort === 'date' ? 'date. Sort by rating' : 'rating. Sort by date'}">By ${me.sort === 'date' ? 'date' : 'rating'}${icon('sort', 18)}</button>` : '';
 function leaguePage() {
-  const c = page.c, all = rated.filter((m) => m.c === c), t = today(), D = me.sort === 'date', now = D ? week7(c).sort(byDay(-1)) : week7(c), next = open.filter((m) => m.c === c && m.d >= t && m.d <= plus(t, 6)).sort(D ? byDay(1) : best), top5 = all.slice().sort(byRt), tm = memo('teams|' + c, () => teamStats(all)), nB = page.best || 5;
-  const list = (ctx, ms) => ms.map((m) => item(ctx, m, { meta: when(m) })).join(''), good7 = (ms) => ms.filter(good).length + ' of ' + ms.length + ' good';
+  const c = page.c, all = rated.filter((m) => m.c === c), t = today(), D = me.sort === 'date', now = D ? week7(c).sort(byDay(-1)) : week7(c), next = open.filter((m) => m.c === c && m.d >= t && m.d <= plus(t, 6)).sort(D ? byDay(1) : best), tm = memo('teams|' + c, () => teamStats(all)),
+    // Five matches (six if that's all there are), the rest on demand
+    list = (ctx, ms) => { const on = page[ctx + 'All'], cut = ms.length > 6; return ms.slice(0, on || !cut ? ms.length : 5).map((m) => item(ctx, m, { meta: when(m) })).join('') + (cut ? `<button class="more" data-a="days" data-v="${ctx}">${on ? 'Show fewer' : 'Show all ' + ms.length + ' matches'}</button>` : ''); }, good7 = (ms) => ms.filter(good).length + ' of ' + ms.length + ' good';
   return top(`<span style="display:flex;align-items:center;gap:12px">${FLAG[c]}${C[c]}</span>`) + `<div class="wrap">` + portrait(memo('league|' + c, () => leagueCharacter(c)))
   + season(all) + sec('Last 7 days', now.length ? good7(now) : 'No matches', now.length ? panel(list('l', now)) : '', sorter(now.length))
   + sec('Coming up', next.length ? 'Predicted ratings, next 7 days' : 'No matches in the next 7 days', next.length ? panel(list('n', next)) : '', sorter(next.length))
   + sec('Good matches per round', 'Tap a round to see its matches', chart(all))
-  + sec('Best of the season', '', panel(top5.slice(0, nB).map((m, i) => item('b', m, { no: i + 1, meta: round(m) + ', ' + short(m.d) })).join('') + (top5.length > nB ? '<button class="more" data-a="best">Show more</button>' : '')))
   + sec('Teams to watch', 'Sorted by average rating, one square per match', panel(tm.slice(0, page.all ? tm.length : 5).map((r) => `<button class="tr" data-a="team" data-v="${esc(r.n)}" data-c="${r.c}"><span class="a">${badge(r.c, r.n, 28)}<span class="nm">${esc(nm(r.n))}${st(r.n)}</span><span class="cnt">${r.g} of ${r.ms.length} good, avg. <b>${r.avg.toFixed(1)}</b></span></span>${dots(r.ms)}</button>`).join('') + `<button class="more" data-a="teams">${page.all ? 'Show fewer' : 'Show all ' + tm.length + ' teams'}</button>`))
   + compare(c) + '</div>';
 }
@@ -1055,7 +1056,7 @@ const A = {
     page.r = close ? null : +v; card = { k: null }; draw();
     if (close) { const c = $('.chart'); c.after(a); const fade = !calm() && a.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 200, fill: 'forwards' }); move([{ el: a, a: h, b: 0 }], Math.min(y, Math.max(0, document.documentElement.scrollHeight - h - innerHeight)), () => { if (fade) fade.cancel(); a.remove(); }); return; }
     const el = $('.rd:not(.gl)'), H = el.offsetHeight; reveal([...el.querySelectorAll('.lh,.row')], 6); move([{ el, a: h, b: H }], y);
-  }, best: () => more('[data-v^="b|"],[data-k^="b|"]', () => { page.best = (page.best || 5) + 10; }), teams: () => more('.tr', () => { page.all = !page.all; }), seenall: () => more('[data-v^="v|"],[data-k^="v|"]', () => { seenAll = true; }),
+  }, days: (v) => more(`[data-v^="${v}|"],[data-k^="${v}|"]`, () => { page[v + 'All'] = !page[v + 'All']; }), teams: () => more('.tr', () => { page.all = !page.all; }), seenall: () => more('[data-v^="v|"],[data-k^="v|"]', () => { seenAll = true; }),
   save: (v) => toast(me.saved.includes(v) ? 'Removed from Saved for later' : 'Saved for later', () => { flip(me.saved, v); draw(); }), fav: (v, el) => { flip(me.fav, v); el.lastElementChild.outerHTML = favMark(v); }, scheme: (v) => { if (v === 'xmas') delete me.noXmas; else { me.scheme = v; if (xmasNow()) me.noXmas = new Date().getFullYear(); } keep(); paint(); draw(); melt(); },
   askmode: askMode, mode: (v) => { me.light = v === 'auto' ? v : v === 'light'; if (v === 'light' && theme() === 'xmas') me.noXmas = new Date().getFullYear(); keep(); paint(); draw(); melt(); },
   seen: (v) => toast('Marked as watched', () => grow(() => { me.seen[v] = { at: Date.now() }; keep(); })), unseen: (v) => toast('No longer marked as watched', () => grow(() => { delete me.seen[v]; keep(); card.rate = false; })),

@@ -228,7 +228,8 @@ def cmd_links(a):
         if m.get('v') or not (m['id'] in added or m['d'] == day(-2)): continue
         p = [((m.get('x') or {}).get(k) or {}).get('pos') for k in 'ha']
         big = m['c'] in DAZN and ({m['h'], m['a']} & DAZN[m['c']] or all(v and v <= 6 for v in p)) and (m['rt'] or 0) >= 4.5
-        if m['c'] in ('sl', 'cl') or big: out.append(m)
+        # Every good match too, except in the Premier League: no channel that plays in Switzerland has titles without the score
+        if m['c'] in ('sl', 'cl') or big or (m['c'] in DAZN and (m['rt'] or 0) >= 7): out.append(m)
     print('SEARCH (one each): %d' % len(out)); [print('  %s  round %s' % (m['id'], m['r'])) for m in out]
     bl = [m for m in D['matches'] if m['c'] == 'bl']; r = max(m['r'] for m in bl); bl = [m for m in bl if m['r'] == r]
     open_bl = [f for f in load('fixtures').get('bl', {}).get('matches', []) if f.get('r') == r and f['d'] <= day()]

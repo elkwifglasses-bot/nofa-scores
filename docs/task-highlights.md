@@ -2,7 +2,7 @@
 
 `daily.py links` lists what to look up; look up nothing else. Store with `daily.py links links.json` (`{"<match id>": "<11-character YouTube id>"}`).
 
-**Rules.** Home team, away team, competition, season and round (or a publication date within 3 days after the match) must all fit: old meetings of the same teams come up in every search. Never guess an id. Only the channels named here; no live streams, previews, simulations, interviews, shorts or whole-round compilations. A match without a video keeps its search link. Never copy anything about a video's content, title headline, preview image or description into notes or messages. Videos being unavailable where the task runs is expected and no reason to leave one out. Never get around a block, don't sign in, don't fetch YouTube's feeds.
+**Rules.** Home team, away team, competition, season and round (or a publication date within 3 days after the match) must all fit: old meetings of the same teams come up in every search. Never guess an id. Only the channels named here; no live streams, previews, simulations, interviews, shorts or whole-round compilations. **The title must be neutral:** never store a video whose title gives away the score, the winner, a scorer or what happened ("Comeback …", "… 2-1 …"); Lukas sees the title when the video opens. A match without a suitable video keeps its search link. Never copy anything about a video's content, title headline, preview image or description into notes or messages. Videos being unavailable where the task runs is expected and no reason to leave one out. Never get around a block, don't sign in, don't fetch YouTube's feeds.
 
 ## SEARCH list: one WebSearch (mode "extended") per match, all in parallel
 
