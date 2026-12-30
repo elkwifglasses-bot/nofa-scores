@@ -715,7 +715,7 @@ function mine() {
   const W = Object.entries(me.seen).map(([id, x]) => [byId.get(id), x]).filter((x) => x[0]).sort((a, b) => b[1].at - a[1].at), v = [0, 0, 0];
   W.forEach(([, x]) => { if (x.v != null) v[x.v]++; });
   const n = v[0] + v[1] + v[2], lab = ['too high', 'fair', 'too low'], col = ['var(--weak)', 'var(--good)', 'var(--fg)'];
-  return '<div class="wrap" style="margin-top:-10px">' + sec('My teams', '', `<div class="teams">${me.fav.map((t) => `<button data-a="team" data-v="${esc(t)}">${badge('', t, 38)}<span>${esc(nm(t))}</span></button>`).join('')}<button class="add" data-a="page" data-v="add">Add or remove</button></div>`)
+  return '<div class="wrap" style="margin-top:-10px">' + sec('My teams', '', `<div class="teams">${me.fav.map((t) => `<button data-a="team" data-v="${esc(t)}">${badge('', t, 38)}<span>${esc(nm(t))}</span></button>`).join('')}${me.fav.length ? '' : '<button class="add" data-a="page" data-v="add">Add a team</button>'}</div>`, me.fav.length ? '<button class="srt" data-a="page" data-v="add" aria-label="Edit my teams">Edit</button>' : '')
   + sec('Saved for later', '', sv.length ? panel(sv.map((m) => item('s', m, { flag: true, meta: dayName(m.d) })).join('')) : '<div class="empty"><b>Nothing saved yet</b>Open a match and tap the bookmark.</div>')
   + tasteSec() + sec('Watched', W.length ? `${W.length} ${W.length === 1 ? 'match' : 'matches'}` : '', !W.length ? '<div class="empty"><b>No matches yet</b>Mark a match as watched from the three dots on its card, then say whether the rating was fair.</div>' : (n ? `<div style="padding:0 8px 18px"><p style="font-size:17px">You agreed with the rating ${v[1]} ${v[1] === 1 ? 'time' : 'times'} out of ${n}.</p><div class="split">${v.map((x, i) => x ? `<i style="flex:${x};background:${col[i]}"></i>` : '').join('')}</div><div class="split3">${v.map((x, i) => `<span>${x} ${lab[i]}</span>`).join('')}</div></div>` : '') + panel(W.slice(0, seenAll ? 9999 : 5).map(([m, x]) => item('v', m, { flag: true, meta: short(m.d) + (x.v != null ? ' · ' + lab[x.v] : '') })).join('').replace(/ · Watched/g, '') + (W.length > 5 && !seenAll ? '<button class="more" data-a="seenall">Show all</button>' : ''))) + '</div>';
 }
@@ -810,7 +810,7 @@ function character(n) {
     run: ['On a run', `${t.run} good matches in a row, and counting.`, ['They’ve been good to watch all season, so don’t miss the next one.', 'Catch up on the last ones and keep an eye on the next.', 'Quite a change after a dull start, so keep an eye on the next one.']],
     all: ['The all-rounder', 'Nothing really stands out: not the goals, not the drama, not the venue.', ['They’re simply good at a bit of everything.', 'Some fine evenings, some forgettable ones, so let the rating decide.', 'Let the rating decide, and don’t expect too much.']] };
   const [name, what, so] = W[t.run >= 3 ? 'run' : t.k === 'all' ? 'all' : t.k + (S.Z[t.k](t) > 0 ? '+' : '-')], b = bestOf(t.ms);
-  return { name, lv, who: nm(n), sign: badge(t.c, n, 44), over: `${FLAG[t.c]}<span>${C[t.c]}, ${nth(rk)} of ${S.L.length} teams</span>`, avg: t.avg, text: what + ' ' + (so[lv] || so[0]), info: `Best league match so far: ${vs(b)} on ${short(b.d)}, rated ${one1(b.rt)}.` };
+  return { name, who: nm(n), sign: badge(t.c, n, 44), over: `${FLAG[t.c]}<span>${C[t.c]}, ${nth(rk)} of ${S.L.length} teams</span>`, avg: t.avg, text: what + ' ' + (so[lv] || so[0]), info: `Best league match so far: ${vs(b)} on ${short(b.d)}, rated ${one1(b.rt)}.` };
 }
 function leagueCharacter(c) {
   const S = stats();
@@ -843,10 +843,11 @@ function leagueCharacter(c) {
   const [name, what, so] = W[x.main.k + (x.main.z > 0 ? '+' : '-')], info = [], b = bestOf(x.ms), tm = teamStats(x.ms)[0];
   if (tm) info.push(`Most entertaining team: ${nm(tm.n)}, with an average rating of ${one1(tm.s / tm.ms.length)}.`);
   info.push(`Best match so far: ${vs(b)} on ${short(b.d)}, rated ${one1(b.rt)}.`);
-  return { name, lv, who: C[c], sign: FLAG[c], over: `<span>${pct(x.good)} good matches, ${nth(rk)} of ${X.length} competitions</span>`, avg: avg(x.ms.map((m) => m.rt)), text: what + ' ' + (so[lv] || so[0]), info: info.join(' ') };
+  return { name, who: C[c], sign: FLAG[c], over: `<span>${pct(x.good)} good matches, ${nth(rk)} of ${X.length} competitions</span>`, avg: avg(x.ms.map((m) => m.rt)), text: what + ' ' + (so[lv] || so[0]), info: info.join(' ') };
 }
 // The rating is coloured like on a match card: bright for the more entertaining third (of leagues: the first two), grey in the middle, weak for the rest
-const portrait = (x) => x ? `<div class="char ${['t1', '', 't3'][x.lv]} ${wrap(x.who)}"><div class="mt">${x.over}</div><div class="big2"><span class="t ${/\S{8}/.test(x.who) || x.who.length > 12 ? 'long' : ''}">${x.sign}<span>${esc(x.who)}</span></span><span class="r"><small>avg.</small><b>${x.avg.toFixed(1)}</b></span></div><h2>${esc(x.name)}</h2><p>${esc(x.text)}</p><p class="info">${esc(x.info)}</p></div>` : '';
+// The box of an average follows the same rule as a match: the accent colour from 7.0, light below 4.5
+const portrait = (x) => x ? `<div class="char ${pt(+x.avg.toFixed(1))} ${wrap(x.who)}"><div class="mt">${x.over}</div><div class="big2"><span class="t ${/\S{8}/.test(x.who) || x.who.length > 12 ? 'long' : ''}">${x.sign}<span>${esc(x.who)}</span></span><span class="r"><small>avg.</small><b>${x.avg.toFixed(1)}</b></span></div><h2>${esc(x.name)}</h2><p>${esc(x.text)}</p><p class="info">${esc(x.info)}</p></div>` : '';
 // The header of such a page shows the name only once the card's own has scrolled away
 const title = () => { const c = $('.char .big2'), h = $('.pg h1'); if (h) h.classList.toggle('off', !!c && c.getBoundingClientRect().bottom > $('.pg').getBoundingClientRect().bottom); };
 addEventListener('scroll', title, { passive: true });
