@@ -202,7 +202,7 @@ body{--paper:var(--bg)}.panel,.teams button{--paper:var(--top)}.card{--paper:var
 .char .mt{display:flex;align-items:center;gap:8px;min-height:24px;font-size:15px;font-weight:600}.char .big2{display:flex;justify-content:space-between;align-items:flex-end;gap:10px;margin:16px 0 14px}
 .char .t{display:flex;flex-direction:column;align-items:flex-start;gap:8px;font:700 46px/44px var(--cd)}.char .t.long{font-size:min(40px,10.2vw);line-height:1}.char .t>:first-child{width:56px;height:56px;margin:0 0 0 -3px}
 .char .r{flex:none}
-.char .r small{display:block;margin-bottom:4px;font:600 17px/20px Asap,sans-serif;text-align:center}.char h2{font:600 28px/32px var(--cd)}.char p{margin-top:4px;font-size:17px;line-height:24px;font-weight:500}.char .info{margin-top:12px;padding-top:12px;border-top:1px solid color-mix(in srgb,var(--k) 25%,transparent);font-size:15px;line-height:21px}
+.char .r small{display:block;margin-bottom:4px;font:600 17px/20px Asap,sans-serif;text-align:center}.char h2{font:600 28px/32px var(--cd)}.char p,.taste p{text-wrap:pretty}.char p{margin-top:4px;font-size:17px;line-height:24px;font-weight:500}
 .pg h1{transition:opacity .2s}.pg h1.off{opacity:0}
 .char+.two{margin-top:18px!important}
 .box{display:flow-root;margin-inline:-12px;padding-inline:12px;background:var(--top);--paper:var(--top);--line:color-mix(in srgb,var(--top) 80%,var(--mix))}
@@ -226,7 +226,7 @@ body{--paper:var(--bg)}.panel,.teams button{--paper:var(--top)}.card{--paper:var
 .teams button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:104px;border-radius:14px;background:var(--top);font:600 22px/24px var(--cd);text-align:center;padding:6px}
 .teams .add{background:none;border:1px dashed var(--mut);font:600 16px Asap,sans-serif;color:var(--mut)}
 .split{display:flex;gap:3px;height:28px;margin:14px 0 6px}.split i{border-radius:4px}
-.split3{display:flex;justify-content:space-between;color:var(--mut);font-size:15px}
+
 .pg{display:flex;align-items:center;gap:4px;padding:10px 12px 8px 6px;position:sticky;top:env(safe-area-inset-top,0px);z-index:3;background:var(--bg);border-bottom:1px solid var(--line)}.pg h1{font:600 30px/34px var(--cd)}
 .srch{width:100%;height:50px;border-radius:12px;border:1px solid var(--line2);background:var(--top);padding:0 16px;margin-bottom:12px}
 /* Colours in Options: a circle each, the chosen one with a ring and a tick */
@@ -706,18 +706,16 @@ function tasteText() {
 }
 function tasteSec() {
   const n = verdicts().length;
-  if (n < NEED || !TASTE && !(TASTE = learn())) return sec('My taste', '', `<div class="taste"><p>Say whether a rating was fair after you’ve watched a match. After ${NEED} verdicts, the app knows your taste and can adjust the ratings to it.</p><div class="split"><i style="flex:${n};background:var(--good)"></i><i style="flex:${NEED - n};background:var(--avg)"></i></div><p class="sub">${n} of ${NEED} verdicts</p></div>`);
+  if (n < NEED || !TASTE && !(TASTE = learn())) return sec('My taste', '', `<div class="taste"><p>Say whether a rating was fair after you’ve watched a match. After ${NEED} verdicts, the app knows your taste and can adjust the ratings.</p><div class="split">${n ? `<i style="flex:${n};background:var(--good)"></i>` : ''}<i style="flex:${NEED - n};background:var(--avg)"></i></div><p class="sub">${n} of ${NEED} verdicts</p></div>`);
   return sec('My taste', `Based on ${n} verdicts`, `<div class="taste"><p>${tasteText()}</p></div>` + panel(`<button class="row" role="switch" data-a="taste" aria-checked="${!!me.taste}"><span class="x" style="font-weight:600">Adjust ratings to my taste<small>By ${MAXT.toFixed(1)} points at most</small></span><span class="sw" aria-hidden="true"></span></button>`));
 }
 // ---- Mine ----
 function mine() {
   const held = (m, ctx) => card.k === ctx + '|' + m.id, sv = me.saved.map((id) => byId.get(id)).filter((m) => m && (!seen(m) || held(m, 's')));
-  const W = Object.entries(me.seen).map(([id, x]) => [byId.get(id), x]).filter((x) => x[0]).sort((a, b) => b[1].at - a[1].at), v = [0, 0, 0];
-  W.forEach(([, x]) => { if (x.v != null) v[x.v]++; });
-  const n = v[0] + v[1] + v[2], lab = ['too high', 'fair', 'too low'], col = ['var(--weak)', 'var(--good)', 'var(--fg)'];
+  const W = Object.entries(me.seen).map(([id, x]) => [byId.get(id), x]).filter((x) => x[0]).sort((a, b) => b[1].at - a[1].at), lab = ['too high', 'fair', 'too low'];
   return '<div class="wrap" style="margin-top:-10px">' + sec('My teams', '', `<div class="teams">${me.fav.map((t) => `<button data-a="team" data-v="${esc(t)}">${badge('', t, 38)}<span>${esc(nm(t))}</span></button>`).join('')}${me.fav.length ? '' : '<button class="add" data-a="page" data-v="add">Add a team</button>'}</div>`, me.fav.length ? '<button class="srt" data-a="page" data-v="add" aria-label="Edit my teams">Edit</button>' : '')
   + sec('Saved for later', '', sv.length ? panel(sv.map((m) => item('s', m, { flag: true, meta: dayName(m.d) })).join('')) : '<div class="empty"><b>Nothing saved yet</b>Open a match and tap the bookmark.</div>')
-  + tasteSec() + sec('Watched', W.length ? `${W.length} ${W.length === 1 ? 'match' : 'matches'}` : '', !W.length ? '<div class="empty"><b>No matches yet</b>Mark a match as watched from the three dots on its card, then say whether the rating was fair.</div>' : (n ? `<div style="padding:0 8px 18px"><p style="font-size:17px">You agreed with the rating ${v[1]} ${v[1] === 1 ? 'time' : 'times'} out of ${n}.</p><div class="split">${v.map((x, i) => x ? `<i style="flex:${x};background:${col[i]}"></i>` : '').join('')}</div><div class="split3">${v.map((x, i) => `<span>${x} ${lab[i]}</span>`).join('')}</div></div>` : '') + panel(W.slice(0, seenAll ? 9999 : 5).map(([m, x]) => item('v', m, { flag: true, meta: short(m.d) + (x.v != null ? ' · ' + lab[x.v] : '') })).join('').replace(/ · Watched/g, '') + (W.length > 5 && !seenAll ? '<button class="more" data-a="seenall">Show all</button>' : ''))) + '</div>';
+  + tasteSec() + sec('Watched', W.length ? `${W.length} ${W.length === 1 ? 'match' : 'matches'}` : '', !W.length ? '<div class="empty"><b>No matches yet</b>Mark a match as watched from the three dots on its card, then say whether the rating was fair.</div>' : panel(W.slice(0, seenAll ? 9999 : 5).map(([m, x]) => item('v', m, { flag: true, meta: short(m.d) + (x.v != null ? ' · ' + lab[x.v] : '') })).join('').replace(/ · Watched/g, '') + (W.length > 5 && !seenAll ? '<button class="more" data-a="seenall">Show all</button>' : ''))) + '</div>';
 }
 
 // ---- Pages behind a tap: a team, adding teams, options ----
@@ -783,7 +781,6 @@ function stats() {
 }
 // ---- Portraits: a nickname and a short description for each team and each league, from what sets them apart ----
 const nth = (n) => n + (n % 100 > 10 && n % 100 < 14 ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10] || 'th'), one1 = (v) => Math.abs(v).toFixed(1), pct = (v) => Math.round(100 * v) + '%';
-const bestOf = (ms) => ms.slice().sort(byRt)[0], vs = (m) => `${nm(m.h)} – ${nm(m.a)}`;
 function character(n) {
   const S = stats(), t = S.T.get(n); if (!t) return null;
   // One idea per team: what sets them apart, then what that means at their level (among the better, the average or the weaker teams)
@@ -809,8 +806,8 @@ function character(n) {
     'big-': ['Friends of the small stage', `Against Europe’s big names their matches rate ${one1(t.big)} points lower than against the others.`, ['They’re at their best when nobody is talking about the match.', 'So ignore the famous fixtures and pick the ordinary ones.', 'So a famous opponent is no reason to tune in.']],
     run: ['On a run', `${t.run} good matches in a row, and counting.`, ['They’ve been good to watch all season, so don’t miss the next one.', 'Catch up on the last ones and keep an eye on the next.', 'Quite a change after a dull start, so keep an eye on the next one.']],
     all: ['The all-rounder', 'Nothing really stands out: not the goals, not the drama, not the venue.', ['They’re simply good at a bit of everything.', 'Some fine evenings, some forgettable ones, so let the rating decide.', 'Let the rating decide, and don’t expect too much.']] };
-  const [name, what, so] = W[t.run >= 3 ? 'run' : t.k === 'all' ? 'all' : t.k + (S.Z[t.k](t) > 0 ? '+' : '-')], b = bestOf(t.ms);
-  return { name, who: nm(n), sign: badge(t.c, n, 44), over: `${FLAG[t.c]}<span>${C[t.c]}, ${nth(rk)} of ${S.L.length} teams</span>`, avg: t.avg, text: what + ' ' + (so[lv] || so[0]), info: `Best league match so far: ${vs(b)} on ${short(b.d)}, rated ${one1(b.rt)}.` };
+  const [name, what, so] = W[t.run >= 3 ? 'run' : t.k === 'all' ? 'all' : t.k + (S.Z[t.k](t) > 0 ? '+' : '-')];
+  return { name, who: nm(n), sign: badge(t.c, n, 44), over: `${FLAG[t.c]}<span>${C[t.c]}, ${nth(rk)} of ${S.L.length} teams</span>`, avg: t.avg, text: what + ' ' + (so[lv] || so[0]) };
 }
 function leagueCharacter(c) {
   const S = stats();
@@ -840,14 +837,12 @@ function leagueCharacter(c) {
     'turns-': ['The one-way street', `Only ${pct(x.turns)} of the matches change direction along the way.`, ['It’s good to watch anyway, just don’t wait for a twist.', 'Good for the nerves, less so for the suspense.', 'If you’re hoping for a twist, look elsewhere.']],
     'swing+': ['The rollercoaster', 'From brilliant to dreadful within one round: no other ratings are as far apart.', ['There are plenty of brilliant ones, so just check the rating before you pick.', 'Never pick a match blind here, always check the rating first.', 'Never pick a match blind here, always check the rating first.']],
     'swing-': ['The steady hand', 'Few disasters, few miracles: the ratings stay closer together than anywhere else.', ['They’ve settled at a good level, so you rarely go wrong.', 'Reliable company, rarely an evening to remember.', 'The big evenings are rare, so don’t miss them when they come.']] };
-  const [name, what, so] = W[x.main.k + (x.main.z > 0 ? '+' : '-')], info = [], b = bestOf(x.ms), tm = teamStats(x.ms)[0];
-  if (tm) info.push(`Most entertaining team: ${nm(tm.n)}, with an average rating of ${one1(tm.s / tm.ms.length)}.`);
-  info.push(`Best match so far: ${vs(b)} on ${short(b.d)}, rated ${one1(b.rt)}.`);
-  return { name, who: C[c], sign: FLAG[c], over: `<span>${pct(x.good)} good matches, ${nth(rk)} of ${X.length} competitions</span>`, avg: avg(x.ms.map((m) => m.rt)), text: what + ' ' + (so[lv] || so[0]), info: info.join(' ') };
+  const [name, what, so] = W[x.main.k + (x.main.z > 0 ? '+' : '-')];
+  return { name, who: C[c], sign: FLAG[c], over: `<span>${pct(x.good)} good matches, ${nth(rk)} of ${X.length} competitions</span>`, avg: avg(x.ms.map((m) => m.rt)), text: what + ' ' + (so[lv] || so[0]) };
 }
 // The rating is coloured like on a match card: bright for the more entertaining third (of leagues: the first two), grey in the middle, weak for the rest
 // The box of an average follows the same rule as a match: the accent colour from 7.0, light below 4.5
-const portrait = (x) => x ? `<div class="char ${pt(+x.avg.toFixed(1))} ${wrap(x.who)}"><div class="mt">${x.over}</div><div class="big2"><span class="t ${/\S{8}/.test(x.who) || x.who.length > 12 ? 'long' : ''}">${x.sign}<span>${esc(x.who)}</span></span><span class="r"><small>avg.</small><b>${x.avg.toFixed(1)}</b></span></div><h2>${esc(x.name)}</h2><p>${esc(x.text)}</p><p class="info">${esc(x.info)}</p></div>` : '';
+const portrait = (x) => x ? `<div class="char ${pt(+x.avg.toFixed(1))} ${wrap(x.who)}"><div class="mt">${x.over}</div><div class="big2"><span class="t ${/\S{8}/.test(x.who) || x.who.length > 12 ? 'long' : ''}">${x.sign}<span>${esc(x.who)}</span></span><span class="r"><small>avg.</small><b>${x.avg.toFixed(1)}</b></span></div><h2>${esc(x.name)}</h2><p>${esc(x.text)}</p></div>` : '';
 // The header of such a page shows the name only once the card's own has scrolled away
 const title = () => { const c = $('.char .big2'), h = $('.pg h1'); if (h) h.classList.toggle('off', !!c && c.getBoundingClientRect().bottom > $('.pg').getBoundingClientRect().bottom); };
 addEventListener('scroll', title, { passive: true });

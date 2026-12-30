@@ -40,6 +40,7 @@ A new app on the same data; the daily task and the rating model are unchanged.
 - **Predictions and previews know chances:** how many chances both teams' matches usually bring now counts more than their goals, and the preview says so when both are known for it.
 - **Shorter Watch tab:** the best five matches of the last 7 days and any good match of your teams; a button shows the rest.
 - **One meaning for the accent colour:** the average of a team or league is coloured from 7.0, like a match (before: the best third). My teams has an Edit button next to the heading instead of a box.
+- **Less said twice:** team and league cards no longer repeat the best match and team, and Watched no longer has a bar of your verdicts (My taste shows them).
 - **Backup:** Options can save and load what the phone remembers (teams, saved and watched matches, colours).
 - **Previews** follow the new texts and end with a plan: keep the evening free, wait for the rating, or no need to plan around it.
 - **Font** is part of the app now, no longer loaded from Google. The older badge shapes are gone.
