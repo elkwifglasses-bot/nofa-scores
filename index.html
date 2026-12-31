@@ -70,6 +70,7 @@ nav [aria-current]{color:var(--ui)}
 .sub{color:var(--mut);font-size:15px}
 .two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.days{display:grid;grid-template-columns:repeat(7,1fr);padding:10px 8px 8px}.days button{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:6px;min-height:48px;padding:7px 0 5px;border-radius:10px}.days span{display:flex;flex-wrap:wrap-reverse;justify-content:center;gap:3px;width:42px}.days i{width:12px;height:12px;border-radius:3.500px;background:var(--avg)}.days .g{background:var(--good)}.sec .days .g{background:color-mix(in srgb,var(--good) 55%,var(--top))}.days .o{height:3px;border-radius:2px;background:var(--lo)}.days small{font-size:14px;line-height:18px;color:var(--mut)}.days [aria-pressed=true]{background:var(--card)}.days [aria-pressed=true] small{color:var(--fg);font-weight:600}.days+.row,.days+.card{border-top:1px solid var(--line)}
 .seg button{height:44px;border-radius:10px;border:1px solid var(--line2);font-weight:600;text-align:center}
 .seg [aria-pressed=true]{background:var(--fg);color:var(--bg);border-color:var(--fg)}
 .ic{width:44px;height:44px;display:grid;place-items:center;color:var(--mut);position:relative}
@@ -586,12 +587,20 @@ const sec = (t, sub, inner, act) => `<section class="sec"><div class="sh${act ? 
 // ---- Watch: this week's best five, the first one open; in a quiet week the three that came closest. The list stays put until you come back to the tab ----
 // Watched matches keep their place, dimmed. Shown at first (weekTop): by rating down to the fifth match you haven't watched, and any
 // good match of your teams; the rest on demand (all of it when only one would be left out)
-let weekAll = false, weekCut = [];
-const weekTop = () => weekAll || week.length < weekCut.length + 2 ? week : weekCut;
+let weekAll = false, weekCut = [], weekEnd = '';
+// The rows of days above the two lists: a square for every good match, a grey one for a day with none, a dash for a day without matches.
+// A tap on a day (pick) shows its good matches, or the three that come closest; a second tap goes back
+const pick = { w: null, c: null };
+const isGood = (m) => (m.rt == null ? pred(m) : m.rt) >= GOOD;
+const ofDay = (ms, d) => { const L = ms.filter((m) => m.d === d), G = L.filter(isGood); return G.length ? G : L.slice(0, 3); };
+const strip = (k, ms, from) => `<div class="days">${Array.from({ length: 7 }, (_, i) => plus(from, i)).map((d) => { const L = ms.filter((m) => m.d === d), n = L.filter(isGood).length; return `<button data-a="day" data-k="${k}" data-v="${d}" aria-pressed="${pick[k] === d}" aria-label="${short(d)}, ${L.length ? (n || 'no') + ' good ' + (n === 1 ? 'match' : 'matches') : 'no matches'}"${L.length ? '' : ' disabled'}><span>${n ? '<i class="g"></i>'.repeat(n) : `<i${L.length ? '' : ' class="o"'}></i>`}</span><small>${short(d).slice(0, 3)}</small></button>`; }).join('')}</div>`;
+const weekTop = () => pick.w ? ofDay(weekMs(), pick.w) : weekAll || week.length < weekCut.length + 2 ? week : weekCut;
+// The seven days up to yesterday, or up to the last match in a longer break
+const weekMs = () => rated.filter((m) => m.d > plus(weekEnd, -7)).sort(byRt);
 function pickWeek() {
-  weekAll = false;
-  const last = rated.reduce((x, m) => m.d > x ? m.d : x, ''), t = today(), ref = last > plus(t, -7) ? t : last;
-  const all = rated.filter((m) => m.d > plus(ref, -8)).sort(byRt);
+  weekAll = false; pick.w = pick.c = null;
+  const last = rated.reduce((x, m) => m.d > x ? m.d : x, ''), t = today(), 
+    all = (weekEnd = last > plus(t, -8) || !last ? plus(t, -1) : last, weekMs());
   week = all.filter(good); over = !week.length;
   if (over) week = all.slice(0, 3);
   let n = 0; weekCut = week.filter((m) => n < 5 && (seen(m) || ++n) || isFav(m));
@@ -599,11 +608,13 @@ function pickWeek() {
   card = { k: first ? 'w|' + first.id : null };
 }
 const when = (m) => dayName(m.d) + (m.rt == null && kickOf(m) ? ', ' + kickOf(m) : '');
-const soon = () => open.filter((m) => m.d >= today() && m.d <= plus(today(), 6) && pred(m) != null).sort((a, b) => pred(b) - pred(a) || isFav(b) - isFav(a) || (a.d < b.d ? -1 : 1)).slice(0, 3);
+const ahead7 = () => open.filter((m) => m.d >= today() && m.d <= plus(today(), 6) && pred(m) != null).sort((a, b) => pred(b) - pred(a) || isFav(b) - isFav(a) || (a.d < b.d ? -1 : 1));
+const soon = () => pick.c ? ofDay(ahead7(), pick.c) : ahead7().slice(0, 3);
 // The bar at the top of the three tabs; it stays where it is when the tab changes
 const bar = () => `<span class="logo" style="--x:0">${LOGO}nofa scores</span><span class="ics"><button class="ic" data-a="page" data-v="log" aria-label="Daily updates${runState() === 'bad' ? ', the last one failed' : ''}">${icon('bell', 23)}${RUNS.length ? `<i class="dot ${runState()}"></i>` : ''}</button><button class="ic" data-a="page" data-v="opts" aria-label="Options">${icon('sliders', 22)}</button></span>`;
 function watch() {
-  return `<div class="pad" style="padding-top:20px;padding-bottom:10px"><h1 class="big">Worth watching</h1><p class="sub">${over ? (week.length ? 'A quiet week: no good matches. These came closest' : 'The best matches of the last 7 days') : (me.taste && TASTE ? 'The best of the last 7 days for your taste' : 'The best matches of the last 7 days') + (week.some((m) => isNew(m) && !seen(m)) ? `, <b>${week.filter((m) => isNew(m) && !seen(m)).length} new today</b>` : '')}</p></div><div class="wrap stack">${weekTop().map((m) => panel(item('w', m, { flag: true, meta: (seen(m) ? '' : C[m.c] + ', ') + short(m.d) }))).join('') + (weekAll || weekTop().length < week.length ? panel(`<button class="more" data-a="week">${weekAll ? 'Show fewer' : 'Show all ' + week.length + ' matches'}</button>`) : '') || '<div class="empty"><b>No matches</b>Nothing was played in the last 7 days.</div>'}</div>${soon().length ? `<div class="wrap">${sec('Coming up', 'The most promising of the next 7 days', panel(soon().map((m) => item('c', m, { flag: true, meta: when(m) })).join('')))}</div>` : ''}${factOfDay() ? `<div class="wrap">${sec('Did you know?', '', `<p class="fact">${esc(factOfDay())}</p>`)}</div>` : ''}`;
+  const inDay = (d, x) => ofDay(x, d).some(isGood) ? (d >= today() ? 'The most promising on ' : 'The good ones of ') + short(d) : 'No good match on ' + short(d) + '. These come closest';
+  return `${rated.length ? `<div class="wrap"><div class="panel">${strip('w', weekMs(), plus(weekEnd, -6))}</div></div>` : ''}<div class="pad" style="padding-top:20px;padding-bottom:10px"><h1 class="big">Worth watching</h1><p class="sub">${pick.w ? inDay(pick.w, weekMs()) : over ? (week.length ? 'A quiet week: no good matches. These came closest' : 'The best matches of the last 7 days') : (me.taste && TASTE ? 'The best of the last 7 days for your taste' : 'The best matches of the last 7 days') + (week.some((m) => isNew(m) && !seen(m)) ? `, <b>${week.filter((m) => isNew(m) && !seen(m)).length} new today</b>` : '')}</p></div><div class="wrap stack">${weekTop().map((m) => panel(item('w', m, { flag: true, meta: (seen(m) ? '' : C[m.c] + ', ') + short(m.d) }))).join('') + (!pick.w && (weekAll || weekTop().length < week.length) ? panel(`<button class="more" data-a="week">${weekAll ? 'Show fewer' : 'Show all ' + week.length + ' matches'}</button>`) : '') || '<div class="empty"><b>No matches</b>Nothing was played in the last 7 days.</div>'}</div>${soon().length ? `<div class="wrap">${sec('Coming up', pick.c ? inDay(pick.c, ahead7()) : 'The most promising of the next 7 days', panel(strip('c', ahead7(), today()) + soon().map((m) => item('c', m, { flag: true, meta: when(m) })).join('')))}</div>` : ''}${factOfDay() ? `<div class="wrap">${sec('Did you know?', '', `<p class="fact">${esc(factOfDay())}</p>`)}</div>` : ''}`;
 }
 
 // ---- Leagues: one line per league with a coloured box for each match of the last 7 days, best first ----
@@ -1057,7 +1068,7 @@ const A = {
     page.r = close ? null : +v; card = { k: null }; draw();
     if (close) { const c = $('.chart'); c.after(a); const fade = !calm() && a.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 200, fill: 'forwards' }); move([{ el: a, a: h, b: 0 }], Math.min(y, Math.max(0, document.documentElement.scrollHeight - h - innerHeight)), () => { if (fade) fade.cancel(); a.remove(); }); return; }
     const el = $('.rd:not(.gl)'), H = el.offsetHeight; reveal([...el.querySelectorAll('.lh,.row')], 6); move([{ el, a: h, b: H }], y);
-  }, week: () => more('[data-v^="w|"],[data-k^="w|"]', () => { weekAll = !weekAll; }), days: (v) => more(`[data-v^="${v}|"],[data-k^="${v}|"]`, () => { page[v + 'All'] = !page[v + 'All']; }), teams: () => more('.tr', () => { page.all = !page.all; }), seenall: () => more('[data-v^="v|"],[data-k^="v|"]', () => { seenAll = true; }),
+  }, day: (v, el) => { const k = el.dataset.k; if (stop) stop(); pick[k] = pick[k] === v ? null : v; const L = k === 'w' ? weekTop() : soon(); if (k === 'w') { const f = L.find((m) => !seen(m)); card = { k: f ? 'w|' + f.id : null }; } else if (card.k && card.k.startsWith('c|')) card = { k: null }; draw(); reveal([...document.querySelectorAll(`[data-v^="${k}|"],[data-k^="${k}|"]`)], 8); }, week: () => more('[data-v^="w|"],[data-k^="w|"]', () => { weekAll = !weekAll; }), days: (v) => more(`[data-v^="${v}|"],[data-k^="${v}|"]`, () => { page[v + 'All'] = !page[v + 'All']; }), teams: () => more('.tr', () => { page.all = !page.all; }), seenall: () => more('[data-v^="v|"],[data-k^="v|"]', () => { seenAll = true; }),
   fav: (v, el) => { flip(me.fav, v); el.lastElementChild.outerHTML = favMark(v); }, scheme: (v) => { if (v === 'xmas') delete me.noXmas; else { me.scheme = v; if (xmasNow()) me.noXmas = new Date().getFullYear(); } keep(); paint(); draw(); melt(); },
   askmode: askMode, mode: (v) => { me.light = v === 'auto' ? v : v === 'light'; if (v === 'light' && theme() === 'xmas') me.noXmas = new Date().getFullYear(); keep(); paint(); draw(); melt(); },
   seen: (v) => toast('Marked as watched', () => grow(() => { me.seen[v] = { at: Date.now() }; keep(); }, ['.act', '.vote'])), unseen: (v) => toast('No longer marked as watched', () => grow(() => { delete me.seen[v]; keep(); card.rate = false; }, ['.act'])),
