@@ -159,8 +159,8 @@ body{--paper:var(--bg)}.panel,.teams button{--paper:var(--top)}.card{--paper:var
 .act .hl{min-height:50px;border-radius:12px;background:var(--fg);color:var(--bg);font-size:17px;font-weight:600;display:flex;align-items:center;justify-content:center;gap:10px}
 .act .no{background:color-mix(in srgb,var(--avg) 55%,transparent);color:var(--k);font-weight:500}
 .bm{min-height:50px;border:2px solid var(--k);border-radius:12px;display:flex;align-items:center;justify-content:center;gap:10px;font-weight:600;width:100%}
-.bm:not(.tick)[aria-pressed=true] path,.mt .svd path,.hl .ico path,.dots3 circle{fill:currentColor}
-.svd{display:flex}.tick[aria-pressed=true]{background:var(--k);color:var(--c)}.vote button{min-height:46px;border:1.500px solid color-mix(in srgb,var(--k) 45%,transparent);border-radius:12px;font-weight:600;text-align:center}
+.hl .ico path,.dots3 circle{fill:currentColor}
+.tick[aria-pressed=true]{background:var(--k);color:var(--c)}.vote button{min-height:46px;border:1.500px solid color-mix(in srgb,var(--k) 45%,transparent);border-radius:12px;font-weight:600;text-align:center}
 .vote [aria-pressed=true]{background:var(--k);color:var(--c)}
 .blk{margin-top:14px;padding-top:14px;border-top:1.500px solid color-mix(in srgb,var(--k) 28%,transparent)}
 .blk h3{font-size:17px;font-weight:600;margin-bottom:8px}
@@ -450,7 +450,6 @@ const LUCIDE = {
   sort: '<path d="m21 16-4 4-4-4"/><path d="M17 20V4"/><path d="m3 8 4-4 4 4"/><path d="M7 4v16"/>',
   left: '<path d="m15 18-6-6 6-6"/>',
   right: '<path d="m9 18 6-6-6-6"/>',
-  bookmark: '<path d="M17 3a2 2 0 0 1 2 2v15a1 1 0 0 1-1.496.868l-4.512-2.578a2 2 0 0 0-1.984 0l-4.512 2.578A1 1 0 0 1 5 20V5a2 2 0 0 1 2-2z"/>',
   dots: '<circle cx="12" cy="12" r="1"/><circle cx="12" cy="5" r="1"/><circle cx="12" cy="19" r="1"/>',
   play: '<path d="M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z"/>',
   check: '<path d="M20 6 9 17l-5-5"/>',
@@ -458,7 +457,7 @@ const LUCIDE = {
 const icon = (n, sz = 24, w = 2) => `<svg class="ico" width="${sz}" height="${sz}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${LUCIDE[n]}</svg>`;
 const KEY = 'nofa-app', LOGO = brand(24);
 let fresh = false; // nothing stored yet
-let me = { seen: {}, saved: [], fav: ['Liverpool', 'FC Basel'], scheme: 'kickoff' };
+let me = { seen: {}, fav: ['Liverpool', 'FC Basel'], scheme: 'kickoff' };
 // First start after the redesign: teams and colours come from the previous version (nofa-fav, nofa-scheme)
 try { if (!localStorage.getItem(KEY)) { fresh = !localStorage.getItem('nofa-fav') && !localStorage.getItem('nofa-scheme'); const f = JSON.parse(localStorage.getItem('nofa-fav') || 'null'); if (Array.isArray(f)) me.fav = f.filter((n) => typeof n === 'string'); me.scheme = localStorage.getItem('nofa-scheme') || 'kickoff'; } } catch (e) {}
 try { me = Object.assign(me, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) {}
@@ -539,7 +538,6 @@ const cls = (m) => m.rt == null ? 'up' + (pred(m) >= 7 ? ' t1' : '') : m.rt >= 7
 const pt = (v) => v == null ? '' : v >= 7 ? 't1' : v >= 4.5 ? '' : 't3';
 const tile = (m) => m.rt != null ? `<span class="tile ${cls(m)}">${m.rt.toFixed(1)}</span>` : `<span class="tile pr ${pt(pred(m))}"${pred(m) != null ? ` aria-label="Predicted ${pred(m).toFixed(1)}"` : ''}>${pred(m) != null ? pred(m).toFixed(1) : '–'}</span>`;
 const st = (n) => me.fav.includes(n) && !(page && page.k === 'team' && page.n === n) ? `<span class="star" role="img" aria-label="your team">${mine5(13)}</span>` : '';
-const mark = icon('bookmark', 22, 2.2);
 const PART = { 'Base': 'Starting score', 'Tight game': 'Close match', 'Lopsided': 'One-sided', 'Top-end compression': 'High-score cap' };
 
 let byId = new Map(), rated = [], open = [], tab = 'watch', page = null, seenAll = false, week = [], over = false;
@@ -553,7 +551,7 @@ const newTag = (k, m) => k.startsWith('w|') && isNew(m) ? '<span class="new">New
 function item(ctx, m, o = {}) {
   const k = ctx + '|' + m.id;
   if (card.k === k) return big(k, m);
-  const note = [o.meta, seen(m) ? 'Watched' : me.saved.includes(m.id) ? 'Saved' : ''].filter(Boolean).join(' · ');
+  const note = [o.meta, seen(m) ? 'Watched' : ''].filter(Boolean).join(' · ');
   return `<button class="row ${seen(m) ? 'seen' : ''}" data-a="open" data-v="${esc(k)}" aria-expanded="false">${o.no ? `<span class="no">${o.no}</span>` : ''}${o.time ? `<span class="tm">${kickOf(m) || '–'}</span>` : ''}${o.flag ? FLAG[m.c] : ''}<span class="x"><span class="nm">${esc(nm(m.h))}${st(m.h)} – ${esc(nm(m.a))}${st(m.a)}</span>${note ? `<small>${seen(m) ? '' : newTag(k, m)}${esc(note)}</small>` : ''}</span>${tile(m)}</button>`;
 }
 // The colour of the ribbon on Boxing Day (.w0 to .w4)
@@ -574,15 +572,14 @@ function breakdown(m) {
   return `<div class="blk brk pts"><h3>Breakdown</h3>${start.map((p) => line('Starting score', p[1])).join('')}${FACTORS.map(group).join('')}${T.length ? line('Tension', signed(ptsOf(T))) + T.map((p) => line(name(p), p[1], true)).join('') : ''}${bell.map((p) => line('Bell curve', p[1])).join('')}${m.rt !== m.r0 ? line('Your taste', signed(m.rt - m.r0)) : ''}<button class="pb" data-a="points">Hide details</button></div>`;
 }
 function big(k, m) {
-  const x = me.seen[m.id], up = m.rt == null, sv = me.saved.includes(m.id), long = Math.max(nm(m.h).length, nm(m.a).length) - 1, u = link(m), id = esc(m.id), val = up ? pred(m) : m.rt;
+  const x = me.seen[m.id], up = m.rt == null, long = Math.max(nm(m.h).length, nm(m.a).length) - 1, u = link(m), id = esc(m.id), val = up ? pred(m) : m.rt;
   const text = up ? m.pv || ahead(m) : reason(m);
   const day = up ? dayName(m.d) + (kickOf(m) ? ', ' + kickOf(m) : '') : short(m.d);
-  let s = `<div class="card ${cls(m)} ${wrap(m.id)}" data-k="${esc(k)}"><button class="top" data-a="open" data-v="${esc(k)}" aria-expanded="true"><span class="mt">${FLAG[m.c]}<span>${C[m.c]}, ${day}</span>${sv && !up ? `<span class="svd" role="img" aria-label="Saved for later">${icon('bookmark', 17, 2.2)}</span>` : ''}${newTag(k, m)}</span><span class="big2"><span class="t ${long > 9 ? 'xl' : long > 5 ? 'long' : ''}">${[m.h, m.a].map((n) => `<span>${badge(m.c, n, 40)}${esc(nm(n))}</span>`).join('')}</span><span class="r">${up ? '<small>predicted</small>' : ''}<b>${val == null ? '–' : val.toFixed(1)}</b></span></span></button>
+  let s = `<div class="card ${cls(m)} ${wrap(m.id)}" data-k="${esc(k)}"><button class="top" data-a="open" data-v="${esc(k)}" aria-expanded="true"><span class="mt">${FLAG[m.c]}<span>${C[m.c]}, ${day}</span>${newTag(k, m)}</span><span class="big2"><span class="t ${long > 9 ? 'xl' : long > 5 ? 'long' : ''}">${[m.h, m.a].map((n) => `<span>${badge(m.c, n, 40)}${esc(nm(n))}</span>`).join('')}</span><span class="r">${up ? '<small>predicted</small>' : ''}<b>${val == null ? '–' : val.toFixed(1)}</b></span></span></button>
   <div class="bd">`;
   s += `<p>${esc(text)} <b>${up ? plan(m) : verdict(m)}</b></p>`;
-  const save = (t) => `<button class="bm" data-a="save" data-v="${id}" aria-pressed="${sv}" aria-label="${sv ? 'Saved' : 'Save for later'}">${mark}${t ? (sv ? 'Saved' : 'Save for later') : ''}</button>`;
   const links = `<div class="lks">All matches:${[m.h, m.a].filter((n) => !page || page.n !== n).map((n) => `<button data-a="team" data-v="${esc(n)}" data-c="${m.c}">${esc(nm(n))}</button>`).join('')}${page && page.k === 'league' ? '' : `<button data-a="league" data-v="${m.c}">${C[m.c]}</button>`}</div>`;
-  if (up) return s + save(true) + links + '</div></div>';
+  if (up) return s + links + '</div></div>';
   s += `<div class="act">${u ? `<a class="hl" href="${esc(u)}" target="_blank" rel="noopener" data-a="hl" data-v="${id}">${m.v ? icon('play', 18) + 'Highlights' : icon('search', 20) + 'Search YouTube'}</a>` : '<span class="hl no">No highlights</span>'}<button class="bm tick" data-a="${x ? 'unseen' : 'seen'}" data-v="${id}" aria-pressed="${!!x}" aria-label="I’ve watched it">${icon('check', 24, 2.6)}</button><button class="bm dots3" data-a="menu" aria-label="More" aria-expanded="${!!card.menu}">${icon('dots', 24, 3)}</button>${card.menu ? menu(m, x) : ''}</div>`;
   if (card.score) s += `<div class="blk"><div class="fs">Final score<b>${esc(m.s)}</b></div></div>`;
   if (x && (x.v == null || card.rate)) s += `<div class="blk"><h3>Was ${m.rt.toFixed(1)} fair?</h3><div class="three vote">${['Too high', 'Fair', 'Too low'].map((l, i) => `<button data-a="vote" data-v="${i}" data-m="${id}" aria-pressed="${x.v === i}">${l}</button>`).join('')}</div></div>`;
@@ -593,7 +590,7 @@ function big(k, m) {
 // Everything that is not needed every time sits behind the three dots
 function menu(m, x) {
   const b = (a, t) => `<button data-a="${a}" data-v="${esc(m.id)}">${t}</button>`;
-  return `<div class="menu">${(x && x.v != null ? b('rate', 'Change my verdict') : '') + b('save', me.saved.includes(m.id) ? 'Remove from saved' : 'Save for later') + b('score', card.score ? 'Hide score' : 'Show score') + b('why', card.why ? 'Hide breakdown' : 'Show breakdown')}</div>`;
+  return `<div class="menu">${(x && x.v != null ? b('rate', 'Change my verdict') : '') + b('score', card.score ? 'Hide score' : 'Show score') + b('why', card.why ? 'Hide breakdown' : 'Show breakdown')}</div>`;
 }
 const panel = (inner, h) => `<div class="panel">${h || ''}${inner}</div>`;
 const sec = (t, sub, inner, act) => `<section class="sec"><div class="sh${act ? ' srl' : ''}">${act || ''}<h2>${t}</h2>${sub && inner ? `<p>${sub}</p>` : ''}</div><div class="box">${inner || `<p class="none">${sub}</p>`}</div></section>`;
@@ -733,10 +730,8 @@ function tasteSec() {
 }
 // ---- Mine ----
 function mine() {
-  const held = (m, ctx) => card.k === ctx + '|' + m.id, sv = me.saved.map((id) => byId.get(id)).filter((m) => m && (!seen(m) || held(m, 's')));
   const W = Object.entries(me.seen).map(([id, x]) => [byId.get(id), x]).filter((x) => x[0]).sort((a, b) => b[1].at - a[1].at), lab = ['too high', 'fair', 'too low'];
   return '<div class="wrap" style="margin-top:-10px">' + sec('My teams', '', `<div class="teams">${me.fav.map((t) => `<button data-a="team" data-v="${esc(t)}">${badge('', t, 38)}<span>${esc(nm(t))}</span></button>`).join('')}${me.fav.length ? '' : '<button class="add" data-a="page" data-v="add">Add a team</button>'}</div>`, me.fav.length ? '<button class="srt" data-a="page" data-v="add" aria-label="Edit my teams">Edit</button>' : '')
-  + sec('Saved for later', '', sv.length ? panel(sv.map((m) => item('s', m, { flag: true, meta: dayName(m.d) })).join('')) : '<div class="empty"><b>Nothing saved yet</b>Open a match and choose “Save for later” from the three dots.</div>')
   + tasteSec() + sec('Watched', W.length ? `${W.length} ${W.length === 1 ? 'match' : 'matches'}` : '', !W.length ? '<div class="empty"><b>No matches yet</b>Tap the tick on a match when you’ve watched it, then say whether the rating was fair.</div>' : panel(W.slice(0, seenAll ? 9999 : 5).map(([m, x]) => item('v', m, { flag: true, meta: short(m.d) + (x.v != null ? ' · ' + lab[x.v] : '') })).join('').replace(/ · Watched/g, '') + (W.length > 5 && !seenAll ? '<button class="more" data-a="seenall">Show all</button>' : ''))) + '</div>';
 }
 
@@ -758,7 +753,7 @@ function askMode() {
   d.onclick = (e) => { if (e.target === d) d.close(''); }; // a tap beside it
   d.showModal();
 }
-const optPage = () => top('Options') + `<div class="wrap">${sec('Appearance', '', panel(`<button class="row" data-a="askmode" aria-haspopup="dialog">${icon('mode')}<span class="x" style="font-weight:600">Dark mode<small>${MODES.find(([v]) => v === myMode())[1]}</small></span></button>`))}${sec('Colours', '', `<div class="cols">${(xmasNow() ? [['xmas', 'Boxing Day']] : []).concat(SCH).map(([k, l]) => `<button data-a="scheme" data-v="${k}" data-scheme="${k}" data-mode="${mode(k)}" aria-pressed="${theme() === k}"><i>${theme() === k ? icon('check', 16, 3.2) : ''}</i><span>${l}</span></button>`).join('')}</div>`)}${sec('Backup', 'Your teams, saved and watched matches are stored only on this phone', panel('<button class="row" data-a="backup"><span class="x" style="font-weight:600">Save a backup<small>A small file in your downloads</small></span></button><button class="row" data-a="restore"><span class="x" style="font-weight:600">Load a backup<small>Adds to what is already here</small></span></button>'))}${page.msg ? `<p class="sub" role="status" style="padding:14px 8px">${esc(page.msg)}</p>` : ''}</div>`;
+const optPage = () => top('Options') + `<div class="wrap">${sec('Appearance', '', panel(`<button class="row" data-a="askmode" aria-haspopup="dialog">${icon('mode')}<span class="x" style="font-weight:600">Dark mode<small>${MODES.find(([v]) => v === myMode())[1]}</small></span></button>`))}${sec('Colours', '', `<div class="cols">${(xmasNow() ? [['xmas', 'Boxing Day']] : []).concat(SCH).map(([k, l]) => `<button data-a="scheme" data-v="${k}" data-scheme="${k}" data-mode="${mode(k)}" aria-pressed="${theme() === k}"><i>${theme() === k ? icon('check', 16, 3.2) : ''}</i><span>${l}</span></button>`).join('')}</div>`)}${sec('Backup', 'Your teams and watched matches are stored only on this phone', panel('<button class="row" data-a="backup"><span class="x" style="font-weight:600">Save a backup<small>A small file in your downloads</small></span></button><button class="row" data-a="restore"><span class="x" style="font-weight:600">Load a backup<small>Adds to what is already here</small></span></button>'))}${page.msg ? `<p class="sub" role="status" style="padding:14px 8px">${esc(page.msg)}</p>` : ''}</div>`;
 // All teams are drawn once; the search only hides the ones that don't match
 const plain = (s) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 const favMark = (n) => `<span style="display:grid;color:${me.fav.includes(n) ? 'var(--fg)' : 'var(--mut)'}">${mine5(24, me.fav.includes(n))}</span>`;
@@ -935,7 +930,7 @@ function restore() {
     if (m) {
       const list = (x) => (Array.isArray(x) ? x : []).filter((s) => typeof s === 'string'), S = m.seen && typeof m.seen === 'object' ? m.seen : {};
       if (!m.m2) oldVerdicts(S, new Map(D.map((x) => [x.id, x.p])));
-      me.fav = [...new Set(me.fav.concat(list(m.fav)))]; me.saved = [...new Set(me.saved.concat(list(m.saved)))];
+      me.fav = [...new Set(me.fav.concat(list(m.fav)))]; 
       let n = 0; Object.entries(S).forEach(([id, x]) => { if (!x || typeof x !== 'object') return; n++; const o = me.seen[id] || {}, v = o.v ?? ([0, 1, 2].includes(x.v) ? x.v : null); me.seen[id] = Object.assign({ at: o.at || +x.at || Date.now() }, v == null ? {} : { v }, v != null && isFinite(x.s) && x.s != null && o.v == null ? { s: +x.s } : {}); });
       if (SCH.some(([k]) => k === m.scheme)) me.scheme = m.scheme;
       if (typeof m.light === 'boolean' || m.light === 'auto') me.light = m.light;
@@ -943,7 +938,7 @@ function restore() {
       if (m.sort === 'date' || m.sort === 'rating') me.sort = m.sort;
       personal();
       keep(); paint();
-      if (page && page.k === 'opts') page.msg = `Backup loaded: ${list(m.fav).length} teams, ${list(m.saved).length} saved and ${n} watched matches.`;
+      if (page && page.k === 'opts') page.msg = `Backup loaded: ${list(m.fav).length} teams and ${n} watched matches.`;
     }
     draw();
   };
@@ -1052,12 +1047,12 @@ const depth = () => { let n = 0; for (let p = page; p; p = p.from) n++; return n
 let unwinding = false;
 addEventListener('popstate', () => { if (unwinding) { unwinding = false; return; } if ($('#ask').open) { $('#ask').close(''); try { history.pushState({ deep: 1 }, ''); } catch (e) {} return; } if (page) goBack(); });
 const goBack = () => { if (stop) stop(); const p = page; page = p.from; card = p.card; draw(); scrollTo(0, p.y); enter(-24); };
-// What was done, with a way back: undo restores saved and watched matches as they were before
+// What was done, with a way back: undo restores the watched matches as they were before
 let toastT = 0, undo = null;
 function toast(text, fn) {
-  const was = JSON.stringify([me.saved, me.seen]);
+  const was = JSON.stringify(me.seen);
   fn();
-  undo = () => { [me.saved, me.seen] = JSON.parse(was); keep(); hush(); grow(() => { card.rate = false; }); };
+  undo = () => { me.seen = JSON.parse(was); keep(); hush(); grow(() => { card.rate = false; }); };
   $('#toast').innerHTML = `<div><span>${text}</span><button data-a="undo">Undo</button></div>`; $('#toast').classList.add('on');
   clearTimeout(toastT); toastT = setTimeout(hush, 6000);
 }
@@ -1086,7 +1081,7 @@ const A = {
     if (close) { const c = $('.chart'); c.after(a); const fade = !calm() && a.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 200, fill: 'forwards' }); move([{ el: a, a: h, b: 0 }], Math.min(y, Math.max(0, document.documentElement.scrollHeight - h - innerHeight)), () => { if (fade) fade.cancel(); a.remove(); }); return; }
     const el = $('.rd:not(.gl)'), H = el.offsetHeight; reveal([...el.querySelectorAll('.lh,.row')], 6); move([{ el, a: h, b: H }], y);
   }, week: () => more('[data-v^="w|"],[data-k^="w|"]', () => { weekAll = !weekAll; }), days: (v) => more(`[data-v^="${v}|"],[data-k^="${v}|"]`, () => { page[v + 'All'] = !page[v + 'All']; }), teams: () => more('.tr', () => { page.all = !page.all; }), seenall: () => more('[data-v^="v|"],[data-k^="v|"]', () => { seenAll = true; }),
-  save: (v) => toast(me.saved.includes(v) ? 'Removed from Saved for later' : 'Saved for later', () => { flip(me.saved, v); card.menu = false; draw(); }), fav: (v, el) => { flip(me.fav, v); el.lastElementChild.outerHTML = favMark(v); }, scheme: (v) => { if (v === 'xmas') delete me.noXmas; else { me.scheme = v; if (xmasNow()) me.noXmas = new Date().getFullYear(); } keep(); paint(); draw(); melt(); },
+  fav: (v, el) => { flip(me.fav, v); el.lastElementChild.outerHTML = favMark(v); }, scheme: (v) => { if (v === 'xmas') delete me.noXmas; else { me.scheme = v; if (xmasNow()) me.noXmas = new Date().getFullYear(); } keep(); paint(); draw(); melt(); },
   askmode: askMode, mode: (v) => { me.light = v === 'auto' ? v : v === 'light'; if (v === 'light' && theme() === 'xmas') me.noXmas = new Date().getFullYear(); keep(); paint(); draw(); melt(); },
   seen: (v) => toast('Marked as watched', () => grow(() => { me.seen[v] = { at: Date.now() }; keep(); })), unseen: (v) => toast('No longer marked as watched', () => grow(() => { delete me.seen[v]; keep(); card.rate = false; })),
   vote: (v, el) => grow(() => { const x = me.seen[el.dataset.m], m = byId.get(el.dataset.m); x.v = +v; if (m && m.rt !== m.r0) x.s = m.rt; else delete x.s; tasteOld = true; keep(); card.rate = false; }), rate: () => grow(() => { card.rate = true; }), score: () => grow(() => { card.score = !card.score; }), why: () => grow(() => { card.why = !card.why; card.pts = false; }), points: () => grow(() => { card.pts = !card.pts; }),

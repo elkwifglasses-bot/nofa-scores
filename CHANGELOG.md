@@ -10,7 +10,7 @@ This file records how the app was built: one entry per day, newest first, with t
 
 A new app on the same data; the daily task and the rating model are unchanged.
 
-- **Three tabs:** Watch (best of the last seven days, coming up), Leagues (a box per match, a page per league and team) and Mine (saved, own teams, watched). They replace Highlights, Matches, Season and Favourites; the calendar and the real league tables are gone.
+- **Three tabs:** Watch (best of the last seven days, coming up), Leagues (a box per match, a page per league and team) and Mine (own teams, watched). They replace Highlights, Matches, Season and Favourites; the calendar and the real league tables are gone.
 - **Match card:** a match opens in place as one big card and the page moves so that it's fully visible. "I've watched it", the score and the breakdown sit behind the three dots.
 - **Good and weak matches** stand out equally; everything in between is grey.
 - **Colours:** Kick-off (default), Floodlights, Golden boot, Sunday league and Away kit; Boxing Day still comes on by itself from 24 to 26 December.
@@ -42,10 +42,11 @@ A new app on the same data; the daily task and the rating model are unchanged.
 - **One meaning for the accent colour:** the average of a team or league is coloured from 7.0, like a match (before: the best third). My teams has an Edit button next to the heading instead of a box.
 - **Less said twice:** team and league cards no longer repeat the best match and team, and Watched no longer has a bar of your verdicts (My taste shows them).
 - **Stakes grow with the season:** points for the top and bottom of the table count half until the middle of the season, then more with every round, up to one and a half times on the last one (at most 0.9 instead of 0.6). Derbies always count 0.4. In the Champions League this runs over the league phase; ratings, predictions and the season so far follow the same rule.
-- **Open cards stand out more:** a slightly stronger card colour, a deeper shadow and more space around it. All actions are in one row: highlights, a tick for "I've watched it", and the three dots with save for later, score and breakdown.
+- **Open cards stand out more:** a slightly stronger card colour, a deeper shadow and more space around it. All actions are in one row: highlights, a tick for "I've watched it", and the three dots with score and breakdown.
 - **Watched matches stay on Watch:** they keep their place in Worth watching, dimmed and marked "Watched". There are still five matches you haven't watched, and the best of those is the open card.
 - **Breakdown without spoilers** ("Show breakdown" in the three dots, was "Why 8.9?"): it first shows goals, twists, chances, drama and stakes with one to three squares; "Reveal details" brings the exact points, grouped by the same five factors.
-- **Backup:** Options can save and load what the phone remembers (teams, saved and watched matches, colours).
+- **Save for later is gone:** one thing less to look after; Watch and the winter top ten say what to watch next.
+- **Backup:** Options can save and load what the phone remembers (teams, watched matches, colours).
 - **Previews** follow the new texts and end with a plan: keep the evening free, wait for the rating, or no need to plan around it.
 - **Font** is part of the app now, no longer loaded from Google. The older badge shapes are gone.
 - **Did you know?** One fact a day at the bottom of Watch, and a portrait (nickname and description) of each team and league on its page, both computed from the ratings.
