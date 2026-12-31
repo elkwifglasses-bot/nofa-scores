@@ -563,9 +563,9 @@ const wrap = (id) => 'w' + (bh(id) >>> 8) % 5;
 const FACTORS = [['Goals', /^(Goals|Strength: goals)/, 1.2, 2, 'Goals scored'], ['Twists', /^(Late goals|Equalisers|Comeback|Strength: twists)/, .5, 1.4],
   ['Chances', /^(Chances|Strength: chances)/, 0, .6, 'xG and shots'], ['Drama', /^(Drama|Penalty shootout|Strength: drama)/, .1, .6, 'Cards, penalties, VAR'], ['At stake', /^Stakes/, .1, .3]];
 const ptsOf = (L) => L.reduce((a, p) => a + (parseFloat(p[1]) || 0), 0), signed = (v) => Math.abs(v) < .05 ? '0' : (v > 0 ? '+' : '-') + Math.abs(v).toFixed(1);
-// Not watched yet: only squares, one to three. The points can give goals and comebacks away, so they come on demand (card.pts)
-const gist = (m) => `<div class="blk brk"><h3>Breakdown</h3>${FACTORS.map(([l, re, a, b]) => { const v = ptsOf(m.w.filter((p) => re.test(p[0]) && !/^Strength/.test(p[0]))), n = v >= b - 1e-9 ? 3 : v >= a - 1e-9 ? 2 : 1; return `<div><span>${l}</span><span class="g${n}" role="img" aria-label="${n} of 3"><i></i><i></i><i></i></span></div>`; }).join('')}<button class="pb" data-a="points">Show exact points<small>can give things away</small></button></div>`;
-// Watched: the same factors with their points, and what they are made of
+// First only squares, one to three. The points can give goals and comebacks away, so they come on demand (card.pts)
+const gist = (m) => `<div class="blk brk"><h3>Breakdown</h3>${FACTORS.map(([l, re, a, b]) => { const v = ptsOf(m.w.filter((p) => re.test(p[0]) && !/^Strength/.test(p[0]))), n = v >= b - 1e-9 ? 3 : v >= a - 1e-9 ? 2 : 1; return `<div><span>${l}</span><span class="g${n}" role="img" aria-label="${n} of 3"><i></i><i></i><i></i></span></div>`; }).join('')}<button class="pb" data-a="points">Reveal details${seen(m) ? '' : '<small>can give things away</small>'}</button></div>`;
+// The details: the same factors with their points, and what they are made of
 function breakdown(m) {
   const line = (l, v, sub) => `<div${sub ? ' class="s"' : ''}><span>${esc(l)}</span><span>${esc(v)}</span></div>`;
   const name = (p, own) => { const l = String(p[0]).replace(/ \(.*\)$/, ''); return /^Strength/.test(l) ? (p[2] === 'biggest strength' ? 'Biggest strength' : 'Second strength') : own || PART[l] || l; };
@@ -587,7 +587,7 @@ function big(k, m) {
   if (card.score) s += `<div class="blk"><div class="fs">Final score<b>${esc(m.s)}</b></div></div>`;
   if (x && (x.v == null || card.rate)) s += `<div class="blk"><h3>Was ${m.rt.toFixed(1)} fair?</h3><div class="three vote">${['Too high', 'Fair', 'Too low'].map((l, i) => `<button data-a="vote" data-v="${i}" data-m="${id}" aria-pressed="${x.v === i}">${l}</button>`).join('')}</div></div>`;
   else if (x) s += `<p class="note">Watched. You found the rating ${['too high', 'fair', 'too low'][x.v]}.</p>`;
-  if (card.why) s += x || card.pts ? breakdown(m) : gist(m);
+  if (card.why) s += card.pts ? breakdown(m) : gist(m);
   return s + links + '</div></div>';
 }
 // Everything that is not needed every time sits behind the three dots
