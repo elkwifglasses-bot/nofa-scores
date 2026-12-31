@@ -17,7 +17,6 @@ A new app on the same data; the daily task and the rating model are unchanged.
 - **Font:** Asap, and Asap Condensed for headlines, names and ratings.
 - **Badges and flags** are pentagons, tilted like the logo.
 - **Teasers instead of reports:** the text on a played match says what kind of match it is (goals, xG, shots, drama) and leads up to the advice: full match, highlights or skip. No number of goals, single events, table positions or timing. Recent good matches have their own text, all others get one built from their figures.
-- **Winter break top ten:** from 21 December until the Super League is back, a box on Watch leads to the ten best matches up to 20 December; every watched one fills a pentagon.
 - **New today:** matches added by the day's run are marked "New" on Watch; `runs.json` now lists their ids.
 - **Faster:** on a weak connection the matches stored on the phone are shown at once and the new ones follow; facts, portraits and comparisons are worked out once per data load; the team search only hides rows. Leftovers of the old app removed.
 - **Calmer cards:** match, team and league cards take a lighter shade of the background; only the rating is in the colour for good or weak, the Highlights button is white. On match cards the rating sits in a rounded box, like the small ones in the lists.
@@ -45,11 +44,10 @@ A new app on the same data; the daily task and the rating model are unchanged.
 - **Open cards stand out more:** a slightly stronger card colour, a deeper shadow and more space around it. All actions are in one row: highlights, a tick for "I've watched it", and the breakdown.
 - **Watched matches stay on Watch:** they keep their place in Worth watching, dimmed and marked "Watched". There are still five matches you haven't watched, and the best of those is the open card.
 - **Breakdown without spoilers** (the button with the three bars, was "Why 8.9?" in a menu): it first shows goals, twists, chances, drama and stakes with one to three squares; "Reveal details" brings the exact points and then the button for the final score, grouped by the same five factors.
-- **Save for later is gone:** one thing less to look after; Watch and the winter top ten say what to watch next.
+- **Save for later is gone:** one thing less to look after; Watch says what to watch next.
 - **The advice has its own line** on the match card, just above the buttons.
 - **No more jumping to the top of a long card:** when something opens in it, the page moves only as far as needed to show it.
 - **Tap the rating** on an open card to open or close its breakdown; the breakdown has its own button to close it at the bottom.
-- **Winter break top ten** moves below Worth watching on days with new good matches.
 - **Backup:** Options can save and load what the phone remembers (teams, watched matches, colours).
 - **Previews** follow the new texts and end with a plan: keep the evening free, wait for the rating, or no need to plan around it.
 - **Font** is part of the app now, no longer loaded from Google. The older badge shapes are gone.
