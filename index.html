@@ -166,7 +166,7 @@ body{--paper:var(--bg)}.panel,.teams button{--paper:var(--top)}.card{--paper:var
 .blk h3{font-size:17px;font-weight:600;margin-bottom:8px}
 .brk .fs{display:flex;align-items:center;margin-top:12px;padding-top:12px;border-top:1.500px solid color-mix(in srgb,var(--k) 28%,transparent);font-weight:600}.brk .fs b{font:700 34px/34px var(--cd)}.note button{padding:12px 4px;margin:-12px 0;font-weight:600;text-decoration:underline;text-underline-offset:3px}
 
-.brk div{display:flex;justify-content:space-between;line-height:27px;font-weight:500}.brk [class^=g]{display:flex;align-items:center;gap:5px}.brk i{width:15px;height:15px;border-radius:4px;background:var(--clo)}.brk .g1 i:nth-of-type(1),.brk .g2 i:nth-of-type(-n+2),.brk .g3 i{background:color-mix(in srgb,var(--k) 75%,var(--c))}.pb{display:flex;align-items:baseline;justify-content:center;gap:8px;width:100%;min-height:46px;margin-top:12px;padding:12px 0;border:1.500px solid color-mix(in srgb,var(--k) 45%,transparent);border-radius:12px;font-weight:600;line-height:20px}.pts div:not(.s,.fs){margin-top:6px;font-weight:600}.pts .so{color:var(--k);font-weight:600}.pts .so span:last-child{align-self:center;margin-right:-7px;padding:0 7px;border-radius:6px;background:var(--acc);color:var(--ink);line-height:21px}.pts .s:not(.so){font-weight:500}.pts .s{padding-left:14px;font-size:15px;line-height:24px;color:color-mix(in srgb,var(--k) 75%,var(--c))}
+.brk div{display:flex;justify-content:space-between;line-height:27px;font-weight:500}.brk [class^=g]{display:flex;align-items:center;gap:5px}.brk i{width:15px;height:15px;border-radius:4px;background:var(--clo)}.brk .g1 i:nth-of-type(1),.brk .g2 i:nth-of-type(-n+2),.brk .g3 i{background:color-mix(in srgb,var(--k) 75%,var(--c))}.brk .two2{display:grid;grid-template-columns:minmax(0,1fr) 50px;gap:8px;margin-top:0}.pb{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:46px;margin-top:12px;padding:12px 0;border:1.500px solid color-mix(in srgb,var(--k) 45%,transparent);border-radius:12px;font-weight:600;line-height:20px}.pts div:not(.s,.fs,.two2){margin-top:6px;font-weight:600}.pts .so{color:var(--k);font-weight:600}.pts .so span:last-child{align-self:center;margin-right:-7px;padding:0 7px;border-radius:6px;background:var(--acc);color:var(--ink);line-height:21px}.pts .s:not(.so){font-weight:500}.stack+.tenbox{margin-top:28px}.pts .s{padding-left:14px;font-size:15px;line-height:24px;color:color-mix(in srgb,var(--k) 75%,var(--c))}
 .card .note{margin:12px 0 0;font-size:15px}
 .lks{display:flex;flex-wrap:wrap;align-items:center;column-gap:10px;margin:8px 0 -8px;font-size:14px}
 .lks button{min-height:44px;font-weight:600;text-decoration:underline;text-underline-offset:3px}
@@ -445,6 +445,7 @@ const LUCIDE = {
   left: '<path d="m15 18-6-6 6-6"/>',
   right: '<path d="m9 18 6-6-6-6"/>',
   play: '<path d="M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z"/>',
+  up: '<path d="m18 15-6-6-6 6"/>',
   bars: '<path d="M5 21v-6"/><path d="M12 21V3"/><path d="M19 21V9"/>',
   check: '<path d="M20 6 9 17l-5-5"/>',
 };
@@ -555,8 +556,9 @@ const wrap = (id) => 'w' + (bh(id) >>> 8) % 5;
 const FACTORS = [['Goals', /^(Goals|Strength: goals)/, 1.2, 2, 'Goals scored'], ['Twists', /^(Late goals|Equalisers|Comeback|Strength: twists)/, .5, 1.4],
   ['Chances', /^(Chances|Strength: chances)/, 0, .6, 'xG and shots'], ['Drama', /^(Drama|Penalty shootout|Strength: drama)/, .1, .6, 'Cards, penalties, VAR'], ['At stake', /^Stakes/, .1, .3]];
 const ptsOf = (L) => L.reduce((a, p) => a + (parseFloat(p[1]) || 0), 0), signed = (v) => Math.abs(v) < .05 ? '0' : (v > 0 ? '+' : '-') + Math.abs(v).toFixed(1);
-// Below the squares the button for the details, below the details the one for the score (the breakdown button closes it all)
-const more2 = (m) => card.score ? `<div class="fs"><span>Final score</span><b>${esc(m.s)}</b></div>` : `<button class="pb" data-a="${card.pts ? 'score">Reveal score' : 'points">Reveal details'}</button>`;
+// Below the squares the button for the details, below the details the one for the score; next to it, and at the very end, the way out
+const more2 = (m) => card.score ? `<div class="fs"><span>Final score</span><b>${esc(m.s)}</b></div><button class="pb" data-a="why">Close breakdown</button>`
+  : `<div class="two2"><button class="pb" data-a="${card.pts ? 'score">Reveal score' : 'points">Reveal details'}</button><button class="pb" data-a="why" aria-label="Close breakdown">${icon('up', 22, 2.4)}</button></div>`;
 // First only squares, one to three. The points can give goals and comebacks away, so they come on demand (card.pts)
 const gist = (m) => `<div class="blk brk"><h3>Breakdown</h3>${FACTORS.map(([l, re, a, b]) => { const v = ptsOf(m.w.filter((p) => re.test(p[0]) && !/^Strength/.test(p[0]))), n = v >= b - 1e-9 ? 3 : v >= a - 1e-9 ? 2 : 1; return `<div><span>${l}</span><span class="g${n}" role="img" aria-label="${n} of 3"><i></i><i></i><i></i></span></div>`; }).join('')}${more2(m)}</div>`;
 // The details: the same factors with their points, and what they are made of
@@ -588,7 +590,7 @@ const sec = (t, sub, inner, act) => `<section class="sec"><div class="sh${act ? 
 // ---- Watch: this week's best five, the first one open; in a quiet week the three that came closest. The list stays put until you come back to the tab ----
 // Watched matches keep their place, dimmed. Shown at first (weekTop): by rating down to the fifth match you haven't watched, and any
 // good match of your teams; the rest on demand (all of it when only one would be left out)
-let weekAll = false, weekCut = [];
+let weekAll = false, weekCut = [], news = false; // news: new good matches, so the winter top ten comes after the list
 const weekTop = () => weekAll || week.length < weekCut.length + 2 ? week : weekCut;
 function pickWeek() {
   weekAll = false;
@@ -597,6 +599,7 @@ function pickWeek() {
   week = all.filter(good); over = !week.length;
   if (over) week = all.slice(0, 3);
   let n = 0; weekCut = week.filter((m) => n < 5 && (seen(m) || ++n) || isFav(m));
+  news = !over && week.some((m) => isNew(m) && !seen(m));
   const first = weekTop().find((m) => !seen(m));
   card = { k: first ? 'w|' + first.id : null };
 }
@@ -625,7 +628,7 @@ function tenPage() {
 // The bar at the top of the three tabs; it stays where it is when the tab changes
 const bar = () => `<span class="logo" style="--x:0">${LOGO}nofa scores</span><span class="ics"><button class="ic" data-a="page" data-v="log" aria-label="Daily updates${runState() === 'bad' ? ', the last one failed' : ''}">${icon('bell', 23)}${RUNS.length ? `<i class="dot ${runState()}"></i>` : ''}</button><button class="ic" data-a="page" data-v="opts" aria-label="Options">${icon('sliders', 22)}</button></span>`;
 function watch() {
-  return `${tenBox()}<div class="pad" style="padding-top:20px;padding-bottom:10px"><h1 class="big">Worth watching</h1><p class="sub">${over ? (week.length ? 'A quiet week: no good matches. These came closest' : 'The best matches of the last 7 days') : (me.taste && TASTE ? 'The best of the last 7 days for your taste' : 'The best matches of the last 7 days') + (week.some((m) => isNew(m) && !seen(m)) ? `, <b>${week.filter((m) => isNew(m) && !seen(m)).length} new today</b>` : '')}</p></div><div class="wrap stack">${weekTop().map((m) => panel(item('w', m, { flag: true, meta: (seen(m) ? '' : C[m.c] + ', ') + short(m.d) }))).join('') + (weekAll || weekTop().length < week.length ? panel(`<button class="more" data-a="week">${weekAll ? 'Show fewer' : 'Show all ' + week.length + ' matches'}</button>`) : '') || '<div class="empty"><b>No matches</b>Nothing was played in the last 7 days.</div>'}</div>${soon().length ? `<div class="wrap">${sec('Coming up', 'The most promising of the next 7 days', panel(soon().map((m) => item('c', m, { flag: true, meta: when(m) })).join('')))}</div>` : ''}${factOfDay() ? `<div class="wrap">${sec('Did you know?', '', `<p class="fact">${esc(factOfDay())}</p>`)}</div>` : ''}`;
+  return `${news ? '' : tenBox()}<div class="pad" style="padding-top:20px;padding-bottom:10px"><h1 class="big">Worth watching</h1><p class="sub">${over ? (week.length ? 'A quiet week: no good matches. These came closest' : 'The best matches of the last 7 days') : (me.taste && TASTE ? 'The best of the last 7 days for your taste' : 'The best matches of the last 7 days') + (week.some((m) => isNew(m) && !seen(m)) ? `, <b>${week.filter((m) => isNew(m) && !seen(m)).length} new today</b>` : '')}</p></div><div class="wrap stack">${weekTop().map((m) => panel(item('w', m, { flag: true, meta: (seen(m) ? '' : C[m.c] + ', ') + short(m.d) }))).join('') + (weekAll || weekTop().length < week.length ? panel(`<button class="more" data-a="week">${weekAll ? 'Show fewer' : 'Show all ' + week.length + ' matches'}</button>`) : '') || '<div class="empty"><b>No matches</b>Nothing was played in the last 7 days.</div>'}</div>${news ? tenBox() : ''}${soon().length ? `<div class="wrap">${sec('Coming up', 'The most promising of the next 7 days', panel(soon().map((m) => item('c', m, { flag: true, meta: when(m) })).join('')))}</div>` : ''}${factOfDay() ? `<div class="wrap">${sec('Did you know?', '', `<p class="fact">${esc(factOfDay())}</p>`)}</div>` : ''}`;
 }
 
 // ---- Leagues: one line per league with a coloured box for each match of the last 7 days, best first ----
@@ -1082,10 +1085,10 @@ const A = {
   fav: (v, el) => { flip(me.fav, v); el.lastElementChild.outerHTML = favMark(v); }, scheme: (v) => { if (v === 'xmas') delete me.noXmas; else { me.scheme = v; if (xmasNow()) me.noXmas = new Date().getFullYear(); } keep(); paint(); draw(); melt(); },
   askmode: askMode, mode: (v) => { me.light = v === 'auto' ? v : v === 'light'; if (v === 'light' && theme() === 'xmas') me.noXmas = new Date().getFullYear(); keep(); paint(); draw(); melt(); },
   seen: (v) => toast('Marked as watched', () => grow(() => { me.seen[v] = { at: Date.now() }; keep(); }, ['.act', '.vote'])), unseen: (v) => toast('No longer marked as watched', () => grow(() => { delete me.seen[v]; keep(); card.rate = false; }, ['.act'])),
-  vote: (v, el) => grow(() => { const x = me.seen[el.dataset.m], m = byId.get(el.dataset.m); x.v = +v; if (m && m.rt !== m.r0) x.s = m.rt; else delete x.s; tasteOld = true; keep(); card.rate = false; }, ['.act', '.note']), rate: () => grow(() => { card.rate = true; }, ['.act', '.vote']), score: () => grow(() => { card.score = true; }, ['.fs']), why: () => grow(() => { card.why = !card.why; card.pts = card.score = false; }, ['.act', '.pb']), points: () => grow(() => { card.pts = true; }, ['.brk', '.pb']),
+  vote: (v, el) => grow(() => { const x = me.seen[el.dataset.m], m = byId.get(el.dataset.m); x.v = +v; if (m && m.rt !== m.r0) x.s = m.rt; else delete x.s; tasteOld = true; keep(); card.rate = false; }, ['.act', '.note']), rate: () => grow(() => { card.rate = true; }, ['.act', '.vote']), score: () => grow(() => { card.score = true; }, ['.fs', '.bd']), why: () => grow(() => { card.why = !card.why; card.pts = card.score = false; }, ['.act', '.bd']), points: () => grow(() => { card.pts = true; }, ['.brk', '.pb']),
   hl: () => {}, backup: () => backup(), restore: () => restore()
 };
-document.addEventListener('click', (e) => { const el = e.target.closest('[data-a]'), a = el && el.dataset.a; if (el && A[a]) A[a](el.dataset.v, el); });
+document.addEventListener('click', (e) => { if (e.target.closest('.card:not(.up) .r b')) return A.why(); const el = e.target.closest('[data-a]'), a = el && el.dataset.a; if (el && A[a]) A[a](el.dataset.v, el); });
 document.addEventListener('input', (e) => { if (e.target.id === 'q') { page.q = e.target.value; search(); } });
 
 

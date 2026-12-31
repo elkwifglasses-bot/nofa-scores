@@ -48,6 +48,8 @@ A new app on the same data; the daily task and the rating model are unchanged.
 - **Save for later is gone:** one thing less to look after; Watch and the winter top ten say what to watch next.
 - **The advice has its own line** on the match card, just above the buttons.
 - **No more jumping to the top of a long card:** when something opens in it, the page moves only as far as needed to show it.
+- **Tap the rating** on an open card to open or close its breakdown; the breakdown has its own button to close it at the bottom.
+- **Winter break top ten** moves below Worth watching on days with new good matches.
 - **Backup:** Options can save and load what the phone remembers (teams, watched matches, colours).
 - **Previews** follow the new texts and end with a plan: keep the evening free, wait for the rating, or no need to plan around it.
 - **Font** is part of the app now, no longer loaded from Google. The older badge shapes are gone.
