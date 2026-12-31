@@ -159,8 +159,8 @@ body{--paper:var(--bg)}.panel,.teams button{--paper:var(--top)}.card{--paper:var
 .act .hl{min-height:50px;border-radius:12px;background:var(--fg);color:var(--bg);font-size:17px;font-weight:600;display:flex;align-items:center;justify-content:center;gap:10px}
 .act .no{background:color-mix(in srgb,var(--avg) 55%,transparent);color:var(--k);font-weight:500}
 .bm{min-height:50px;border:2px solid var(--k);border-radius:12px;display:flex;align-items:center;justify-content:center;gap:10px;font-weight:600;width:100%}
-.bm[aria-pressed=true] path,.hl .ico path,.dots3 circle{fill:currentColor}
-.vote button{min-height:46px;border:1.500px solid color-mix(in srgb,var(--k) 45%,transparent);border-radius:12px;font-weight:600;text-align:center}
+.bm:not(.tick)[aria-pressed=true] path,.mt .svd path,.hl .ico path,.dots3 circle{fill:currentColor}
+.svd{display:flex}.tick[aria-pressed=true]{background:var(--k);color:var(--c)}.vote button{min-height:46px;border:1.500px solid color-mix(in srgb,var(--k) 45%,transparent);border-radius:12px;font-weight:600;text-align:center}
 .vote [aria-pressed=true]{background:var(--k);color:var(--c)}
 .blk{margin-top:14px;padding-top:14px;border-top:1.500px solid color-mix(in srgb,var(--k) 28%,transparent)}
 .blk h3{font-size:17px;font-weight:600;margin-bottom:8px}
@@ -577,13 +577,13 @@ function big(k, m) {
   const x = me.seen[m.id], up = m.rt == null, sv = me.saved.includes(m.id), long = Math.max(nm(m.h).length, nm(m.a).length) - 1, u = link(m), id = esc(m.id), val = up ? pred(m) : m.rt;
   const text = up ? m.pv || ahead(m) : reason(m);
   const day = up ? dayName(m.d) + (kickOf(m) ? ', ' + kickOf(m) : '') : short(m.d);
-  let s = `<div class="card ${cls(m)} ${wrap(m.id)}" data-k="${esc(k)}"><button class="top" data-a="open" data-v="${esc(k)}" aria-expanded="true"><span class="mt">${FLAG[m.c]}<span>${C[m.c]}, ${day}</span>${newTag(k, m)}</span><span class="big2"><span class="t ${long > 9 ? 'xl' : long > 5 ? 'long' : ''}">${[m.h, m.a].map((n) => `<span>${badge(m.c, n, 40)}${esc(nm(n))}</span>`).join('')}</span><span class="r">${up ? '<small>predicted</small>' : ''}<b>${val == null ? '–' : val.toFixed(1)}</b></span></span></button>
+  let s = `<div class="card ${cls(m)} ${wrap(m.id)}" data-k="${esc(k)}"><button class="top" data-a="open" data-v="${esc(k)}" aria-expanded="true"><span class="mt">${FLAG[m.c]}<span>${C[m.c]}, ${day}</span>${sv && !up ? `<span class="svd" role="img" aria-label="Saved for later">${icon('bookmark', 17, 2.2)}</span>` : ''}${newTag(k, m)}</span><span class="big2"><span class="t ${long > 9 ? 'xl' : long > 5 ? 'long' : ''}">${[m.h, m.a].map((n) => `<span>${badge(m.c, n, 40)}${esc(nm(n))}</span>`).join('')}</span><span class="r">${up ? '<small>predicted</small>' : ''}<b>${val == null ? '–' : val.toFixed(1)}</b></span></span></button>
   <div class="bd">`;
   s += `<p>${esc(text)} <b>${up ? plan(m) : verdict(m)}</b></p>`;
   const save = (t) => `<button class="bm" data-a="save" data-v="${id}" aria-pressed="${sv}" aria-label="${sv ? 'Saved' : 'Save for later'}">${mark}${t ? (sv ? 'Saved' : 'Save for later') : ''}</button>`;
   const links = `<div class="lks">All matches:${[m.h, m.a].filter((n) => !page || page.n !== n).map((n) => `<button data-a="team" data-v="${esc(n)}" data-c="${m.c}">${esc(nm(n))}</button>`).join('')}${page && page.k === 'league' ? '' : `<button data-a="league" data-v="${m.c}">${C[m.c]}</button>`}</div>`;
   if (up) return s + save(true) + links + '</div></div>';
-  s += `<div class="act">${u ? `<a class="hl" href="${esc(u)}" target="_blank" rel="noopener" data-a="hl" data-v="${id}">${m.v ? icon('play', 18) + 'Highlights' : icon('search', 20) + 'Search YouTube'}</a>` : '<span class="hl no">No highlights</span>'}${save(false)}<button class="bm dots3" data-a="menu" aria-label="More" aria-expanded="${!!card.menu}">${icon('dots', 24, 3)}</button>${card.menu ? menu(m, x) : ''}</div>`;
+  s += `<div class="act">${u ? `<a class="hl" href="${esc(u)}" target="_blank" rel="noopener" data-a="hl" data-v="${id}">${m.v ? icon('play', 18) + 'Highlights' : icon('search', 20) + 'Search YouTube'}</a>` : '<span class="hl no">No highlights</span>'}<button class="bm tick" data-a="${x ? 'unseen' : 'seen'}" data-v="${id}" aria-pressed="${!!x}" aria-label="I’ve watched it">${icon('check', 24, 2.6)}</button><button class="bm dots3" data-a="menu" aria-label="More" aria-expanded="${!!card.menu}">${icon('dots', 24, 3)}</button>${card.menu ? menu(m, x) : ''}</div>`;
   if (card.score) s += `<div class="blk"><div class="fs">Final score<b>${esc(m.s)}</b></div></div>`;
   if (x && (x.v == null || card.rate)) s += `<div class="blk"><h3>Was ${m.rt.toFixed(1)} fair?</h3><div class="three vote">${['Too high', 'Fair', 'Too low'].map((l, i) => `<button data-a="vote" data-v="${i}" data-m="${id}" aria-pressed="${x.v === i}">${l}</button>`).join('')}</div></div>`;
   else if (x) s += `<p class="note">Watched. You found the rating ${['too high', 'fair', 'too low'][x.v]}.</p>`;
@@ -593,7 +593,7 @@ function big(k, m) {
 // Everything that is not needed every time sits behind the three dots
 function menu(m, x) {
   const b = (a, t) => `<button data-a="${a}" data-v="${esc(m.id)}">${t}</button>`;
-  return `<div class="menu">${(x ? b('unseen', 'Not watched after all') + (x.v != null ? b('rate', 'Change my verdict') : '') : b('seen', 'I’ve watched it')) + b('score', card.score ? 'Hide score' : 'Show score') + b('why', card.why ? 'Hide breakdown' : 'Show breakdown')}</div>`;
+  return `<div class="menu">${(x && x.v != null ? b('rate', 'Change my verdict') : '') + b('save', me.saved.includes(m.id) ? 'Remove from saved' : 'Save for later') + b('score', card.score ? 'Hide score' : 'Show score') + b('why', card.why ? 'Hide breakdown' : 'Show breakdown')}</div>`;
 }
 const panel = (inner, h) => `<div class="panel">${h || ''}${inner}</div>`;
 const sec = (t, sub, inner, act) => `<section class="sec"><div class="sh${act ? ' srl' : ''}">${act || ''}<h2>${t}</h2>${sub && inner ? `<p>${sub}</p>` : ''}</div><div class="box">${inner || `<p class="none">${sub}</p>`}</div></section>`;
@@ -736,8 +736,8 @@ function mine() {
   const held = (m, ctx) => card.k === ctx + '|' + m.id, sv = me.saved.map((id) => byId.get(id)).filter((m) => m && (!seen(m) || held(m, 's')));
   const W = Object.entries(me.seen).map(([id, x]) => [byId.get(id), x]).filter((x) => x[0]).sort((a, b) => b[1].at - a[1].at), lab = ['too high', 'fair', 'too low'];
   return '<div class="wrap" style="margin-top:-10px">' + sec('My teams', '', `<div class="teams">${me.fav.map((t) => `<button data-a="team" data-v="${esc(t)}">${badge('', t, 38)}<span>${esc(nm(t))}</span></button>`).join('')}${me.fav.length ? '' : '<button class="add" data-a="page" data-v="add">Add a team</button>'}</div>`, me.fav.length ? '<button class="srt" data-a="page" data-v="add" aria-label="Edit my teams">Edit</button>' : '')
-  + sec('Saved for later', '', sv.length ? panel(sv.map((m) => item('s', m, { flag: true, meta: dayName(m.d) })).join('')) : '<div class="empty"><b>Nothing saved yet</b>Open a match and tap the bookmark.</div>')
-  + tasteSec() + sec('Watched', W.length ? `${W.length} ${W.length === 1 ? 'match' : 'matches'}` : '', !W.length ? '<div class="empty"><b>No matches yet</b>Mark a match as watched from the three dots on its card, then say whether the rating was fair.</div>' : panel(W.slice(0, seenAll ? 9999 : 5).map(([m, x]) => item('v', m, { flag: true, meta: short(m.d) + (x.v != null ? ' · ' + lab[x.v] : '') })).join('').replace(/ · Watched/g, '') + (W.length > 5 && !seenAll ? '<button class="more" data-a="seenall">Show all</button>' : ''))) + '</div>';
+  + sec('Saved for later', '', sv.length ? panel(sv.map((m) => item('s', m, { flag: true, meta: dayName(m.d) })).join('')) : '<div class="empty"><b>Nothing saved yet</b>Open a match and choose “Save for later” from the three dots.</div>')
+  + tasteSec() + sec('Watched', W.length ? `${W.length} ${W.length === 1 ? 'match' : 'matches'}` : '', !W.length ? '<div class="empty"><b>No matches yet</b>Tap the tick on a match when you’ve watched it, then say whether the rating was fair.</div>' : panel(W.slice(0, seenAll ? 9999 : 5).map(([m, x]) => item('v', m, { flag: true, meta: short(m.d) + (x.v != null ? ' · ' + lab[x.v] : '') })).join('').replace(/ · Watched/g, '') + (W.length > 5 && !seenAll ? '<button class="more" data-a="seenall">Show all</button>' : ''))) + '</div>';
 }
 
 // ---- Pages behind a tap: a team, adding teams, options ----
@@ -1086,7 +1086,7 @@ const A = {
     if (close) { const c = $('.chart'); c.after(a); const fade = !calm() && a.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 200, fill: 'forwards' }); move([{ el: a, a: h, b: 0 }], Math.min(y, Math.max(0, document.documentElement.scrollHeight - h - innerHeight)), () => { if (fade) fade.cancel(); a.remove(); }); return; }
     const el = $('.rd:not(.gl)'), H = el.offsetHeight; reveal([...el.querySelectorAll('.lh,.row')], 6); move([{ el, a: h, b: H }], y);
   }, week: () => more('[data-v^="w|"],[data-k^="w|"]', () => { weekAll = !weekAll; }), days: (v) => more(`[data-v^="${v}|"],[data-k^="${v}|"]`, () => { page[v + 'All'] = !page[v + 'All']; }), teams: () => more('.tr', () => { page.all = !page.all; }), seenall: () => more('[data-v^="v|"],[data-k^="v|"]', () => { seenAll = true; }),
-  save: (v) => toast(me.saved.includes(v) ? 'Removed from Saved for later' : 'Saved for later', () => { flip(me.saved, v); draw(); }), fav: (v, el) => { flip(me.fav, v); el.lastElementChild.outerHTML = favMark(v); }, scheme: (v) => { if (v === 'xmas') delete me.noXmas; else { me.scheme = v; if (xmasNow()) me.noXmas = new Date().getFullYear(); } keep(); paint(); draw(); melt(); },
+  save: (v) => toast(me.saved.includes(v) ? 'Removed from Saved for later' : 'Saved for later', () => { flip(me.saved, v); card.menu = false; draw(); }), fav: (v, el) => { flip(me.fav, v); el.lastElementChild.outerHTML = favMark(v); }, scheme: (v) => { if (v === 'xmas') delete me.noXmas; else { me.scheme = v; if (xmasNow()) me.noXmas = new Date().getFullYear(); } keep(); paint(); draw(); melt(); },
   askmode: askMode, mode: (v) => { me.light = v === 'auto' ? v : v === 'light'; if (v === 'light' && theme() === 'xmas') me.noXmas = new Date().getFullYear(); keep(); paint(); draw(); melt(); },
   seen: (v) => toast('Marked as watched', () => grow(() => { me.seen[v] = { at: Date.now() }; keep(); })), unseen: (v) => toast('No longer marked as watched', () => grow(() => { delete me.seen[v]; keep(); card.rate = false; })),
   vote: (v, el) => grow(() => { const x = me.seen[el.dataset.m], m = byId.get(el.dataset.m); x.v = +v; if (m && m.rt !== m.r0) x.s = m.rt; else delete x.s; tasteOld = true; keep(); card.rate = false; }), rate: () => grow(() => { card.rate = true; }), score: () => grow(() => { card.score = !card.score; }), why: () => grow(() => { card.why = !card.why; card.pts = false; }), points: () => grow(() => { card.pts = true; }),
