@@ -166,7 +166,7 @@ body{--paper:var(--bg)}.panel,.teams button{--paper:var(--top)}.card{--paper:var
 .blk h3{font-size:17px;font-weight:600;margin-bottom:8px}
 .fs{display:flex;align-items:center;justify-content:space-between;min-height:46px;font-size:17px;font-weight:600}
 .fs button{min-height:44px;padding:0 18px;border-radius:12px;background:var(--k);color:var(--c);font-weight:600}.fs b{font:700 34px/1 var(--cd)}
-.brk div{display:flex;justify-content:space-between;line-height:27px;font-weight:500}
+.brk div{display:flex;justify-content:space-between;line-height:27px;font-weight:500}.brk div>span:last-child{display:flex;align-items:center;gap:4px}.brk i{width:12px;height:12px;border-radius:3px;background:var(--clo)}.brk span>i:first-of-type{margin-left:8px}.brk .g0 i:nth-of-type(1),.brk .g1 i:nth-of-type(-n+2),.brk .g2 i{background:color-mix(in srgb,var(--k) 75%,var(--c))}
 .menu{position:absolute;z-index:1;bottom:58px;right:0;min-width:232px;padding:6px;border-radius:14px;background:var(--bg);color:var(--fg);box-shadow:0 10px 30px rgba(0,0,0,.45);animation:pop .16s ease-out;transform-origin:bottom right}
 .menu button{display:flex;align-items:center;gap:12px;width:100%;min-height:46px;padding:0 12px;border-radius:9px;font-size:16px;font-weight:600}
 .menu button:active{background:var(--top)}
@@ -558,6 +558,13 @@ function item(ctx, m, o = {}) {
 }
 // The colour of the ribbon on Boxing Day (.w0 to .w4)
 const wrap = (id) => 'w' + (bh(id) >>> 8) % 5;
+// Why a rating, for a match you haven't watched: only the general picture in three steps. The points would give goals and comebacks away
+function gist(m) {
+  const sum = (re) => m.w.reduce((a, p) => a + (re.test(p[0]) ? parseFloat(p[1]) || 0 : 0), 0), lv = (v, a, b) => v >= b - 1e-9 ? 2 : v >= a - 1e-9 ? 1 : 0;
+  const R = [['Goals', lv(sum(/^Goals/), 1.2, 2), 'few|some|many'], ['Twists', lv(sum(/^(Late goals|Equalisers|Comeback)/), .5, 1.4), 'hardly any|some|many'],
+    ['Chances', lv(sum(/^Chances/), 0, .6), 'few|some|many'], ['Drama', lv(sum(/^(Drama|Penalty shootout)/), .1, .6), 'little|some|a lot'], ['At stake', lv(sum(/^Stakes/), .1, .3), 'little|something|a lot']];
+  return `<div class="blk brk"><h3>Why ${m.rt.toFixed(1)}?</h3>${R.map(([l, v, w]) => `<div class="g${v}"><span>${l}</span><span>${w.split('|')[v]}<i></i><i></i><i></i></span></div>`).join('')}<p class="note">You’ll see the exact points once you’ve watched it.</p></div>`;
+}
 function big(k, m) {
   const x = me.seen[m.id], up = m.rt == null, sv = me.saved.includes(m.id), long = Math.max(nm(m.h).length, nm(m.a).length) - 1, u = link(m), id = esc(m.id), val = up ? pred(m) : m.rt;
   const text = up ? m.pv || ahead(m) : reason(m);
@@ -572,7 +579,7 @@ function big(k, m) {
   if (card.score) s += `<div class="blk"><div class="fs">Final score<b>${esc(m.s)}</b></div></div>`;
   if (x && (x.v == null || card.rate)) s += `<div class="blk"><h3>Was ${m.rt.toFixed(1)} fair?</h3><div class="three vote">${['Too high', 'Fair', 'Too low'].map((l, i) => `<button data-a="vote" data-v="${i}" data-m="${id}" aria-pressed="${x.v === i}">${l}</button>`).join('')}</div></div>`;
   else if (x) s += `<p class="note">Watched. You found the rating ${['too high', 'fair', 'too low'][x.v]}.</p>`;
-  if (card.why) s += `<div class="blk brk"><h3>Why ${m.rt.toFixed(1)}?</h3>${(m.w || []).map((p) => { const l = String(p[0]).replace(/ \(.*\)$/, ''); return `<div><span>${esc(PART[l] || l)}</span><span>${esc(p[1])}</span></div>`; }).join('')}${m.rt !== m.r0 ? `<div><span>Your taste</span><span>${(m.rt > m.r0 ? '+' : '-') + Math.abs(m.rt - m.r0).toFixed(1)}</span></div>` : ''}</div>`;
+  if (card.why) s += !x ? gist(m) : `<div class="blk brk"><h3>Why ${m.rt.toFixed(1)}?</h3>${(m.w || []).map((p) => { const l = String(p[0]).replace(/ \(.*\)$/, ''); return `<div><span>${esc(PART[l] || l)}</span><span>${esc(p[1])}</span></div>`; }).join('')}${m.rt !== m.r0 ? `<div><span>Your taste</span><span>${(m.rt > m.r0 ? '+' : '-') + Math.abs(m.rt - m.r0).toFixed(1)}</span></div>` : ''}</div>`;
   return s + links + '</div></div>';
 }
 // Everything that is not needed every time sits behind the three dots
