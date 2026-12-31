@@ -154,7 +154,7 @@ body{--paper:var(--bg)}.panel,.teams button{--paper:var(--top)}.card{--paper:var
 .card.t1 .r b,.char.t1 .r b{background:var(--acc);color:var(--ink)}.card.t3 .r b,.card.t4 .r b,.char.t3 .r b{background:var(--clo);color:var(--tri)}.card.up .r b{background:color-mix(in srgb,var(--avg) 60%,transparent);color:var(--fg)}.card.up.t1 .r b{background:color-mix(in srgb,var(--acl) 20%,transparent);color:var(--acl)}.card.up .r small{display:block;margin-bottom:4px;font:600 17px/20px Asap,sans-serif;text-align:center}.card .r small{color:var(--fg)}
 @media (max-width:380px){.card .r b,.char .r b{min-width:84px;height:68px;padding:0 8px;font-size:50px}.card .t.long{font-size:32px}.card .t.xl{font-size:28px}.card .t>span{gap:8px}}
 .card .bd{padding:0 18px 16px}
-.card p{font-size:17px;line-height:24px;font-weight:500;margin-bottom:14px}.card p b{font-weight:600}
+.card p{font-size:17px;line-height:24px;font-weight:500;margin-bottom:14px}.card p:has(+.adv){margin-bottom:8px}.card .adv{font-weight:600}
 .act{position:relative;display:grid;grid-template-columns:minmax(0,1fr) 50px 50px;gap:8px}
 .act .hl{min-height:50px;border-radius:12px;background:var(--fg);color:var(--bg);font-size:17px;font-weight:600;display:flex;align-items:center;justify-content:center;gap:10px}
 .act .no{background:color-mix(in srgb,var(--avg) 55%,transparent);color:var(--k);font-weight:500}
@@ -573,8 +573,8 @@ function big(k, m) {
   const day = up ? dayName(m.d) + (kickOf(m) ? ', ' + kickOf(m) : '') : short(m.d);
   let s = `<div class="card ${cls(m)} ${wrap(m.id)}" data-k="${esc(k)}"><button class="top" data-a="open" data-v="${esc(k)}" aria-expanded="true"><span class="mt">${FLAG[m.c]}<span>${C[m.c]}, ${day}</span>${newTag(k, m)}</span><span class="big2"><span class="t ${long > 9 ? 'xl' : long > 5 ? 'long' : ''}">${[m.h, m.a].map((n) => `<span>${badge(m.c, n, 40)}${esc(nm(n))}</span>`).join('')}</span><span class="r">${up ? '<small>predicted</small>' : ''}<b>${val == null ? '–' : val.toFixed(1)}</b></span></span></button>
   <div class="bd">`;
-  s += `<p>${esc(text)} <b>${up ? plan(m) : verdict(m)}</b></p>`;
-  const links = `<div class="lks">All matches:${[m.h, m.a].filter((n) => !page || page.n !== n).map((n) => `<button data-a="team" data-v="${esc(n)}" data-c="${m.c}">${esc(nm(n))}</button>`).join('')}${page && page.k === 'league' ? '' : `<button data-a="league" data-v="${m.c}">${C[m.c]}</button>`}</div>`;
+  s += `<p>${esc(text)}</p><p class="adv">${up ? plan(m) : verdict(m)}</p>`;
+  const links = `<div class="lks">More about:${[m.h, m.a].filter((n) => !page || page.n !== n).map((n) => `<button data-a="team" data-v="${esc(n)}" data-c="${m.c}">${esc(nm(n))}</button>`).join('')}${page && page.k === 'league' ? '' : `<button data-a="league" data-v="${m.c}">${C[m.c]}</button>`}</div>`;
   if (up) return s + links + '</div></div>';
   s += `<div class="act">${u ? `<a class="hl" href="${esc(u)}" target="_blank" rel="noopener" data-a="hl" data-v="${id}">${m.v ? icon('play', 18) + 'Highlights' : icon('search', 20) + 'Search YouTube'}</a>` : '<span class="hl no">No highlights</span>'}<button class="bm tick" data-a="${x ? 'unseen' : 'seen'}" data-v="${id}" aria-pressed="${!!x}" aria-label="I’ve watched it">${icon('check', 24, 2.6)}</button><button class="bm tick" data-a="why" aria-expanded="${!!card.why}" aria-pressed="${!!card.why}" aria-label="Breakdown">${icon('bars', 22, 2.8)}</button></div>`;
   if (x && (x.v == null || card.rate)) s += `<div class="blk"><h3>Was ${m.rt.toFixed(1)} fair?</h3><div class="three vote">${['Too high', 'Fair', 'Too low'].map((l, i) => `<button data-a="vote" data-v="${i}" data-m="${id}" aria-pressed="${x.v === i}">${l}</button>`).join('')}</div></div>`;

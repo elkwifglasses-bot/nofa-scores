@@ -46,6 +46,7 @@ A new app on the same data; the daily task and the rating model are unchanged.
 - **Watched matches stay on Watch:** they keep their place in Worth watching, dimmed and marked "Watched". There are still five matches you haven't watched, and the best of those is the open card.
 - **Breakdown without spoilers** (the button with the three bars, was "Why 8.9?" in a menu): it first shows goals, twists, chances, drama and stakes with one to three squares; "Reveal score" shows the final score and "Reveal details" brings the exact points, grouped by the same five factors.
 - **Save for later is gone:** one thing less to look after; Watch and the winter top ten say what to watch next.
+- **The advice has its own line** on the match card, just above the buttons.
 - **Backup:** Options can save and load what the phone remembers (teams, watched matches, colours).
 - **Previews** follow the new texts and end with a plan: keep the evening free, wait for the rating, or no need to plan around it.
 - **Font** is part of the app now, no longer loaded from Google. The older badge shapes are gone.
