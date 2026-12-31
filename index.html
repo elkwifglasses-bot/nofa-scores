@@ -628,10 +628,11 @@ function chart(all) {
     + (cur.length ? `<div class="rd">${panel(cur.map((m) => item('r', m, { meta: short(m.d) })).join(''), `<div class="lh"><span>${round(cur[0])}</span><span>${cur.filter(good).length} of ${cur.length} good</span></div>`)}</div>` : '');
 }
 // Every match of the season as a square: a league's sorted from good to weak, a team's by date. The counts below open a list,
-// the matches you haven't watched first; its order (page.gids) is set by the tap, so it stays when one is marked as watched
+// the matches you haven't watched first; its order (page.gids) is set when it opens, so it stays when one is marked as watched
 const kind = (m) => good(m) ? 'g' : m.rt < 4.5 ? 'b' : 'm', KIND = [['g', 'good'], ['m', 'average'], ['b', 'weak']];
 const group = (ms, k) => ms.filter((m) => kind(m) === k).sort((a, b) => seen(a) - seen(b) || byRt(a, b)).map((m) => m.id);
 function season(ms, team) {
+  if (page.grp === undefined && ms.some(good)) { page.grp = 'g'; page.gids = group(ms, 'g'); } // the good ones are open from the start; null: closed by you
   const all = team ? ms.slice().sort((a, b) => a.d < b.d ? -1 : 1) : KIND.flatMap(([k]) => ms.filter((m) => kind(m) === k)), L = (page.gids || []).map((id) => byId.get(id)).filter(Boolean), n = page.gn || 5;
   return sec('The season so far', team ? 'Newest last. Tap a number to see the matches' : `${ms.length} matches. Tap a number to see them`, `<div class="all" aria-hidden="true">${all.map((m) => `<i class="${kind(m)}"></i>`).join('')}</div><div class="seg key">${KIND.map(([k, l]) => { const c = ms.filter((m) => kind(m) === k).length; return `<button data-a="grp" data-v="${k}" data-c="${ms[0] ? ms[0].c : ''}" aria-pressed="${page.grp === k}"${c ? '' : ' disabled'}><i class="${k}"></i><span><b>${c}</b> ${l}</span></button>`; }).join('')}</div>`
     + (page.grp && L.length ? `<div class="rd gl">${panel(L.slice(0, n).map((m) => item('g', m, { meta: round(m) + ', ' + short(m.d) })).join('') + (L.length > n ? '<button class="more" data-a="grpmore">Show more</button>' : ''))}</div>` : ''));
@@ -1041,7 +1042,7 @@ const A = {
   // The other order for both lists; the tapped button stays where it is on the screen
   sort: (v, btn) => { const i = [...document.querySelectorAll('.srt')].indexOf(btn), y = btn.getBoundingClientRect().top; if (stop) stop(); me.sort = me.sort === 'date' ? 'rating' : 'date'; keep(); card = { k: null }; draw(); const S = [...document.querySelectorAll('.srt')]; scrollBy(0, S[i].getBoundingClientRect().top - y); S[i].focus({ preventScroll: true }); S.forEach((b) => reveal([...b.closest('.sec').querySelectorAll('.row')], 6)); },
   open: (v) => swap(v),
-  page: (v) => go({ k: v }), team: (v, el) => go({ k: 'team', n: v, c: el.dataset.c }), tcomp: (v) => { page.c = v; page.grp = page.gids = null; card = { k: null }; draw(); enter(0); },
+  page: (v) => go({ k: v }), team: (v, el) => go({ k: 'team', n: v, c: el.dataset.c }), tcomp: (v) => { page.c = v; page.grp = page.gids = page.gn = undefined; card = { k: null }; draw(); enter(0); },
   back: () => { if (history.state && history.state.deep) history.back(); else goBack(); },
   grp: (v, btn) => {
     if (stop) stop();
