@@ -1013,13 +1013,21 @@ function swap(k) {
   scrollTo(0, y);
   move(parts, S, f && f.done);
 }
-// Something unfolds or folds inside the open card
-function grow(fn) {
+// For a card taller than the screen: from where you are, only as far as needed to see what has just opened (from a to b)
+function sight(a, b, y) {
+  const T = a.getBoundingClientRect().top + scrollY, B = b.getBoundingClientRect().bottom + scrollY, head = ($('.pg') || $('#bar')).offsetHeight + 16, foot = innerHeight - $('nav').offsetHeight - 20;
+  let s = y;
+  if (B - s > foot) s = B - foot;
+  if (T - s < head) s = T - head;
+  return [Math.max(0, Math.min(s, document.documentElement.scrollHeight - innerHeight)), foot - head];
+}
+// Something unfolds or folds inside the open card; what: first and last element to look at then
+function grow(fn, what) {
   if (stop) stop();
   const a = place(card.k), h = a ? a.offsetHeight : 0, keep = a ? a.getBoundingClientRect().top : 0, y = scrollY;
   fn(); draw();
   const el = a && place(card.k); if (!el) return;
-  const S = aim(el, keep), H = el.offsetHeight; if (H > h && !calm()) [...el.querySelectorAll('.blk,.note')].slice(-1).forEach((x) => x.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 380, easing: 'ease-out' }));
+  const H = el.offsetHeight, W = (what || []).map((q) => el.querySelector(q)).filter(Boolean), V = W.length ? sight(W[0], W[W.length - 1], y) : null, S = V && H > V[1] ? V[0] : aim(el, keep); if (H > h && !calm()) [...el.querySelectorAll('.blk,.note')].slice(-1).forEach((x) => x.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 380, easing: 'ease-out' }));
   scrollTo(0, y); move([{ el, a: h, b: H }], S);
 }
 // Shows more (or fewer) of a list: new rows fade in; when it gets shorter, the page stays at the list
@@ -1073,8 +1081,8 @@ const A = {
   }, week: () => more('[data-v^="w|"],[data-k^="w|"]', () => { weekAll = !weekAll; }), days: (v) => more(`[data-v^="${v}|"],[data-k^="${v}|"]`, () => { page[v + 'All'] = !page[v + 'All']; }), teams: () => more('.tr', () => { page.all = !page.all; }), seenall: () => more('[data-v^="v|"],[data-k^="v|"]', () => { seenAll = true; }),
   fav: (v, el) => { flip(me.fav, v); el.lastElementChild.outerHTML = favMark(v); }, scheme: (v) => { if (v === 'xmas') delete me.noXmas; else { me.scheme = v; if (xmasNow()) me.noXmas = new Date().getFullYear(); } keep(); paint(); draw(); melt(); },
   askmode: askMode, mode: (v) => { me.light = v === 'auto' ? v : v === 'light'; if (v === 'light' && theme() === 'xmas') me.noXmas = new Date().getFullYear(); keep(); paint(); draw(); melt(); },
-  seen: (v) => toast('Marked as watched', () => grow(() => { me.seen[v] = { at: Date.now() }; keep(); })), unseen: (v) => toast('No longer marked as watched', () => grow(() => { delete me.seen[v]; keep(); card.rate = false; })),
-  vote: (v, el) => grow(() => { const x = me.seen[el.dataset.m], m = byId.get(el.dataset.m); x.v = +v; if (m && m.rt !== m.r0) x.s = m.rt; else delete x.s; tasteOld = true; keep(); card.rate = false; }), rate: () => grow(() => { card.rate = true; }), score: () => grow(() => { card.score = !card.score; }), why: () => grow(() => { card.why = !card.why; card.pts = card.score = false; }), points: () => grow(() => { card.pts = !card.pts; }),
+  seen: (v) => toast('Marked as watched', () => grow(() => { me.seen[v] = { at: Date.now() }; keep(); }, ['.act', '.vote'])), unseen: (v) => toast('No longer marked as watched', () => grow(() => { delete me.seen[v]; keep(); card.rate = false; }, ['.act'])),
+  vote: (v, el) => grow(() => { const x = me.seen[el.dataset.m], m = byId.get(el.dataset.m); x.v = +v; if (m && m.rt !== m.r0) x.s = m.rt; else delete x.s; tasteOld = true; keep(); card.rate = false; }, ['.act', '.note']), rate: () => grow(() => { card.rate = true; }, ['.act', '.vote']), score: () => grow(() => { card.score = !card.score; }, ['.fs', '.two2']), why: () => grow(() => { card.why = !card.why; card.pts = card.score = false; }, ['.act', '.two2']), points: () => grow(() => { card.pts = !card.pts; }, ['.brk', '.two2']),
   hl: () => {}, backup: () => backup(), restore: () => restore()
 };
 document.addEventListener('click', (e) => { const el = e.target.closest('[data-a]'), a = el && el.dataset.a; if (el && A[a]) A[a](el.dataset.v, el); });
