@@ -70,6 +70,7 @@ nav [aria-current]{color:var(--ui)}
 .sub{color:var(--mut);font-size:15px}
 .two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.flt{display:grid;grid-template-columns:repeat(7,1fr);padding:8px 10px;background:var(--top);border-bottom:1px solid var(--line)}.flt button{display:grid;place-items:center;height:48px;border-radius:12px;transition:opacity .2s}.flt [aria-pressed=true]{background:var(--card)}.flt:has([aria-pressed=true]) [aria-pressed=false]{opacity:.4}
 .seg button{height:44px;border-radius:10px;border:1px solid var(--line2);font-weight:600;text-align:center}
 .seg [aria-pressed=true]{background:var(--fg);color:var(--bg);border-color:var(--fg)}
 .ic{width:44px;height:44px;display:grid;place-items:center;color:var(--mut);position:relative}
@@ -586,24 +587,26 @@ const sec = (t, sub, inner, act) => `<section class="sec"><div class="sh${act ? 
 // ---- Watch: this week's best five, the first one open; in a quiet week the three that came closest. The list stays put until you come back to the tab ----
 // Watched matches keep their place, dimmed. Shown at first (weekTop): by rating down to the fifth match you haven't watched, and any
 // good match of your teams; the rest on demand (all of it when only one would be left out)
-let weekAll = false, weekCut = [];
+let weekAll = false, weekCut = [], only = null; // only: the league picked with the flags, for both lists
 const weekTop = () => weekAll || week.length < weekCut.length + 2 ? week : weekCut;
-function pickWeek() {
-  weekAll = false;
+function pickWeek(c = null) {
+  weekAll = false; only = c;
   const last = rated.reduce((x, m) => m.d > x ? m.d : x, ''), t = today(), ref = last > plus(t, -7) ? t : last;
-  const all = rated.filter((m) => m.d > plus(ref, -8)).sort(byRt);
-  week = all.filter(good); over = !week.length;
+  const all = rated.filter((m) => m.d > plus(ref, -8) && (!c || m.c === c)).sort(byRt);
+  week = all.filter(good); over = week.length ? '' : all.length ? 'A quiet week: no good matches. These came closest' : 'No matches in the last 7 days';
   if (over) week = all.slice(0, 3);
+  // A league on a break: its best of the season that you haven't watched
+  if (c && !all.length && (week = rated.filter((m) => m.c === c && good(m) && !seen(m)).sort(byRt).slice(0, 5)).length) over = 'No matches in the last 7 days. The best of the season';
   let n = 0; weekCut = week.filter((m) => n < 5 && (seen(m) || ++n) || isFav(m));
   const first = weekTop().find((m) => !seen(m));
   card = { k: first ? 'w|' + first.id : null };
 }
 const when = (m) => dayName(m.d) + (m.rt == null && kickOf(m) ? ', ' + kickOf(m) : '');
-const soon = () => open.filter((m) => m.d >= today() && m.d <= plus(today(), 6) && pred(m) != null).sort((a, b) => pred(b) - pred(a) || isFav(b) - isFav(a) || (a.d < b.d ? -1 : 1)).slice(0, 3);
+const soon = () => open.filter((m) => m.d >= today() && m.d <= plus(today(), 6) && pred(m) != null && (!only || m.c === only)).sort((a, b) => pred(b) - pred(a) || isFav(b) - isFav(a) || (a.d < b.d ? -1 : 1)).slice(0, 3);
 // The bar at the top of the three tabs; it stays where it is when the tab changes
 const bar = () => `<span class="logo" style="--x:0">${LOGO}nofa scores</span><span class="ics"><button class="ic" data-a="page" data-v="log" aria-label="Daily updates${runState() === 'bad' ? ', the last one failed' : ''}">${icon('bell', 23)}${RUNS.length ? `<i class="dot ${runState()}"></i>` : ''}</button><button class="ic" data-a="page" data-v="opts" aria-label="Options">${icon('sliders', 22)}</button></span>`;
 function watch() {
-  return `<div class="pad" style="padding-top:20px;padding-bottom:10px"><h1 class="big">Worth watching</h1><p class="sub">${over ? (week.length ? 'A quiet week: no good matches. These came closest' : 'The best matches of the last 7 days') : (me.taste && TASTE ? 'The best of the last 7 days for your taste' : 'The best matches of the last 7 days') + (week.some((m) => isNew(m) && !seen(m)) ? `, <b>${week.filter((m) => isNew(m) && !seen(m)).length} new today</b>` : '')}</p></div><div class="wrap stack">${weekTop().map((m) => panel(item('w', m, { flag: true, meta: (seen(m) ? '' : C[m.c] + ', ') + short(m.d) }))).join('') + (weekAll || weekTop().length < week.length ? panel(`<button class="more" data-a="week">${weekAll ? 'Show fewer' : 'Show all ' + week.length + ' matches'}</button>`) : '') || '<div class="empty"><b>No matches</b>Nothing was played in the last 7 days.</div>'}</div>${soon().length ? `<div class="wrap">${sec('Coming up', 'The most promising of the next 7 days', panel(soon().map((m) => item('c', m, { flag: true, meta: when(m) })).join('')))}</div>` : ''}${factOfDay() ? `<div class="wrap">${sec('Did you know?', '', `<p class="fact">${esc(factOfDay())}</p>`)}</div>` : ''}`;
+  return `<div class="flt" role="group" aria-label="Show one league">${ORDER.map((c) => `<button data-a="only" data-v="${c}" aria-pressed="${only === c}" aria-label="${C[c]}">${FLAG[c]}</button>`).join('')}</div><div class="pad" style="padding-top:20px;padding-bottom:10px"><h1 class="big">Worth watching</h1><p class="sub">${over ? over : (me.taste && TASTE ? 'The best of the last 7 days for your taste' : 'The best matches of the last 7 days') + (week.some((m) => isNew(m) && !seen(m)) ? `, <b>${week.filter((m) => isNew(m) && !seen(m)).length} new today</b>` : '')}</p></div><div class="wrap stack">${weekTop().map((m) => panel(item('w', m, { flag: true, meta: (seen(m) ? '' : C[m.c] + ', ') + short(m.d) }))).join('') + (weekAll || weekTop().length < week.length ? panel(`<button class="more" data-a="week">${weekAll ? 'Show fewer' : 'Show all ' + week.length + ' matches'}</button>`) : '') || '<div class="empty"><b>Nothing to show</b>There are no matches to watch here right now.</div>'}</div>${soon().length || only ? `<div class="wrap">${sec('Coming up', soon().length ? 'The most promising of the next 7 days' : 'No matches in the next 7 days', soon().length && panel(soon().map((m) => item('c', m, { flag: true, meta: when(m) })).join('')))}</div>` : ''}${factOfDay() ? `<div class="wrap">${sec('Did you know?', '', `<p class="fact">${esc(factOfDay())}</p>`)}</div>` : ''}`;
 }
 
 // ---- Leagues: one line per league with a coloured box for each match of the last 7 days, best first ----
@@ -1057,7 +1060,7 @@ const A = {
     page.r = close ? null : +v; card = { k: null }; draw();
     if (close) { const c = $('.chart'); c.after(a); const fade = !calm() && a.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 200, fill: 'forwards' }); move([{ el: a, a: h, b: 0 }], Math.min(y, Math.max(0, document.documentElement.scrollHeight - h - innerHeight)), () => { if (fade) fade.cancel(); a.remove(); }); return; }
     const el = $('.rd:not(.gl)'), H = el.offsetHeight; reveal([...el.querySelectorAll('.lh,.row')], 6); move([{ el, a: h, b: H }], y);
-  }, week: () => more('[data-v^="w|"],[data-k^="w|"]', () => { weekAll = !weekAll; }), days: (v) => more(`[data-v^="${v}|"],[data-k^="${v}|"]`, () => { page[v + 'All'] = !page[v + 'All']; }), teams: () => more('.tr', () => { page.all = !page.all; }), seenall: () => more('[data-v^="v|"],[data-k^="v|"]', () => { seenAll = true; }),
+  }, only: (v) => { if (stop) stop(); pickWeek(only === v ? null : v); draw(); reveal([...document.querySelectorAll('[data-v^="w|"],[data-k^="w|"],[data-v^="c|"]')], 8); }, week: () => more('[data-v^="w|"],[data-k^="w|"]', () => { weekAll = !weekAll; }), days: (v) => more(`[data-v^="${v}|"],[data-k^="${v}|"]`, () => { page[v + 'All'] = !page[v + 'All']; }), teams: () => more('.tr', () => { page.all = !page.all; }), seenall: () => more('[data-v^="v|"],[data-k^="v|"]', () => { seenAll = true; }),
   fav: (v, el) => { flip(me.fav, v); el.lastElementChild.outerHTML = favMark(v); }, scheme: (v) => { if (v === 'xmas') delete me.noXmas; else { me.scheme = v; if (xmasNow()) me.noXmas = new Date().getFullYear(); } keep(); paint(); draw(); melt(); },
   askmode: askMode, mode: (v) => { me.light = v === 'auto' ? v : v === 'light'; if (v === 'light' && theme() === 'xmas') me.noXmas = new Date().getFullYear(); keep(); paint(); draw(); melt(); },
   seen: (v) => toast('Marked as watched', () => grow(() => { me.seen[v] = { at: Date.now() }; keep(); }, ['.act', '.vote'])), unseen: (v) => toast('No longer marked as watched', () => grow(() => { delete me.seen[v]; keep(); card.rate = false; }, ['.act'])),
@@ -1090,7 +1093,7 @@ function apply(T) {
   // New data while the app is open: the open card stays open, and what is on the screen stays where it is
   if (stop) stop();
   const was = card, key = (el) => el.dataset.k || el.dataset.v, see = [...document.querySelectorAll('.card,.row[data-a=open]')].find((el) => el.getBoundingClientRect().bottom > 80), k = see && key(see), y0 = see && see.getBoundingClientRect().top;
-  pickWeek(); card = was.k && byId.has(was.k.split('|')[1]) ? was : page || tab !== 'watch' ? { k: null } : card;
+  pickWeek(only); card = was.k && byId.has(was.k.split('|')[1]) ? was : page || tab !== 'watch' ? { k: null } : card;
   const typing = document.activeElement && document.activeElement.id === 'q'; draw(); if (typing) $('#q').focus();
   const now = scrollY > 0 && k && place(k); if (now) scrollBy(0, now.getBoundingClientRect().top - y0);
 }
