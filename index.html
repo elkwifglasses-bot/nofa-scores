@@ -551,7 +551,7 @@ const wrap = (id) => 'w' + (bh(id) >>> 8) % 5;
 // Why a rating. The same five factors for every match; what belongs to each of them: [name, parts, from when two and three squares,
 // what its own points are called next to a bonus]
 const FACTORS = [['Goals', /^(Goals|Strength: goals)/, 1.2, 2, 'Goals scored'], ['Twists', /^(Late goals|Equalisers|Comeback|Strength: twists)/, .5, 1.4],
-  ['Chances', /^(Chances|Strength: chances)/, 0, .6, 'xG and shots'], ['Drama', /^(Drama|Penalty shootout|Strength: drama)/, .1, .6, 'Cards, penalties, VAR'], ['At stake', /^Stakes/, .1, .3]];
+  ['Chances', /^(Chances|Strength: chances)/, 0, .6, 'xG and shots'], ['Drama', /^(Drama|Penalty shootout|Strength: drama)/, .1, .6, 'Cards, penalties, VAR'], ['Stakes', /^Stakes/, .1, .3]];
 const ptsOf = (L) => L.reduce((a, p) => a + (parseFloat(p[1]) || 0), 0), signed = (v) => Math.abs(v) < .05 ? '0' : (v > 0 ? '+' : '-') + Math.abs(v).toFixed(1);
 // Below the squares the button for the details, below the details the one for the score; next to it, and at the very end, the way out
 const more2 = (m) => card.score ? `<div class="fs"><span>Final score</span><b>${esc(m.s)}</b></div><button class="pb" data-a="why">Close breakdown</button>`

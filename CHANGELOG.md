@@ -50,6 +50,7 @@ A new app on the same data; the daily task and the rating model are unchanged.
 - **Tap the rating** on an open card to open or close its breakdown; the breakdown has its own button to close it at the bottom.
 - **The season's good matches are open from the start** on league and team pages.
 - **Flags on Watch:** tap one to see only that league in both lists. Leagues without a match in the last or next 7 days are grey.
+- **Breakdown:** "At stake" is now called "Stakes".
 - **Backup:** Options can save and load what the phone remembers (teams, watched matches, colours).
 - **Previews** follow the new texts and end with a plan: keep the evening free, wait for the rating, or no need to plan around it.
 - **Font** is part of the app now, no longer loaded from Google. The older badge shapes are gone.
