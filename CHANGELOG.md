@@ -51,6 +51,7 @@ A new app on the same data; the daily task and the rating model are unchanged.
 - **The season's good matches are open from the start** on league and team pages.
 - **Flags on Watch:** tap one to see only that league in both lists. Leagues without a match in the last or next 7 days are grey.
 - **Breakdown:** "At stake" is now called "Stakes".
+- **Breakdown:** "Bell curve" is now called "Gaussian calibration" (only the label, the data keeps the old name).
 - **Backup:** Options can save and load what the phone remembers (teams, watched matches, colours).
 - **Previews** follow the new texts and end with a plan: keep the evening free, wait for the rating, or no need to plan around it.
 - **Font** is part of the app now, no longer loaded from Google. The older badge shapes are gone.
