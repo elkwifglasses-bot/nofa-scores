@@ -43,6 +43,7 @@ A new app on the same data; the daily task and the rating model are unchanged.
 - **Less said twice:** team and league cards no longer repeat the best match and team, and Watched no longer has a bar of your verdicts (My taste shows them).
 - **Stakes grow with the season:** points for the top and bottom of the table count half until the middle of the season, then more with every round, up to one and a half times on the last one (at most 0.9 instead of 0.6). Derbies always count 0.4. In the Champions League this runs over the league phase; ratings, predictions and the season so far follow the same rule.
 - **Open cards stand out more:** a slightly stronger card colour, a deeper shadow and more space around it. The three dots now sit next to the bookmark, so all actions are in one row.
+- **Watched matches stay on Watch:** they keep their place in Worth watching, dimmed and marked "Watched". There are still five matches you haven't watched, and the best of those is the open card.
 - **Backup:** Options can save and load what the phone remembers (teams, saved and watched matches, colours).
 - **Previews** follow the new texts and end with a plan: keep the evening free, wait for the rating, or no need to plan around it.
 - **Font** is part of the app now, no longer loaded from Google. The older badge shapes are gone.
