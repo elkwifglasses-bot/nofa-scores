@@ -44,7 +44,7 @@ A new app on the same data; the daily task and the rating model are unchanged.
 - **Stakes grow with the season:** points for the top and bottom of the table count half until the middle of the season, then more with every round, up to one and a half times on the last one (at most 0.9 instead of 0.6). Derbies always count 0.4. In the Champions League this runs over the league phase; ratings, predictions and the season so far follow the same rule.
 - **Open cards stand out more:** a slightly stronger card colour, a deeper shadow and more space around it. The three dots now sit next to the bookmark, so all actions are in one row.
 - **Watched matches stay on Watch:** they keep their place in Worth watching, dimmed and marked "Watched". There are still five matches you haven't watched, and the best of those is the open card.
-- **"Why this rating?" without spoilers:** for a match you haven't watched it shows goals, twists, chances, drama and stakes in three steps; the exact points come once it is marked as watched.
+- **"Why this rating?" without spoilers:** for a match you haven't watched it shows goals, twists, chances, drama and stakes with one to three squares; once it is marked as watched, the exact points come, grouped by the same five factors.
 - **Backup:** Options can save and load what the phone remembers (teams, saved and watched matches, colours).
 - **Previews** follow the new texts and end with a plan: keep the evening free, wait for the rating, or no need to plan around it.
 - **Font** is part of the app now, no longer loaded from Google. The older badge shapes are gone.
