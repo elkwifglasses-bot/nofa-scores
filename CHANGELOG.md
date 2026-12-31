@@ -44,7 +44,7 @@ A new app on the same data; the daily task and the rating model are unchanged.
 - **Stakes grow with the season:** points for the top and bottom of the table count half until the middle of the season, then more with every round, up to one and a half times on the last one (at most 0.9 instead of 0.6). Derbies always count 0.4. In the Champions League this runs over the league phase; ratings, predictions and the season so far follow the same rule.
 - **Open cards stand out more:** a slightly stronger card colour, a deeper shadow and more space around it. All actions are in one row: highlights, a tick for "I've watched it", and the breakdown.
 - **Watched matches stay on Watch:** they keep their place in Worth watching, dimmed and marked "Watched". There are still five matches you haven't watched, and the best of those is the open card.
-- **Breakdown without spoilers** (the button with the three bars, was "Why 8.9?" in a menu): it first shows goals, twists, chances, drama and stakes with one to three squares; "Reveal score" shows the final score and "Reveal details" brings the exact points, grouped by the same five factors.
+- **Breakdown without spoilers** (the button with the three bars, was "Why 8.9?" in a menu): it first shows goals, twists, chances, drama and stakes with one to three squares; "Reveal details" brings the exact points and then the button for the final score, grouped by the same five factors.
 - **Save for later is gone:** one thing less to look after; Watch and the winter top ten say what to watch next.
 - **The advice has its own line** on the match card, just above the buttons.
 - **No more jumping to the top of a long card:** when something opens in it, the page moves only as far as needed to show it.
