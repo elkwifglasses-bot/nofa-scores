@@ -568,7 +568,7 @@ const gist = (m) => `<div class="blk brk"><h3>Breakdown</h3>${FACTORS.map(([l, r
 // The details: the same factors with their points, and what they are made of
 function breakdown(m) {
   const line = (l, v, sub) => `<div${sub ? ' class="s"' : ''}><span>${esc(l)}</span><span>${esc(v)}</span></div>`;
-  const name = (p, own) => { const l = String(p[0]).replace(/ \(.*\)$/, ''); return /^Strength/.test(l) ? (p[2] === 'biggest strength' ? 'Biggest strength' : 'Second strength') : own || PART[l] || l; };
+  const name = (p, own) => { const l = String(p[0]).replace(/ \(.*\)$/, ''); return /^Strength/.test(l) ? 'Standout bonus' : own || PART[l] || l; };
   const group = ([l, re, , , own]) => { const L = m.w.filter((p) => re.test(p[0])); return line(l, signed(ptsOf(L))) + (L.length > 1 || (l === 'Twists' && L.length) ? L.map((p) => line(name(p, own), p[1], true)).join('') : ''); };
   const rest = m.w.filter((p) => !FACTORS.some((f) => f[1].test(p[0]))), start = rest.filter((p) => /^(Starting score|Base)/.test(p[0])), bell = rest.filter((p) => /^Bell/.test(p[0])), T = rest.filter((p) => !start.includes(p) && !bell.includes(p));
   return `<div class="blk brk pts"><h3>Breakdown</h3>${start.map((p) => line('Starting score', p[1])).join('')}${FACTORS.map(group).join('')}${T.length ? line('Tension', signed(ptsOf(T))) + T.map((p) => line(name(p), p[1], true)).join('') : ''}${bell.map((p) => line('Bell curve', p[1])).join('')}${m.rt !== m.r0 ? line('Your taste', signed(m.rt - m.r0)) : ''}<button class="pb" data-a="points">Hide details</button></div>`;
